@@ -1,8 +1,8 @@
-Status: awaiting-merge · since 2026-11-28T16:00Z · gates green (bash scripts/test-all.sh rc=0)
+Status: uat-ready · since 2026-11-28T15:35Z · merged to dev, waiting for UAT
 Target: dev
 Branch: claude/project-thread-x9a97d
-PR: -
-Next: merge PR to dev (allowed), then UAT by the human; release only on go
+PR: #44 (merged to dev 88a4643)
+Next: UAT by the human; release only on go
 Batch-branch: batch/dev
 Lock: free
 Tracker: -
