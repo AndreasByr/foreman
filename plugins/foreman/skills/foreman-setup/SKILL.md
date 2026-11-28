@@ -14,7 +14,7 @@ Ask for the preferred language first (step 0) and use it for every reply and eve
 The human may have trouble holding a long plan in their head. Keep the session easy to follow:
 
 1. Start every reply with the next action or the next question, not with background.
-2. Number steps. Give each step a time estimate ("about 10 min"). Be honest: a first itsaplan install takes longer than the label on the box.
+2. Number steps. Give each step a time estimate ("about 10 min"). Be honest: a first itsaplan install takes longer than labeled.
 3. Repeat the status in one line in each reply: `Done: A, B. Now: C. Left: D, E (about 25 min).`
 4. Show wins. When a step is finished, say so in one line before the next one.
 5. Ask at most 3 questions per round, 1 when the answer decides the path. Use the AskUserQuestion tool when it exists, with 2 to 4 options and the recommended one first. Otherwise a numbered list the human answers with digits.
@@ -77,6 +77,7 @@ From `references/profiles-and-modules.md`: pick modules and the `--agent`.
 - `gateway`: LiteLLM proxy for workers. Optional. If a gateway is running (the summary says `Gateway: running`), the installer writes the preset (`--gateway-url`, `--fallback-model`; see `docs/MODULES.md`). With a running gateway and consent (`accepted-risk`), the installer writes `task-normal`. If none runs and the human has a ChatGPT plan, the optional block in `references/gateway-block.md` (about 45 minutes) is available.
 - `autopilot`: dispatcher side in the project. Needs GitHub and a machine for the dispatcher.
 - `pretest`: browser pretest in the cloud work run.
+- Check-in (D6): `references/check-in-routine.md`.
 - Claude Code is the recommended agent (routines and API trigger are the dispatcher's target). OpenCode and others work through `AGENTS.md`; resuming and parallel runs are then the human's job.
 
 ### 5. Missing prerequisites

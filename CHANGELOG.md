@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased (patch)
+
+### New
+
+- **Optional check-in routine in the setup.** `foreman-setup` (question D6) offers a small routine, off by default, for the Autopilot profile or when a tracker is set up. It asks only for the times (suggestion 9, 13 and 18 o'clock local time) and the model (suggestion Sonnet). At those times the routine lists what is open: tracker items that need intervention or are UAT-ready, items that stay long in one status, autopilot and dispatcher state, open PRs with red CI or conflicts (also the sync of `main` into `dev`). It sends the list to the project coordinator and sends nothing when nothing is open. It rates nothing, recommends nothing and fixes nothing. No end date: pause the routine when it is no longer needed. Prompt and steps: `references/check-in-routine.md` of the setup skill.
+- **Project block v7: check-in rule for the coordinator.** The coordinator sorts each finding: start a fix thread, hand it to a running thread, or ask the human with a recommendation. UAT lists use the format Where / How to test / What is right. The block limit rises from 2600 to 2900 bytes.
+
+### Upgrade
+- Files: nothing in the project changes; the plugin carries the new reference.
+- Steps: this version does not change the dispatcher, so no pull of the foreman checkout on the dispatcher machine is needed. Update the plugin, then refresh the project instructions with `foreman-project-mode` (block v7). Keep the `Check-in` paragraph only if you create the routine.
+- Optional: run `foreman-setup` question D6 to create the routine. `pass_env`, `webhook_format` and `mainAutoMerge` stay as before.
+
 ## 0.2.7 (2026-11-28)
 
 ### New

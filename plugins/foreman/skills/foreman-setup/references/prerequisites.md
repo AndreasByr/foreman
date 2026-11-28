@@ -84,6 +84,10 @@ Why: this is what the dispatcher fires. Create it in the routines UI or from a C
 
 Other agents: no routine. Set `fire_command` in the dispatcher config instead. Claude Code without a cloud routine can also run through `fire_command` with the start script `dispatcher/fire-claude.example.sh` over ssh on your own machine (details in `dispatcher/README.md`).
 
+## Check-in routine (optional, about 10 min)
+
+Why: a list of what is open at set times (items that need you, UAT-ready, stuck autopilot, red PRs), sent to the project chat. It rates and fixes nothing. Steps and prompt: `check-in-routine.md`. Create it in the routines UI or from a Claude Code cloud session, never from chat. No end date: pause it when it is no longer needed.
+
 ## Ollama Cloud key (about 5 min)
 
 Why: cheap workers for the `delegate` module. Create an account and an API key; set `OLLAMA_API_KEY` in the cloud environment. Alternative: Claude workers only, at higher quota use.
