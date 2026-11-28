@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (patch)
+## 0.2.8 (2026-11-28)
 
 ### New
 
