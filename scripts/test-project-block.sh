@@ -134,7 +134,7 @@ STALE=$(grep -oE 'foreman-project-block v[0-9]+' "$SKILL/SKILL.md" | sort -u | g
 BLOCK=$(sed -n '/<!-- foreman-project-block v/,/<!-- \/foreman-project-block -->/p' "$REF")
 grep -qF 'STATE.md` is current' <<<"$BLOCK" || fail "$REF: block lacks the gate '\`STATE.md\` is current'"
 grep -qF 'checks that the branch or PR changes `STATE.md`' <<<"$BLOCK" || fail "$REF: block lacks the coordinator check 'checks that the branch or PR changes STATE.md'"
-[ "$(wc -c <<<"$BLOCK")" -le 2600 ] || fail "$REF: block is larger than 2600 bytes"
+[ "$(wc -c <<<"$BLOCK")" -le 2900 ] || fail "$REF: block is larger than 2900 bytes"
 
 # 12. Standing model rule: the Models section names the standing class, the model parameter and the ids placeholder; no hardcoded model IDs.
 MODELS=$(sed -n '/^\*\*Models\*\*/,/^\*\*Fix flow/p' <<<"$BLOCK")
@@ -142,10 +142,16 @@ grep -qF 'standing' <<<"$MODELS" || fail "$REF: Models section lacks the word 's
 grep -qF '`model`' <<<"$BLOCK" || fail "$REF: block lacks '\`model\`' (set the model parameter when opening a thread)"
 grep -qF '<ids>' <<<"$BLOCK" || fail "$REF: block lacks the '<ids>' placeholder"
 grep -q 'claude-' <<<"$BLOCK" && fail "$REF: block hardcodes a 'claude-' model ID; use the <ids> placeholder"
-[ "$N" -ge 6 ] || fail "$REF: block version v$N is below v6"
+[ "$N" -ge 7 ] || fail "$REF: block version v$N is below v7"
 grep -qF 'models.ids' "$SKILL/SKILL.md" || fail "$SKILL/SKILL.md does not mention models.ids"
 grep -qF "own words" "$SKILL/SKILL.md" || fail "$SKILL/SKILL.md lacks 'own words' (platform limit text)"
 grep -q "own words" docs/WORKFLOW.md || fail "docs/WORKFLOW.md lacks 'own words' (platform limit paragraph)"
 grep -q "default model" docs/WORKFLOW.md || fail "docs/WORKFLOW.md lacks 'default model' (platform limit paragraph)"
+
+# 13. Check-in routine: the block tells the coordinator how to sort findings; the routine itself only collects.
+grep -qF 'Check-in' <<<"$BLOCK" || fail "$REF: block lacks the 'Check-in' rule for the coordinator"
+grep -qF 'ask the human with a recommendation' <<<"$BLOCK" || fail "$REF: check-in rule lacks 'ask the human with a recommendation'"
+grep -qF 'Where / How to test / What is right' <<<"$BLOCK" || fail "$REF: block lacks the UAT format 'Where / How to test / What is right'"
+grep -qF 'Keep the block under 2900 bytes' "$SKILL/SKILL.md" || fail "$SKILL/SKILL.md lacks 'Keep the block under 2900 bytes'"
 
 echo "project block: ok"

@@ -342,6 +342,24 @@ def check_references(failures):
                 failures.append(f"{path.relative_to(ROOT)} contains '{phrase}'")
 
 
+def check_check_in(catalog, skill, failures):
+    """The optional check-in routine: asked in block D (off by default), prompt in a reference, named in SKILL.md."""
+    match = section(catalog or "", "D")
+    body = match.group(1) if match else ""
+    for needle in ["check-in", "off by default", "9, 13", "Sonnet", "no end date", "pause"]:
+        if needle.lower() not in body.lower():
+            failures.append(f"question-catalog.md: block D check-in question lacks '{needle}'")
+    ref = REFERENCES / "check-in-routine.md"
+    text = read_text(ref, failures)
+    if text is not None:
+        for needle in ["only collects", "rates nothing", "sends nothing", "project coordinator",
+                       "never merge", "autopilot", "STATE.md"]:
+            if needle.lower() not in text.lower():
+                failures.append(f"check-in-routine.md: lacks '{needle}'")
+    if skill is not None and "check-in-routine.md" not in skill:
+        failures.append("SKILL.md: does not mention references/check-in-routine.md")
+
+
 def main():
     failures = []
     catalog = read_text(CATALOG, failures)
@@ -350,6 +368,7 @@ def main():
         check_catalog(catalog, failures)
     if skill is not None:
         check_skill(skill, failures)
+    check_check_in(catalog, skill, failures)
     check_references(failures)
     check_prerequisites(failures)
     check_profiles_flags(failures)
