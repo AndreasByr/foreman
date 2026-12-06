@@ -1,8 +1,8 @@
-Status: batch-pr · since 2026-12-06T17:40Z · S1 bis S4 fertig, R1 erledigt, Validierung pass, test-all grün
+Status: uat-ready · since 2026-12-06T18:00Z · PR #46 in dev gemergt (c8dae10), wartet auf UAT
 Target: dev
 Branch: batch/m013-gap-check
-PR: -
-Next: UAT durch den Menschen nach Merge in dev
+PR: #46
+Next: UAT durch den Menschen
 Batch-branch: batch/m013-gap-check
 Lock: free
 Tracker: -
@@ -49,3 +49,4 @@ Keine bekannt.
 - 2026-12-06T17:05Z · Validierung A, B, C: je needs-attention (keine High). Findings: STATE veraltet, S4 nicht committet, Escape-Pipes, Überschriften mit Zusatz, Tafelname mit Bindestrich, test-itsaplan-skills CHANGELOG_LINES 60 auf 120 (Locator, nicht gelockert: Zeile 73 rutschte durch den neuen Eintrag aus dem Fenster) · -
 - 2026-12-06T17:20Z · Rework R1 über Wrapper-Aufgabe T3 (Exit 5, Subagent): 4 neue Tests rot gegen alten Stand (4 failed), danach 32 grün · -
 - 2026-12-06T17:40Z · test-all.sh Exit 0 auf f5f07aa; Re-Validierung pass (3 low: Tafelwahl bei Mehrfachtreffer nimmt erste Datei, Präfix-Überschriften, STATE-Details). Offen als low, kein Blocker · f5f07aa
+- 2026-12-06T18:00Z · CI grün (test, guards), PR #46 nach dev gemergt · c8dae10
