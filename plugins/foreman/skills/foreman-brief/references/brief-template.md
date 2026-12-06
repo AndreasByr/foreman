@@ -30,6 +30,23 @@ File: `docs/milestones/Mnnn/Mnnn-CONTEXT.md`. Write the sections in this order. 
 ## Surface
 <Approved design boards with name and approval date. Rule: no UI without an approved board; a strong deviation is `needs-input`. "No UI" if none.>
 
+## Coverage
+<One row per surface part of each capability. Capability = number from "Capabilities". A row "Entry" per capability is mandatory (where and how per role: sidebar, card, menu, direct link). Further rows: each screen, step, tab, dialog and confirmation, state (empty, loading, error, no permission, not found), widths. Source is exactly one of: `<Board> › <frame or element>`, `existing: <route or component> @ <commit>`, `no surface`, `missing` (stops the handoff). No UI: only entry rows with `no surface`, plus the section "Visibility".>
+
+| Capability | Part | Width/State | Source |
+|---|---|---|---|
+| 1 | Entry: <where, which role> | 1280 | <Board> › <frame> |
+| 1 | Screen <name> | 1280, 1024, 390, 320 | <Board> › <frame> |
+
+## Click targets
+<Only with boards. Every clickable element of each named board with its target: another frame, an existing screen, or "not in this milestone: <reason>" (then the element is not on the built page).>
+
+| Board | Element | Target |
+|---|---|---|
+
+## Visibility
+<Only for "No UI": what a user sees when the feature is on (sidebar entry, card, nothing), so no 404 appears unplanned.>
+
 ## Accessibility
 <Only if required: standard, version and level, e.g. WCAG 2.2 AA. Applies to every page and dialog of this milestone. Criterion: no violations of that level; an automated accessibility check runs in verification. Otherwise: "not required".>
 
@@ -40,7 +57,7 @@ File: `docs/milestones/Mnnn/Mnnn-CONTEXT.md`. Write the sections in this order. 
 <Requirements, roadmap, design file, design reference, skills the Agent must read for UI and text. Read before working in that area, do not change. Conflict order: requirements > design file > roadmap > brief. A missing design token: report it, do not invent it.>
 
 ## Fixed decisions
-<Not negotiable, each with a short reason.>
+<Not negotiable, each with a short reason. No open assumptions: no "open", "build like this until answered", "confirmation pending".>
 
 ## Data and interfaces
 <Affected models, external APIs, variable names without values.>
@@ -49,10 +66,10 @@ File: `docs/milestones/Mnnn/Mnnn-CONTEXT.md`. Write the sections in this order. 
 <Anti-goals and areas that stay untouched.>
 
 ## Success criteria
-<One testable sentence per capability: a user can do X and sees Y.>
+<One testable sentence per capability: a user can do X and sees Y. With UI, mandatory: "Screenshots at 1280, 1024, 390 and 320 px match the frames of the coverage table, with no line break problem and no overflow.">
 
 ## Verification
-Commands that must be green: <the project's test, typecheck, lint, build commands, one per line, no pipes>
+Commands that must be green: `node scripts/brief-check.mjs docs/milestones/Mnnn/Mnnn-CONTEXT.md` (before handoff), <the project's test, typecheck, lint, build commands, one per line, no pipes>
 Human only (UAT): <only what needs a second real account, real hardware or a product decision; everything the Agent can test is proven in the cloud pretest. If accessibility is required: one pass with keyboard only and one with a screen reader>
 
 ## Wiki
@@ -62,4 +79,4 @@ Human only (UAT): <only what needs a second real account, real hardware or a pro
 <Known pitfalls, fragile spots.>
 ```
 
-Never include: a task list, a file list as build plan, implementation details, time estimates, secrets, deploy steps, browser verification by the Agent.
+Never include: open assumptions, a task list, a file list as build plan, implementation details, time estimates, secrets, deploy steps, browser verification by the Agent.
