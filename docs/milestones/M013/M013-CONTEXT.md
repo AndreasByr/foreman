@@ -1,7 +1,7 @@
 # Milestone M013: Lückenprüfung vor jeder Brief-Übergabe
 
 **Project:** foreman
-**Roadmap:** keine (Auftrag von Andreas, Patch-Version 0.2.9) · **Track:** Briefs · **Parallel to:** keiner
+**Roadmap:** keine (Auftrag des Maintainers, Patch-Version 0.2.9) · **Track:** Briefs · **Parallel to:** keiner
 
 ## Goal
 Ein Brief geht erst an den Agenten, wenn eine Abdeckungstabelle zeigt, dass jede Oberfläche (Einstieg, Schritt, Tab, Dialog, Zustand, Breite) eine Quelle hat, und ein Skript das bestätigt. Der Agent prüft in der Planung dieselbe Tabelle, stellt alle Lücken in einer Frage und zählt gebaute Bausteine ohne Frame als starke Abweichung.
@@ -73,7 +73,7 @@ Kein eigener Bericht (keine Oberfläche, kein Netz, keine Rechte). Risiko: das S
 
 ## Verification
 `bash scripts/test-all.sh`
-Human only (UAT): ein neuer Brief mit absichtlicher Lücke wird vom Chat-Skill gestoppt; nur Andreas kann das mit einem echten Projekt beurteilen.
+Human only (UAT): ein neuer Brief mit absichtlicher Lücke wird vom Chat-Skill gestoppt; nur der Mensch kann das mit einem echten Projekt beurteilen.
 
 ## Risks
 Lesemenge der Skills ist knapp (137 B Luft im Milestone-Lauf). Zuwachs muss durch Kürzen derselben Datei ausgeglichen werden.
