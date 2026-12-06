@@ -9,7 +9,7 @@ Adds to `CLAUDE.md` and `foreman-delegation`. Its delegation rules apply in full
 
 ## Input
 
-Order "Run milestone M004". Read, do not change: `docs/milestones/M004/CONTEXT.md` (the brief), `docs/requirements.md`, `docs/roadmap.md`, `docs/design.md`. The brief names the conflict order between documents. Report contradictions and gaps; never resolve them yourself.
+Order "Run milestone M004". Read, do not change: `docs/milestones/M004/M004-CONTEXT.md` (the brief), `docs/requirements.md`, `docs/roadmap.md`, `docs/design.md`. The brief names the conflict order between documents. Report contradictions and gaps; never resolve them yourself.
 
 ## One slice per call
 

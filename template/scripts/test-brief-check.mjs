@@ -417,6 +417,32 @@ t("CLI: --root is honoured", () => project({ text: brief() }, (c) => {
   }
 }));
 
+t("escaped pipe: a source with \\| stays in its cell and is valid", () => project({
+  text: sourceFor2("existing: /a?x=1\\|2 @ abc"),
+}, (c) => expectGreen(run(c))));
+
+t("headings: alias prefix at ## or ### level counts", () => {
+  const base = brief();
+  project({ text: base.replace("## Coverage", "## Coverage (Abdeckung)") }, (c) => expectGreen(run(c)));
+  project({ text: base.replace("## Coverage", "### Coverage") }, (c) => expectGreen(run(c)));
+});
+
+t("board lookup: whole-word contains matches, partial word does not", () => {
+  const text = (name) => brief({
+    coverage: [["1", "Entry", "1280 / 1024 / 390 / 320", `${name} › Step 2 mapping`], ["2", "Entry", "1280", `${name} › Step 2 mapping`]],
+    clicks: [[name, "Next", "Step 2 mapping"]],
+  });
+  project({ text: text("Game detail"), boardFile: "game-detail.html" }, (c) => expectGreen(run(c)));
+  project({ text: text("gam"), boardFile: "game-detail.html" }, (c) => expectRule(run(c), "board-file"));
+});
+
+t("no-capabilities: a capabilities section without a numbered list is red", () => {
+  project({ text: brief().replace(/^1\. .*$/m, "- Import").replace(/^2\. .*$/m, "- Map") }, (c) => {
+    expectRule(run(c), "no-capabilities");
+    cliRed(c, "no-capabilities");
+  });
+});
+
 let failed = 0;
 for (const [name, fn] of queue) {
   try { fn(); console.log(`ok ${name}`); } catch (e) { failed++; console.log(`FAIL ${name}\n  ${e.message}`); }

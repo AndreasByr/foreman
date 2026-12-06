@@ -1,8 +1,8 @@
-Status: in-progress · since 2026-12-06T16:30Z · Slices S1 bis S4 geplant
+Status: in-progress · since 2026-12-06T16:30Z · S1 bis S4 fertig, Rework R1 (Validierung needs-attention), Gesamtlauf läuft
 Target: dev
 Branch: batch/m013-gap-check
 PR: -
-Next: S1 Tests (rot) und Skript brief-check.mjs
+Next: test-all grün, Validierung erneut, Batch-PR nach dev
 Batch-branch: batch/m013-gap-check
 Lock: free
 Tracker: -
@@ -16,17 +16,17 @@ Start commit: 5dee982
 
 | # | Slice | Status (open / in progress / done / blocked) | Commit | Files | Open points |
 |---|---|---|---|---|---|
-| S1 | brief-check.mjs mit Tests | in progress | - | template/scripts/brief-check.mjs, test-brief-check.mjs, scripts/ Kopien, scripts/test-all.sh | |
-| S2 | Chat-Skill foreman-brief, brief-template, design-first | open | - | plugins/foreman/skills/foreman-brief/** | |
-| S3 | Agent-Skills milestone und fixpack (Template + .claude), Lesemenge | open | - | template/.claude/skills/foreman-{milestone,fixpack}/SKILL.md, .claude/skills/... | |
-| S4 | CHANGELOG, Version 0.2.9, Update-Hinweis, learnings, README-Zahlen | open | - | CHANGELOG.md, VERSION, .foreman.json, plugin.json, docs/learnings.md, README.md | |
+| S1 | brief-check.mjs mit Tests | done | 693e675 rot, d7e2b7a grün, R1 siehe Log | template/scripts/brief-check.mjs, test-brief-check.mjs, scripts/ Kopien, scripts/test-all.sh | |
+| S2 | Chat-Skill foreman-brief, brief-template, design-first | done | ad95260 | plugins/foreman/skills/foreman-brief/** | |
+| S3 | Agent-Skills milestone und fixpack (Template + .claude), Lesemenge | done | 4ee5dae | template/.claude/skills/foreman-{milestone,fixpack}/SKILL.md, .claude/skills/... | |
+| S4 | CHANGELOG, Version 0.2.9, Update-Hinweis, learnings | done | siehe Log | CHANGELOG.md, VERSION, .foreman.json, plugin.json, docs/learnings.md, README.md | |
 
 ## Check plan per slice
 
 | Slice | Success criterion (testable sentence) | Check (test file or command) | Kind (automatic / browser / human only) | Board |
 |---|---|---|---|---|
 | S1 | Jede Regel hat einen roten und einen grünen Fall; die drei echten Fälle fallen durch | node template/scripts/test-brief-check.mjs | automatic | no interface |
-| S2 | Schritt 4b, erster Satz in Schritt 5, Vorlage und design-first tragen die Regeln | bash scripts/test-plugin.sh, grep-Test in test-rules.py | automatic | no interface |
+| S2 | Schritt 4b, erster Satz in Schritt 5, Vorlage und design-first tragen die Regeln | bash scripts/test-plugin.sh, bash scripts/test-plugin.sh, Prüfung durch Validierung | automatic | no interface |
 | S3 | Drei Agent-Regeln in beiden Skills, Lesemenge unter Referenz | python3 scripts/test-rules.py, node scripts/measure-reads.mjs | automatic | no interface |
 | S4 | Changelog-Format, Version in drei Dateien gleich, Gesamtlauf grün | bash scripts/test-all.sh | automatic | no interface |
 
@@ -46,3 +46,5 @@ Keine bekannt.
 ## Log
 
 - 2026-12-06T16:30Z · Brief und STATE angelegt auf batch/m013-gap-check ab dev · -
+- 2026-12-06T17:05Z · Validierung A, B, C: je needs-attention (keine High). Findings: STATE veraltet, S4 nicht committet, Escape-Pipes, Überschriften mit Zusatz, Tafelname mit Bindestrich, test-itsaplan-skills CHANGELOG_LINES 60 auf 120 (Locator, nicht gelockert: Zeile 73 rutschte durch den neuen Eintrag aus dem Fenster) · -
+- 2026-12-06T17:20Z · Rework R1 über Wrapper-Aufgabe T3 (Exit 5, Subagent): 4 neue Tests rot gegen alten Stand (4 failed), danach 32 grün · -

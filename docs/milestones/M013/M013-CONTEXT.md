@@ -33,6 +33,15 @@ Keine.
 ## Surface
 Keine UI.
 
+## Coverage
+| Capability | Part | Width/State | Source |
+|---|---|---|---|
+| 1 | Entry: Chat-Skill `foreman-brief`, Schritt 4b | - | keine Oberfläche |
+| 2 | Entry: Vorlage und design-first im Chat-Skill | - | keine Oberfläche |
+| 3 | Entry: `node scripts/brief-check.mjs` | - | keine Oberfläche |
+| 4 | Entry: Planung der Skills `foreman-milestone` und `foreman-fixpack` | - | keine Oberfläche |
+| 5 | Entry: CHANGELOG, Update-Hinweis | - | keine Oberfläche |
+
 ## Visibility
 Nutzer sehen nichts Neues in einer Oberfläche; die Änderung betrifft Skills, ein Skript und Dokumente.
 

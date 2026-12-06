@@ -47,13 +47,15 @@ function sections(text) {
   const found = {};
   let cur = null;
   for (const line of text.split(/\r?\n/)) {
-    const h = /^##\s+(.+?)\s*$/.exec(line);
+    const h = /^(#{2,3})\s+(.+?)\s*$/.exec(line);
     if (h) {
-      cur = null;
-      const title = norm(h[1]);
+      const title = norm(h[2]);
+      let hit = null;
       for (const [key, names] of Object.entries(ALIASES)) {
-        if (names.includes(title) && !found[key]) { found[key] = { lines: [] }; cur = found[key]; break; }
+        if (names.some((n) => title.startsWith(n)) && !found[key]) { found[key] = { lines: [] }; hit = found[key]; break; }
       }
+      // A "###" heading that is no section keeps the current section open; a "##" heading closes it.
+      if (hit || h[1] === "##") cur = hit;
       continue;
     }
     if (cur) cur.lines.push(line);
@@ -61,7 +63,7 @@ function sections(text) {
   return found;
 }
 
-const cells = (line) => line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+const cells = (line) => line.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "").split(/(?<!\\)\|/).map((c) => c.replace(/\\\|/g, "|").trim());
 const isSeparator = (line) => /^\s*\|/.test(line) && cells(line).every((c) => /^:?-+:?$/.test(c));
 
 /** First table in the lines whose header has n columns and is followed by a separator row. Returns data rows (padded to n) or null. */
@@ -90,11 +92,12 @@ function listFiles(dir) {
   return out;
 }
 
-/** Board name -> file path: exact base name first, then a base name that contains the board name. */
+/** Board name -> file path: exact normalised base name first, then a base name that contains the full name as whole words. */
 function findBoard(files, name) {
-  const want = name.toLowerCase();
-  const base = (f) => basename(f, extname(f)).toLowerCase();
-  return files.find((f) => base(f) === want) || files.find((f) => base(f).includes(want)) || null;
+  const slug = (s) => s.toLowerCase().replace(/[\s_-]+/g, " ").trim();
+  const want = slug(name);
+  const base = (f) => slug(basename(f, extname(f)));
+  return files.find((f) => base(f) === want) || files.find((f) => ` ${base(f)} `.includes(` ${want} `)) || null;
 }
 
 /** Source cell -> { kind, board, frame, detail }. */
@@ -130,6 +133,8 @@ export function checkBrief(briefPath, { root = process.cwd(), extraPatterns = []
 
   const surfaceFirst = (sec.surface?.lines || []).map((l) => l.trim()).find(Boolean) || "";
   const noUi = /^(no ui|keine ui|no surface|keine oberfläche)/i.test(surfaceFirst.replace(/[*`]/g, "").trim());
+
+  if (capNumbers.length === 0) err("no-capabilities", "capabilities section needs a numbered list");
 
   // Coverage rows
   const rawRows = sec.coverage ? table(sec.coverage.lines, 4) : null;

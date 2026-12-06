@@ -70,7 +70,7 @@ TRACKERS_DOC = ROOT / "docs" / "trackers.md"
 MODULES_DOC = ROOT / "docs" / "MODULES.md"
 README = ROOT / "README.md"
 CHANGELOG = ROOT / "CHANGELOG.md"
-CHANGELOG_LINES = 60
+CHANGELOG_LINES = 120
 TEST_ALL = ROOT / "scripts" / "test-all.sh"
 TEST_ALL_LINE = "python3 scripts/test-itsaplan-skills.py"
 
