@@ -87,7 +87,7 @@ Numbers, not claims. Reasons behind each rule are in the sections above.
 
 | Work run | 0.2.1 | 0.2.x (M013) | Change |
 |---|---|---|---|
-| Milestone | 43,065 B | 43,047 B | -18 B |
+| Milestone | 43,065 B | 43,052 B | -13 B |
 | Fix pack | 41,475 B | 41,350 B | -125 B |
 | Batch | 32,320 B | 32,312 B | -8 B |
 
