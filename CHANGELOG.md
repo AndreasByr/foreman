@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.9 (2026-12-06)
+
+### New
+
+- **Gap check before every brief handoff.** `foreman-brief` gets a mandatory step 4b, also after "go" and per brief when several are written at once. The brief carries a `## Coverage` table: one row per entry (per role), screen, step, tab, dialog, confirmation, state (empty, loading, error, no permission, not found) and width (1280, 1024, 390, 320 px), each with a source (`<board> › <frame>`, `existing: <route> @ <commit>`, `no surface`, or `missing`, which stops the handoff). Every clickable element of a board needs a drawn target or "not in this milestone: <reason>". Entries are checked against the code of the target branch and the open batch branches. Fixed decisions hold no open assumption. All gaps go to the human in one round of questions with a recommendation each.
+- **`scripts/brief-check.mjs`** checks a brief mechanically (coverage section, an entry row per capability, no `missing` source, boards exist, carry an approval line and draw every named frame, click targets, the four widths, no open assumption in the fixed decisions, "no UI" briefs say what the user sees). Exit 0 ok, 1 findings, 2 usage. `--patterns <file>` adds forbidden phrases for other languages. Tests: `scripts/test-brief-check.mjs`.
+- **Planning and acceptance in `foreman-milestone` and `foreman-fixpack`.** `brief-check` is the first planning step; the board check reads the coverage table row by row against the board files; all gaps go out in one `needs-input` question during planning. A built element, tab, dialog or state without a frame on an approved board is a strong deviation, "missing data" covers content only.
+
+### Improved
+
+- **Design-first and brief template.** A board draws every step, tab and dialog its title names, and the title says what it draws. Empty, error, no-permission frames and 390 and 320 px are frames of their own. The template has the sections Coverage, Click targets and Visibility, a mandatory screenshot criterion for the four widths, and "open assumptions" under "Never include".
+
+### Upgrade
+- Files: `./install.sh <project> --update` adds `scripts/brief-check.mjs` and `scripts/test-brief-check.mjs` and replaces the skills `foreman-milestone` and `foreman-fixpack`; local edits there are lost, read the dry-run list first.
+- Steps: run `./install.sh <project> --update`, then update the plugin (skill `foreman-brief`). Existing briefs stay valid until their next handoff; `node scripts/brief-check.mjs <brief>` shows what a new brief would need. This version does not change the dispatcher, so no pull of the foreman checkout on the dispatcher machine is needed (dispatcher update not required).
+- Optional: projects with own skills that take precedence over the foreman skills (for example a milestone, fix pack or dispatcher-run skill with a "board check" section): add the same three rules there. (1) Planning: run `node scripts/brief-check.mjs <brief>` first, check the coverage table against the board files row by row, and ask all gaps in one `needs-input` question in the same planning. (2) Acceptance: a built element, tab, dialog or state without a frame on an approved board is a strong deviation, not "missing data". (3) Before a brief is handed over: the gap check 4b of `foreman-brief`. `pass_env`, `webhook_format` and `mainAutoMerge` stay as before.
+
 ## 0.2.8 (2026-11-28)
 
 ### New

@@ -28,7 +28,8 @@ Brief or fix pack? A brief is several related capabilities that need planning in
 1. Collect what exists (step 1). Ask only what the files do not answer.
 2. If the milestone has new or changed UI: design first (step 2).
 3. Run `foreman-role-review` in briefing mode (step 3).
-4. Write the brief (step 4), show it with a short summary.
+4. Write the brief (step 4).
+4b. Gap check (mandatory, before every handoff). Then show the brief with a short summary.
 5. After approval, hand off (step 5).
 
 ### 1. Collect, then ask
@@ -67,7 +68,7 @@ Without UI and without a running product, only the risk preview remains; the rep
 
 ### 4. Write the brief
 
-File: `docs/milestones/Mnnn/Mnnn-CONTEXT.md`. Use the structure in `references/brief-template.md`. Sections: goal, starting point, capabilities (3 to 8, user's view), order and dependencies, parallel milestones, surface (approved boards), accessibility, role review findings, binding documents, fixed decisions, data and interfaces, out of scope, success criteria, verification, risks.
+File: `docs/milestones/Mnnn/Mnnn-CONTEXT.md`. Use the structure in `references/brief-template.md`. Sections: goal, starting point, capabilities (3 to 8, user's view), order and dependencies, parallel milestones, surface (approved boards), coverage, click targets, accessibility, role review findings, binding documents, fixed decisions, data and interfaces, out of scope, success criteria, verification, risks.
 
 Rules:
 
@@ -79,9 +80,23 @@ Rules:
 - Technical demands from the human are fixed decisions with a short reason, not capabilities.
 - The brief carries the `## Wiki` section with the todo "Check whether the wiki needs an update" when `wiki.enabled` is true in `.foreman.json`.
 
+### 4b. Gap check (mandatory)
+
+No exception: also when the human already said "go", and with several briefs at once (then per brief). Gaps found at build time cost the human several interventions; find them now.
+
+1. **Coverage table** in the brief, right after "Surface" (`## Coverage`, in the project language, e.g. "Abdeckung"). One row per surface part of every capability: entry (where and how, per role: sidebar, card, menu, direct link), each screen, step of a flow and tab, each dialog and confirmation (delete, discard, bulk change), states (empty, loading, error, no permission per role that sees something different, not found), widths 1280 and 1024 px (sidebar open), 390 and 320 px. Column "Source", exactly one of: `<Board> › <frame or element>` (looked up in the board file, not only its name), `existing: <route or component> @ <commit>` (looked up in the code of the target branch), `no surface`, or `missing`. One `missing` row stops the handoff.
+2. **Click targets:** list every clickable element of each named board (button, link, menu item, chip with an action) with its target: another frame, an existing screen, or "not in this milestone: <reason>" with no such element on the built page. No target: extend the board.
+3. **Entries against the code:** check each entry in the target branch and in every open batch branch that changes the same area. A menu or button that is not there (any more) is a gap.
+4. **Decisions:** "Fixed decisions" holds no open assumption. Phrases like "open", "build like this until answered", "assumption, confirmation pending" are forbidden; decide each one first.
+5. **One round of questions:** collect all gaps from 1 to 4 and ask them in ONE round, each with a recommendation and reason. Missing boards are drawn and approved first (design-first).
+6. **Script:** `node scripts/brief-check.mjs docs/milestones/Mnnn/Mnnn-CONTEXT.md` must be green. Name the result in the handoff message. Script missing: the project needs `foreman-update`.
+7. **Role review per milestone:** with several briefs, each gets its own section with an inventory (coverage table against the boards), not one shared risk preview.
+
 ### 5. Handoff
 
-Show the brief as a file with a short summary: goal, number of capabilities, most important out-of-scope items. When several milestones are ready, show all and let the human drop single ones. If the human already said "go" or "start all", do not ask again (boards still need their approval).
+No handoff without a green gap check (4b), not even after "go".
+
+Show the brief as a file with a short summary: goal, number of capabilities, most important out-of-scope items, result of `brief-check`. When several milestones are ready, show all and let the human drop single ones. If the human already said "go" or "start all", do not ask again about the start (the gap check and boards still apply).
 
 Then:
 
