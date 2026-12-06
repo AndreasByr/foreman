@@ -5,24 +5,24 @@ description: Flow for milestone orders ("Run milestone M004", any milestone, sli
 
 # Milestone flow
 
-Adds to `CLAUDE.md` and `foreman-delegation`. Delegation rules (workers code, session accepts, run `verify` first, no push to `main`/`prod`, no deploy) apply in full; this skill does not repeat them.
+Adds to `CLAUDE.md` and `foreman-delegation`. Its delegation rules apply in full.
 
 ## Input
 
-Order "Run milestone M004". Read without changing: `docs/milestones/M004/CONTEXT.md` (the brief), `docs/requirements.md`, `docs/roadmap.md`, `docs/design.md`. The brief names the conflict order between documents. Report contradictions and gaps; do not resolve them yourself.
+Order "Run milestone M004". Read, do not change: `docs/milestones/M004/CONTEXT.md` (the brief), `docs/requirements.md`, `docs/roadmap.md`, `docs/design.md`. The brief names the conflict order between documents. Report contradictions and gaps; never resolve them yourself.
 
 ## One slice per call
 
-1. **No `STATE.md` yet:** split the milestone into slices and create `docs/milestones/M004/STATE.md` from `docs/milestones/_TEMPLATE/STATE.md`. Then stop: the split is all this call does.
+1. **No `STATE.md` yet:** split the milestone into slices and create `docs/milestones/M004/STATE.md` from `docs/milestones/_TEMPLATE/STATE.md`. Then stop.
    - Read `docs/learnings.md` first and plan around matching entries.
-   - A slice is one demonstrable capability with 1 to 7 tasks; each task fits one context window.
+   - A slice is one demonstrable capability, 1 to 7 tasks, each fitting one context window.
    - **Check plan per slice** in `STATE.md`: success criterion (a testable sentence), check (test file or command), kind (automatic / browser / human only), design board.
    - **Four mandatory questions per slice**, answered in `STATE.md` ("not applicable, because ..." is allowed, blank is not):
      1. Permissions and tenant isolation: who may do this? Which test proves another tenant or a lower role may not (server side, not only UI)?
      2. Negative tests: invalid input, empty states, repeated actions.
      3. Failure cases: external API down, queue job fails, timeout. No success message based only on "job queued".
      4. Operations: migration, new env variables, process start (new files a service imports must land in its image), health.
-   - **Board check:** (planning) every slice with a new or changed interface (new element, dialog or layout) needs a design board named in the brief section "Interface", approved by the human, with its file under `docs/design-reference/` on the batch branch. Put it in the plan's board column. Missing: slice `blocked`, unit `needs-input` with the question "Board missing for <element>"; do not build it. The Agent creates no boards. Pure text, spacing and bug corrections need no board. Independent slices go on; only slices that build on it wait.
+   - **Board check:** (planning) first step `node scripts/brief-check.mjs docs/milestones/Mnnn/Mnnn-CONTEXT.md`; red = unit `needs-input`. Then check the brief's Coverage table row by row against the board files, not only their names. A slice with a new or changed interface needs a design board in the brief section "Surface", approved by the human, file under `docs/design-reference/` on the batch branch (plan's board column). Collect all gaps (board or frame missing, entry gone in the code, click target without frame) in ONE `needs-input` question in this planning, "Board missing for <element>" per gap; independent slices go on. The Agent creates no boards. Pure text, spacing and bug corrections need no board. (acceptance) A built element, tab, dialog or state without a frame on an approved board is a strong deviation (`needs-input`) even if the brief names the capability; "missing data" covers content, not building blocks.
    - **Tests first:** the first task of a slice writes the tests for its success criteria; implementation follows. Each test is red before and green after, with evidence.
    - More than about 10 slices: milestone too big. Report and stop.
    - Write the report, commit, push.
@@ -71,7 +71,7 @@ Limits: UAT and approval stay with the human. A reviewer or session never marks 
 - "Learned" (collected from slices, or "nothing new").
 - Metric line: `Bugs found only in UAT: _ (the human fills this after UAT; the session never does)`.
 - Proposed changelog points (New, Improved, Fixed; user-facing, no internals) as raw material for `docs/changelog/vX.Y.Z.md`. The file itself is written at release (`docs/versioning.md`).
-- When `wiki.enabled` is true in `.foreman.json`: check whether the wiki needs an update and write the `Wiki:` line into the STATE.md header (pages affected, or "no change") in the same step as `Status: batch-pr`. `node scripts/state-mirror.mjs --local --dry-run --unit <Mnnn>` fails without it in every status except `done`; without `--unit` only a warning appears for closing statuses.
+- When `wiki.enabled` is true in `.foreman.json`: check whether the wiki needs an update and write the `Wiki:` line into the STATE.md header (pages affected, or "no change") in the same step as `Status: batch-pr`. `node scripts/state-mirror.mjs --local --dry-run --unit <Mnnn>` fails without it (any status except `done`).
 
 Then set `Status: batch-pr` (autopilot) or tell the human the milestone is ready for a batch PR (`foreman-batch`).
 
@@ -79,7 +79,7 @@ Then set `Status: batch-pr` (autopilot) or tell the human the milestone is ready
 
 1. Validation (`VALIDATION.md`).
 2. CI green on the target; deploy verification green (`foreman-deploy`).
-3. Browser pretest against dev (or staging, per `Target`). Findings arrive as one fix pack (`foreman-fixpack`) on `batch/m004`. Re-test of the fixes.
+3. Browser pretest against dev (or staging, per `Target`). Findings come as one fix pack (`foreman-fixpack`) on `batch/m004`, then re-test.
 4. UAT by the human (the only approval).
 5. Reflect step (`foreman-dispatch-run` `references/reflect.md`).
 
@@ -87,4 +87,4 @@ Local browser runs for acceptance are mandatory.
 
 ## Excluded
 
-Deploy, PRs, merges (until `foreman-batch` is ordered), changes to brief and roadmap, browser verification against dev/staging, access to production tenants. A merge on the human's go ends with the After-merge step (`foreman-delegation`).
+Deploy, PRs, merges (until `foreman-batch` is ordered), changes to brief and roadmap, browser verification against dev/staging, production tenants. After a merge: After-merge step (`foreman-delegation`).
