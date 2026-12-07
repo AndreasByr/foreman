@@ -443,6 +443,74 @@ t("no-capabilities: a capabilities section without a numbered list is red", () =
   });
 });
 
+// Fix pack 2026-12-07-brief-check-canvas
+const CANVAS_BOARD = "<!doctype html><html><head><title>Import wizard</title></head><body><h1>Step 2 mapping</h1></body></html>\n";
+
+t("F1 board lookup: a design canvas board <name>.dc.html is found", () => {
+  project({ text: brief(), boardFile: "import-wizard.dc.html" }, (c) => expectGreen(run(c)));
+  project({ text: brief(), boardFile: "Import-Wizard.DC.html" }, (c) => expectGreen(run(c)));
+  // Only the .dc suffix is dropped: a board "import-wizard.dc" is not a match for "import-wizard.dcx".
+  project({ text: brief(), boardFile: "import-wizard.dcx.html" }, (c) => expectRule(run(c), "board-file"));
+});
+
+t("F2 board-approval: approval only in canvas.json next to the board is green", () => {
+  for (const title of ["Import wizard · freigegeben am 06.12.2026", "Import wizard · Approved on 2026-12-06"]) {
+    project({
+      text: brief(), board: CANVAS_BOARD, boardFile: "import-wizard.dc.html",
+      files: { "docs/design-reference/canvas.json": JSON.stringify({ "import-wizard.dc.html": { title } }) },
+    }, (c) => expectGreen(run(c)));
+  }
+  // Nested canvas layout and a board in a subfolder with its own canvas.json.
+  project({
+    text: brief(), board: CANVAS_BOARD, boardFile: "v3/import-wizard.dc.html",
+    files: { "docs/design-reference/v3/canvas.json": JSON.stringify({ boards: { "import-wizard.dc.html": { title: "x · freigegeben am 06.12.2026" } } }) },
+  }, (c) => expectGreen(run(c)));
+});
+
+t("F2 board-approval: no approval in the board nor in canvas.json stays red", () => {
+  const cases = [
+    {},
+    { "docs/design-reference/canvas.json": JSON.stringify({ "import-wizard.dc.html": { title: "Import wizard · draft" } }) },
+    // Approval for another board does not count.
+    { "docs/design-reference/canvas.json": JSON.stringify({ "other.dc.html": { title: "Other · freigegeben am 06.12.2026" } }) },
+    // canvas.json in another folder does not count.
+    { "docs/design-reference/other/canvas.json": JSON.stringify({ "import-wizard.dc.html": { title: "x · freigegeben am 06.12.2026" } }) },
+    // Broken JSON is no approval and no crash.
+    { "docs/design-reference/canvas.json": "{ not json" },
+  ];
+  for (const files of cases) {
+    project({ text: brief(), board: CANVAS_BOARD, boardFile: "import-wizard.dc.html", files }, (c) => {
+      expectRule(run(c), "board-approval");
+      cliRed(c, "board-approval");
+    });
+  }
+});
+
+t("F3 source forms: backticks around board and frame names are stripped", () => {
+  project({
+    text: brief({
+      coverage: [
+        ["1", "Entry", "1280", "`import-wizard` › Step 2 mapping"],
+        ["1", "Layout", "1024, 390, 320", "`import-wizard` › `Step 2 mapping`"],
+        ["2", "Entry", "1280", "`import-wizard › Step 2 mapping`"],
+      ],
+    }),
+  }, (c) => expectGreen(run(c)));
+});
+
+t("F3 source forms: no surface / keine Oberfläche with a trailing note in brackets is green", () => {
+  for (const source of ["no surface (server job only)", "No Surface(cron)", "keine Oberfläche (nur API)", "`no surface (webhook)`"]) {
+    project({ text: sourceFor2(source) }, (c) => expectGreen(run(c)));
+  }
+  for (const source of ["no surface because cron", "no surface ()", "keine Oberfläche (offen"]) {
+    project({ text: sourceFor2(source) }, (c) => expectRule(run(c), "source-invalid"));
+  }
+});
+
+t("F3 no-ui: entry rows 'no surface (<note>)' satisfy a no-UI brief", () => project({
+  text: brief({ ...NO_UI, coverage: NO_UI.coverage.map((r) => [r[0], r[1], r[2], "no surface (background job)"]) }),
+}, (c) => expectGreen(run(c))));
+
 let failed = 0;
 for (const [name, fn] of queue) {
   try { fn(); console.log(`ok ${name}`); } catch (e) { failed++; console.log(`FAIL ${name}\n  ${e.message}`); }
