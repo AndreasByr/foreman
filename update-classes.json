@@ -16,12 +16,15 @@
       "tools/delegate/README.md",
       "tools/delegate/run_task.py",
       "tools/delegate/test_run_task.py",
-      "docs/docs-rules.md"
+      "docs/docs-rules.md",
+      "docs/ux-check.md"
     ],
     "project": [
       "docs/learnings.md",
       "docs/release-path.md",
       "docs/test-login.md",
+      "docs/ux-rules.md",
+      "docs/ux-patterns.md",
       "tools/delegate/tasks/.gitkeep"
     ],
     "mixed": [

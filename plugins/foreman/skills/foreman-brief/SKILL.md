@@ -91,6 +91,7 @@ No exception: also when the human already said "go", and with several briefs at 
 5. **One round of questions:** collect all gaps from 1 to 4 and ask them in ONE round, each with a recommendation and reason. Missing boards are drawn and approved first (design-first).
 6. **Script:** `node scripts/brief-check.mjs docs/milestones/Mnnn/Mnnn-CONTEXT.md` must be green. Name the result in the handoff message. Script missing: the project needs `foreman-update`.
 7. **Role review per milestone:** with several briefs, each gets its own section with an inventory (coverage table against the boards), not one shared risk preview.
+8. **UX hints** (only when `.foreman.json` has `ux.enabled`; guide: `docs/ux-check.md`): read the brief and its boards against `docs/ux-rules.md`, put the rules the milestone touches into the brief (`UX rules:` line under Surface) and add every rule the plan breaks to the ONE round of questions, each with a recommendation. The human decides: change the plan, or keep the deviation (then it goes to "Decided deviations"). A hint never stops the handoff.
 
 ### 5. Handoff
 

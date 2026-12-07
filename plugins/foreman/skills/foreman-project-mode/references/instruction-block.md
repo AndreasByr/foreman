@@ -1,9 +1,9 @@
-# Project instruction block (v8)
+# Project instruction block (v9)
 
 Copy everything between the two marker lines into the project instructions. Fill the `<...>` values from `.foreman.json` (`models` too; missing keys keep the defaults shown); drop lines whose module is off.
 
 ````markdown
-<!-- foreman-project-block v8 -->
+<!-- foreman-project-block v9 -->
 ## foreman (workflow rules)
 Workflow: foreman, repo `<scope>`. Language: `<language>`. Tracker: `<none|itsaplan|linear>`.
 
@@ -20,6 +20,8 @@ Workflow: foreman, repo `<scope>`. Language: `<language>`. Tracker: `<none|itsap
 **Models** — standing choice of the human (class per thread category)
 This is the human's standing choice for the coordinator and every thread; no new confirmation. Set each thread's `model` to its category's ID. A thread on another model switches once and says so in one line.
 `<ids>`; coordinator `<standard>`, effort `<medium>`. `bugRetry`: bug after a failed first fix. Cheap class never default.
+
+**UX rules** (only with `ux.enabled` in `.foreman.json`): when planning a brief, board or fix pack, check the UI against `docs/ux-rules.md` and point out each broken rule with a recommendation. The human decides; a hint never blocks. Rules change only by the human's decision.
 
 **Fix flow in a thread**
 1. Header first: Target, Milestone, Batch-branch, Urgent, Mode, Fix-pack id, Version, Tracker.
@@ -40,4 +42,4 @@ This is the human's standing choice for the coordinator and every thread; no new
 ## Notes for the maintainer
 
 - Change the version number in both marker lines whenever the block's rules change. `foreman-project-mode` step 5 compares it.
-- Keep the block under 3300 bytes filled (test-project-block.sh). v8 adds the context check; v7 added the check-in rule for the coordinator to v6 (standing model choice). Rules that need steps belong in a skill.
+- Keep the block under 3300 bytes filled (test-project-block.sh). v9 adds the UX rules line; v8 added the context check; v7 added the check-in rule for the coordinator to v6 (standing model choice). Rules that need steps belong in a skill.

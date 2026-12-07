@@ -57,7 +57,7 @@ The file starts with a header (version, stack, date, basis of palette or referen
 
 ### 4. House rules
 
-A project may add **house rules** to a section "House rules" at the end of `design.md`. They are the human's own, stated rules, and they outrank the defaults. Examples of what a project could choose: one fixed typeface for everything, no sliders or carousels, buttons that stay clickable and show what is missing on click, no emoji in the UI. foreman ships none of these as defaults. Add only rules the human states, each as an enforceable line ("Agents must not ...") with the check that proves it.
+A project may add **house rules** to a section "House rules" at the end of `design.md`. They are the human's own, stated rules, and they outrank the defaults. Examples of what a project could choose: one fixed typeface for everything, no sliders or carousels, buttons that stay clickable and show what is missing on click, no emoji in the UI. foreman ships none of these as defaults. UX rules (levels, consistency, patterns) are a separate file, `docs/ux-rules.md`, kept by `foreman-project`; link it from `design.md` and keep one source of truth: if the two differ, the younger decision wins and the older place is fixed. Add only rules the human states, each as an enforceable line ("Agents must not ...") with the check that proves it.
 
 ## Output
 

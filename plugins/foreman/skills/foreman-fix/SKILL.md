@@ -59,7 +59,7 @@ Read `Status:` and `Lock:` of `docs/milestones/Mnnn/STATE.md` on `batch/mNNN`:
 
 ## UI items: design first
 
-An item with new or changed UI (new element, new layout, new dialog) follows "design first" in `foreman-brief` (`references/design-first.md`): board, role review, approval, board committed to the batch branch, named in the item. Items without UI (logic, data, permissions) and pure text or spacing fixes go out at once. A pack with both: the items without UI go now, the UI items follow as their own pack after approval.
+An item with new or changed UI (new element, new layout, new dialog) follows "design first" in `foreman-brief` (`references/design-first.md`): board, role review, approval, board committed to the batch branch, named in the item. With `ux.enabled` in `.foreman.json`, each UI item carries one line `UX rules: <ids touched> | none, <reason>`; a rule the item breaks is raised as a hint with a recommendation before the pack goes out, and the human decides (`docs/ux-check.md`). Items without UI (logic, data, permissions) and pure text or spacing fixes go out at once. A pack with both: the items without UI go now, the UI items follow as their own pack after approval.
 
 ## Steps
 
