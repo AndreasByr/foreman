@@ -92,11 +92,12 @@ function listFiles(dir) {
   return out;
 }
 
-/** Board name -> file path: exact normalised base name first, then a base name that contains the full name as whole words. */
+/** Board name -> file path: exact normalised base name first, then a base name that contains the full name as whole words.
+ *  A design canvas board "<name>.dc.html" has the base name "<name>". */
 function findBoard(files, name) {
   const slug = (s) => s.toLowerCase().replace(/[\s_-]+/g, " ").trim();
   const want = slug(name);
-  const base = (f) => slug(basename(f, extname(f)));
+  const base = (f) => slug(basename(f, extname(f)).replace(/\.dc$/i, ""));
   return files.find((f) => base(f) === want) || files.find((f) => ` ${base(f)} `.includes(` ${want} `)) || null;
 }
 
