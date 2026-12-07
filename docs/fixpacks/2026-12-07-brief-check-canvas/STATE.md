@@ -1,7 +1,7 @@
 Status: awaiting-merge · since 2026-12-07T13:40Z · all points done, review pass
 Target: dev
 Branch: claude/fixpack-brief-check-canvas
-PR: see branch
+PR: #48
 Next: human reviews and merges the PR to dev; release on go
 Batch-branch: batch/dev
 Lock: free
