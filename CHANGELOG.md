@@ -4,7 +4,7 @@
 
 ### New
 
-- **Context check before work starts.** Project block v8 has a `Context check` rule: coordinator and thread first check that an order fits this project (repo, goal, scope). On a mismatch they say so in one short line and wait for the human's yes before they start (no branch, worker or PR meanwhile). Fitting orders start without a question. The details (what is compared, message, what is no mismatch) are a new section `## Context check` in `foreman-delegation`. The block limit rises from 2900 to 3300 bytes.
+- **Context check before work starts.** Project block v8 has a `Context check` rule: coordinator and thread first check that an order fits this project (repo, goal, scope). On a mismatch they say so in one short line and wait for the human's yes before they start (no branch, worker or PR meanwhile). Fitting orders start without a question. `foreman-delegation` gets the matching step 0: what is compared, that only a clearly other repo, product or goal is a mismatch (new files, new milestones and follow-ups are not), and the message in the project language. The block limit rises from 2900 to 3300 bytes.
 
 ### Upgrade
 - Files: `./install.sh <project> --update` replaces the skill `foreman-delegation`; local edits there are lost, read the dry-run list first.

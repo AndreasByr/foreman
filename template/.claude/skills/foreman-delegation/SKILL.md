@@ -5,7 +5,7 @@ description: How every coding order in {{PROJECT_NAME}} is done. Load for any co
 
 ## Core
 
-0. **Context check first:** does the order fit this project (repo, files, milestone, goal against `.foreman.json`, `docs/requirements.md`)? If not, change nothing, post one short line ("Start here anyway?") and wait for the human; on yes note it in `STATE.md`.
+0. **Context check first:** does the order fit this project (repo, goal, scope per `.foreman.json`, `docs/requirements.md`)? Only a clearly other repo, product or goal is a mismatch; new files, new milestones and follow-ups are not. On a mismatch change nothing, post one short line in the project language ("Start here anyway?") and wait for the human; on yes note it in `STATE.md`.
 1. The session plans and accepts. Workers research and code via `python3 tools/delegate/run_task.py tools/delegate/tasks/<ID>-name.md`. No `Agent` subagents for research or coding (only exception: wrapper exit 5, see below); parallel work = several wrapper calls.
 2. Every task file has `role:` in its front matter (`verify:` optional). Models are set only in `tools/delegate/config.toml`. Default start role: `execution_simple`.
 3. Run the `verify` command yourself once before delegating.
@@ -41,9 +41,9 @@ Details below.
 
 1. Check `command -v claude`. Missing: stop and report. Module ollama: also check `OLLAMA_API_KEY`; if unset, say in the report that the fallback ran.
 2. Research: more than one or two targeted reads means a task with `role: research`.
-3. Plan. Simple: the session cuts tasks itself. Complex: research task, then `role: planning` task with the findings and the order, then review the plan critically and cut the tasks. The wrapper does not chain tasks; the session hands results on.
+3. Plan. Simple: the session cuts tasks itself. Complex: research task, then `role: planning` task with the findings and the order, then review it critically and cut the tasks. The wrapper does not chain tasks.
 4. Cut small, independent tasks. Each names: files, expected behavior, edge cases, a `verify` command.
-5. Write task files to `tools/delegate/tasks/<ID>-name.md`. Never compute "next free number". Create the ID with `echo "$(date -u +%Y%m%d-%H%M%S)-$(od -An -N2 -tx1 /dev/urandom | tr -d ' \n')"`.
+5. Write task files to `tools/delegate/tasks/<ID>-name.md`. ID: `echo "$(date -u +%Y%m%d-%H%M%S)-$(od -An -N2 -tx1 /dev/urandom | tr -d ' \n')"`.
 6. Run the wrapper. Task and result files are git-ignored.
 7. Accept (below). Defects: write a sharper task and delegate again; do not patch by hand.
 8. Commit and push yourself. Workers must not use git.
@@ -88,7 +88,7 @@ A `## Findings` section in the result (file changed outside `files:`, or a reado
 6. Flaky tests (red then green without code change): record in `docs/flaky-tests.md`, report as own item; never skip or weaken.
 7. **State gate:** before every report and PR, `STATE.md` is current (status, branch, PR, next step) and in the PR. CI checks it.
 
-**Review gate:** the `validation` verdict must be `pass` with no finding of medium or higher; `needs-attention` and `needs-remediation` block, no "continue with a note". Rework and review again, at most 2 rounds; a security finding escalates after the first failed rework. Still open: unit `needs-input` with the finding as the question, never `awaiting-merge`, `pretest-waiting` or a batch PR. Low findings go in the report.
+**Review gate:** the `validation` verdict must be `pass` with no finding of medium or higher; `needs-attention` and `needs-remediation` block, no "continue with a note". Rework and review again, at most 2 rounds; a security finding escalates after the first failed rework. Still open: unit `needs-input` with the finding as the question, never `awaiting-merge`, `pretest-waiting` or a batch PR. Low findings may stay open and go in the report.
 
 **Hand nothing on:** check yourself what you can; only what needs a real second account or a product decision goes to UAT. Nothing is "temporarily" blocked, hidden or disabled until someone tests; a needed test is built in this unit, else the step is `blocked` with the concrete question (unit `needs-input`).
 
