@@ -12,7 +12,7 @@ Pretest-round: 0
 
 Start commit: 46bf819
 
-Order given in a project thread without the batch header; target `dev` taken from the last fix packs of this repository. Workers could not run (the `claude` CLI is not signed in inside the cloud container), so the session coded after that failure.
+Order given in a project thread without the batch header; the reference project name is replaced in ORDER.md (privacy denylist); target `dev` taken from the last fix packs of this repository. Workers could not run (the `claude` CLI is not signed in inside the cloud container), so the session coded after that failure.
 
 ## Points
 
