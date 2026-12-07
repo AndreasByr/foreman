@@ -123,9 +123,9 @@ function canvasApproved(file) {
   return walk(data);
 }
 
-/** Source cell -> { kind, board, frame, detail }. */
+/** Source cell -> { kind, board, frame, detail }. Backticks are dropped; "no surface" may carry a note in brackets. */
 function classify(source) {
-  const s = source.trim();
+  const s = source.replace(/`/g, "").trim();
   if (!s || /^(missing|fehlt)$/i.test(s)) return { kind: "missing" };
   const ex = /^(existing|bestehend):\s*(.*)$/i.exec(s);
   if (ex) {
@@ -134,7 +134,7 @@ function classify(source) {
     if (at < 0 || !rest.slice(0, at).trim() || !rest.slice(at + 1).trim()) return { kind: "commit" };
     return { kind: "existing" };
   }
-  if (/^(no surface|keine oberfläche)$/i.test(s)) return { kind: "nosurface" };
+  if (/^(no surface|keine oberfläche)(\s*\([^()]*[^()\s][^()]*\))?$/i.test(s)) return { kind: "nosurface" };
   const m = /^(.+?)\s*[›>]\s*(.+)$/.exec(s);
   if (m && m[1].trim() && m[2].trim()) return { kind: "board", board: m[1].trim(), frame: m[2].trim() };
   return { kind: "invalid" };
@@ -178,7 +178,7 @@ export function checkBrief(briefPath, { root = process.cwd(), extraPatterns = []
   for (const r of rows) {
     const label = `capability ${r.capText || "?"}, part "${r.part}"`;
     if (r.src.kind === "missing") err("source-missing", `${label}: source is missing ("${r.source}")`);
-    else if (r.src.kind === "invalid") err("source-invalid", `${label}: source "${r.source}" is not "<Board> › <Frame>", "existing: <route> @ <commit>" or "no surface"`);
+    else if (r.src.kind === "invalid") err("source-invalid", `${label}: source "${r.source}" is not "<Board> › <Frame>", "existing: <route> @ <commit>" or "no surface [(<note>)]"`);
     else if (r.src.kind === "commit") err("source-commit", `${label}: source "${r.source}" has no "@ <commit>"`);
   }
 
