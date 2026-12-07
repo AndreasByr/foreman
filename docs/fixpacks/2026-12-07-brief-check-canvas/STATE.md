@@ -1,8 +1,8 @@
-Status: merged · PR #48 in dev (a0cfc82), UAT with Andreas open
+Status: released · 0.2.10 on main; UAT passed; tag v0.2.10 set by the human
 Target: dev
 Branch: claude/fixpack-brief-check-canvas
 PR: #48
-Next: UAT (one real brief run with design canvas boards); release on go
+Next: tag v0.2.10 (human)
 Batch-branch: batch/dev
 Lock: free
 Tracker: -
