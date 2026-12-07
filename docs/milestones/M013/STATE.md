@@ -1,8 +1,8 @@
-Status: uat-ready · since 2026-12-06T18:00Z · PR #46 in dev gemergt (c8dae10), wartet auf UAT
+Status: done · since 2026-12-07T08:40Z · Release 0.2.9 dev → main, Tag durch Andreas
 Target: dev
 Branch: batch/m013-gap-check
 PR: #46
-Next: UAT durch den Menschen
+Next: Tag v0.2.9 durch Andreas
 Batch-branch: batch/m013-gap-check
 Lock: free
 Tracker: -
