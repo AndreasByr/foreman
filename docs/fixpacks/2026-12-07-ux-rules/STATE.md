@@ -1,8 +1,8 @@
-Status: fixpack · since 2026-12-07T20:30Z · built, gates running
+Status: awaiting-uat · since 2026-12-07T20:46Z · PR #51 merged to dev, UAT with the human
 Target: dev
 Branch: claude/project-thread-5tjq1l
-PR: -
-Next: final run, then PR to dev; open questions to the human
+PR: 51 (merged)
+Next: UAT and answers to the open questions (N1 to N4, exceptions, version)
 Batch-branch: claude/project-thread-5tjq1l
 Lock: free
 Tracker: -
