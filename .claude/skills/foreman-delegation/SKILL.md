@@ -33,17 +33,17 @@ Details below.
 | `execution_simple` | yes | small, well-defined change; start role |
 | `completion`, `subagent` | no | short follow-up work, never code |
 
-**Complex** (start with `execution`, say why in the report): more than about 3 files across modules, schema or migration, auth/permissions, new architecture or dependency, or the task cannot be described precisely. Everything else starts with `execution_simple`; the wrapper escalates by itself.
+**Complex** (start with `execution`, say why in the report): more than about 3 files across modules, schema or migration, auth/permissions, new architecture or dependency, or the task cannot be described precisely. Otherwise start with `execution_simple`; the wrapper escalates itself.
 
 **Module ollama:** simple roles run on Ollama Cloud. On an API failure the wrapper repeats the role with the `config.toml` fallback model and notes it (no escalation). A red `verify` escalates normally.
 
 ## Workflow of a coding order
 
-1. Check `command -v claude`. Missing: stop and report. Module ollama: also check `OLLAMA_API_KEY`; if unset, say in the report that the fallback ran.
+1. Check `command -v claude`. Missing: stop and report. Module ollama: also check `OLLAMA_API_KEY`; if unset, the report says the fallback ran.
 2. Research: more than one or two targeted reads means a task with `role: research`.
-3. Plan. Simple: the session cuts tasks itself. Complex: research task, then `role: planning` task with the findings and the order, then review it critically and cut the tasks. The wrapper does not chain tasks.
+3. Plan. Simple: the session cuts tasks itself. Complex: research task, then `role: planning` task with the findings and the order, then review it and cut the tasks. The wrapper does not chain tasks.
 4. Cut small, independent tasks. Each names: files, expected behavior, edge cases, a `verify` command.
-5. Write task files to `tools/delegate/tasks/<ID>-name.md`. ID: `echo "$(date -u +%Y%m%d-%H%M%S)-$(od -An -N2 -tx1 /dev/urandom | tr -d ' \n')"`.
+5. Task file: `tools/delegate/tasks/<ID>-name.md`. ID: `echo "$(date -u +%Y%m%d-%H%M%S)-$(od -An -N2 -tx1 /dev/urandom | tr -d ' \n')"`.
 6. Run the wrapper. Task and result files are git-ignored.
 7. Accept (below). Defects: write a sharper task and delegate again; do not patch by hand.
 8. Commit and push yourself. Workers must not use git.
@@ -83,7 +83,7 @@ A `## Findings` section in the result (file changed outside `files:`, or a reado
 1. **Scope check:** `git diff --stat` touches only files the task or brief names. Remove helper files.
 2. **Mechanical:** tests, typecheck, lint; run the production build when app code changed. Run them yourself.
 3. **Red-then-green:** every fix has an automatic test that failed before the change and passes after it. Record both runs with commit SHA. No such test = not done.
-4. **UI:** check the rendered output (local screenshot or component render) against the design board, not only the typecheck. A strong deviation (other structure, missing or extra elements) means not done: `blocked` with the deviation as the question (unit `needs-input`).
+4. **UI:** check the rendered output (local screenshot or component render) against the design board, not only the typecheck. A strong deviation (other structure, missing or extra elements) means not done: `blocked` with the deviation as the question (unit `needs-input`). Open UX hints (`ux-check`) go in the report, never block.
 5. **`validation`:** only now, with the diff and the sources in the task. Review gate below.
 6. Flaky tests (red then green without code change): record in `docs/flaky-tests.md`, report as own item; never skip or weaken.
 7. **State gate:** before every report and PR, `STATE.md` is current (status, branch, PR, next step) and in the PR. CI checks it.

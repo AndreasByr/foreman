@@ -45,6 +45,8 @@ Each role rates the app as a stranger expert seeing it for the first time, **wit
 
 One pass per role. Hold the mindset, finish the role, then switch. Do not mix; the separation is why different classes of defects turn up.
 
+With `ux.enabled` in `.foreman.json`, roles 1 and 2 also check `docs/ux-rules.md`: run `node scripts/ux-check.mjs measure <file>` on a measurements file the browser pass writes (format: `docs/ux-check.md`) and review the rules the script cannot measure by eye. Findings are hints with a recommendation and never decide alone; a kept deviation is recorded as a decided deviation after the human's answer.
+
 If a writing-quality skill is available, check every visible text with it as well. If skills for layout, typography, color, UI polish or accessibility are installed, each role draws its rules from them. On conflict the project's basic design rules and design file win.
 
 ## Roles

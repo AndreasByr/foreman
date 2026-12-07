@@ -28,7 +28,7 @@ File: `docs/milestones/Mnnn/Mnnn-CONTEXT.md`. Write the sections in this order. 
 <Which milestones run on their own batch branches at the same time and which shared files (schema, migrations, translations, navigation, permissions) both touch. Rule: shared files are only extended, never renamed or reordered.>
 
 ## Surface
-<Approved design boards with name and approval date. Rule: no UI without an approved board; a strong deviation is `needs-input`. "No UI" if none.>
+<Approved design boards with name and approval date. Rule: no UI without an approved board; a strong deviation is `needs-input`. "No UI" if none. With `ux.enabled`: a line `UX rules: <ids touched> | none, <reason>` and the planning hints with the human's decision (`docs/ux-check.md`).>
 
 ## Coverage
 <One row per surface part of each capability. Capability = number from "Capabilities". A row "Entry" per capability is mandatory (where and how per role: sidebar, card, menu, direct link). Further rows: each screen, step, tab, dialog and confirmation, state (empty, loading, error, no permission, not found), widths. Source is exactly one of: `<Board> › <frame or element>`, `existing: <route or component> @ <commit>`, `no surface`, `missing` (stops the handoff). No UI: only entry rows with `no surface`, plus the section "Visibility".>

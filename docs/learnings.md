@@ -4,6 +4,7 @@ Why the rules in foreman exist. Skills hold the rule; the story lives here. Proj
 
 ## From foreman itself
 
+- UX rules written as a hard gate would have blocked units on values that are project taste (a column count, a pixel width). The owner wanted the Agent to notice a broken rule while planning and say so with a recommendation, and the human to decide. So the rules are defaults in a Parameters table, findings are hints, a kept deviation is recorded under Decided deviations so it is raised once, and only the structure of the rule file is a test. A rule the owner has not confirmed yet is marked `proposed` and the hint says so.
 - Four briefs written in one pass failed the same way: a board was checked by name only (a board named "import in three steps" drew one step; one named "game detail" drew one tab), entries came from memory (a menu that a parallel fix had removed), clickable elements had no drawn target, 320 px was nowhere in a criterion, and "build like this until answered" sat in the fixed decisions. The agent found the gaps one slice at a time, so the human was pulled in several times. The brief now carries a coverage table (one row per entry, screen, step, tab, dialog, state and width, each with a source), `brief-check.mjs` checks it before every handoff even after "go", the agent asks all gaps in one question during planning, and a built element without a frame counts as a strong deviation, not as "missing data". Skill text grew, so the milestone run read budget had to be paid back inside the same file.
 - A 14 hour standstill went unnoticed. The dispatcher was the only part that could report, it reported only while it ran and only through the webhook, and a run skipped for an active lock exited 0 silently. Rule: every module leaves a heartbeat, an independent watcher judges the age, a failing step ends in an error beat, and a delivery that fails is retried, not remembered.
 - Rules that stood in several skills grew apart: review rounds were "two" in the skills and "three" in `docs/PRINCIPLES.md`, and a work run read 2.6 KB more than in 0.2.1 without anyone deciding it. Each rule has one owner (`foreman-delegation` for review gate, hand nothing on and evidence; `foreman-milestone` for the board check, with a guarded copy in `foreman-fixpack` because a fix pack run does not load the milestone skill; `docs/versioning.md` for version numbers), the other skills point to it, and `scripts/test-rules.py` fails on a repeat. The read amount is a measured budget (`scripts/measure-reads.mjs`): milestone run 43,065 B in 0.2.1, 42,714 B after M012; fix pack 41,475 B to 40,766 B; batch run 32,320 B to 32,276 B. Without the measurement the first wording cuts looked big and still left two of three runs above the baseline; only the number showed it.
@@ -85,11 +86,11 @@ Numbers, not claims. Reasons behind each rule are in the sections above.
 
 **Read amount of a work run** (fixed files only: `CLAUDE.md`, skills and references, in bytes; `node scripts/measure-reads.mjs`, checked on every `scripts/test-all.sh`). The rule is "never more than 0.2.1".
 
-| Work run | 0.2.1 | 0.2.x (context check) | Change |
+| Work run | 0.2.1 | 0.2.x (UX hints) | Change |
 |---|---|---|---|
-| Milestone | 43,065 B | 43,039 B | -26 B |
-| Fix pack | 41,475 B | 41,337 B | -138 B |
-| Batch | 32,320 B | 32,299 B | -21 B |
+| Milestone | 43,065 B | 43,060 B | -5 B |
+| Fix pack | 41,475 B | 41,358 B | -117 B |
+| Batch | 32,320 B | 32,320 B | 0 B |
 
 The wiki skill adds 3,617 B, but only with the wiki switched on. Four rules (review gate, hand nothing on, evidence rule, version number) now have one owner each; the other skills point to it, and `scripts/test-rules.py` fails when one is repeated. The board check is kept in two places on purpose (slice in `foreman-milestone`, fix pack point in `foreman-fixpack`: a fix pack run does not load the milestone skill); the intervention cause line has its owner in `foreman-dispatch-run/references/intervention.md` and a one-line mention in milestone and fix pack. The same lint checks the key phrases of these copies (design-reference path, no boards by the Agent, the Cause token).
 

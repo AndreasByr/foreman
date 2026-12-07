@@ -13,4 +13,6 @@
 6. **Basic design rules (mandatory).** Check the project's rules from the design file and `CLAUDE.md` (typical examples: no disabled buttons, no sliders or carousels unless required, the specified font, relative font sizes). Method for relative sizes: set the root font size to 125% by script; any text that does not grow is fixed in pixels. Each violation is a finding.
 7. **Responsive.** Does the layout break at narrow width? Mobile against the board where one exists.
 
+8. **Measured UX rules (only with `ux.enabled`).** Write the measurements file (`docs/ux-check.md`) per view and width, run `node scripts/ux-check.mjs measure <file>` and put each `HINT` line into the findings as "UX rule <id>". N4 is checked by eye.
+
 **Document.** Per deviation: screen/modal, the board, actual versus expected. All deviations of one page are **one** item "Design". No board for it: note a hint, invent nothing.
