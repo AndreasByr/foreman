@@ -242,6 +242,27 @@ t("measure: DECIDED with a dated row, exact and prefix scope", () => {
   assert.match(r.lines[2], /^ux-check: HINT \[U5\] settings\/other/);
 });
 
+t("scan CLI: scope without star matches folder boundary only (src/a vs src/ab)", () => {
+  const dir = root(withDev("| D1 | N1 | src/a | loading | 2026-12-08 |"));
+  mkdirSync(join(dir, "src", "a"), { recursive: true });
+  mkdirSync(join(dir, "src", "ab"), { recursive: true });
+  writeFileSync(join(dir, "src", "a", "x.vue"), "<button disabled>x</button>\n");
+  writeFileSync(join(dir, "src", "ab", "x.vue"), "<button disabled>x</button>\n");
+  const r = run(["scan", "src", "--root", dir], dir);
+  assert.equal(r.code, 0);
+  assert.match(r.out, /DECIDED \[N1\] \(proposed rule\) src\/a\/x\.vue:1:/);
+  assert.match(r.out, /HINT \[N1\] \(proposed rule\) src\/ab\/x\.vue:1:/);
+  assert.match(r.out, /ux-check: 1 hints, 1 decided\n$/);
+});
+
+t("measure: dialogs without view width count as not measured", () => {
+  const dialog = { name: "d", widthPx: 600, border: false, headerBand: false, footerBand: false };
+  const base = measure({ view: "x", width: 1000, dialogs: [dialog] }).notMeasured;
+  const noWidth = measure({ view: "x", dialogs: [dialog] }).notMeasured;
+  assert.equal(noWidth, base + 1);
+  assert.equal(measure({ view: "x", dialogs: [] }).notMeasured, measure({ view: "x", width: 1000, dialogs: [] }).notMeasured);
+});
+
 t("measure: undated deviation is ignored and noted once", () => {
   const ctx = contextOf(parseRules(withDev("| D1 | U5 | settings/list | needed | |")));
   const r = measure([view({ sideColumn: true }), view({ sideColumn: true })], ctx);

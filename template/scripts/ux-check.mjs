@@ -220,7 +220,13 @@ function dated(deviations) {
 
 const viewMatches = (scope, view) => (scope.endsWith("*") ? view.startsWith(scope.slice(0, -1)) : scope === view);
 const stripDot = (p) => p.replace(/^\.\//, "");
-const pathMatches = (scope, path) => stripDot(path).startsWith(stripDot(scope).replace(/\*$/, ""));
+const pathMatches = (scope, path) => {
+  const s = stripDot(scope);
+  const p = stripDot(path);
+  if (s.endsWith("*")) return p.startsWith(s.slice(0, -1));
+  const base = s.replace(/\/+$/, "");
+  return p === base || p.startsWith(`${base}/`);
+};
 
 /** Builds one output line, or a DECIDED line when a dated deviation covers it. Returns { kind, line }. */
 function finding(ctx, active, rule, where, found, rec, matches) {
@@ -300,6 +306,7 @@ export function checkMeasurements(data, ctx = defaultContext()) {
     // U9
     if (v.backKeepsState === false) add("U9", "back does not keep filter, scroll position and tab");
     // K2, N2
+    if (arr(v.dialogs).length > 0 && !has(v, "width")) notMeasured++;
     arr(v.dialogs).forEach((d, i) => {
       const n = `dialog "${d.name ?? i + 1}"`;
       miss(d, ["widthPx", "border", "headerBand", "footerBand"]);

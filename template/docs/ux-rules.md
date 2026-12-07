@@ -50,9 +50,9 @@ Project defaults. Change a value here and add a log row; the rules and `ux-check
 | K5 | confirmed | Dragging only through a handle on the left, 44 × 44 px, icon 18 px. |
 | K6 | confirmed | Create: on list pages top right in the header as a secondary button "+ Create <thing>"; in editors below the list as "+ Add <part>". |
 | K7 | confirmed | Save: exactly one method per view, either changes apply immediately (with a toast) or one save bar that appears only when something changed; no autosave in a view with a save bar. |
-| K8 | confirmed | Header: back link, title left, actions right (at most preview and one primary action, the rest in "···"); the same header for all editors. |
+| K8 | confirmed | Header: back link, title left, actions right (at most one secondary and one primary action, the rest in "···"); the same header for all editors. |
 | K9 | confirmed | Filters: search left, quick-filter chips, everything else in one filter menu. |
-| K10 | confirmed | The same action has the same name everywhere (verb plus thing, for example "Create timer", never "New timer" or "+ Field"). |
+| K10 | confirmed | The same action has the same name everywhere (verb plus thing, for example "Create item", never "New item" or "+ Field"). |
 | K11 | confirmed | Icon buttons meet WCAG 2.2 AA: the name includes the object, icon contrast at least 3:1, visible unobscured focus, a tooltip with the same name on hover and focus (Esc closes), main action before menu in tab order. |
 | N1 | proposed | No inactive buttons: a button that can do nothing in the current state is hidden with `visibility: hidden` and `opacity: 0` (space stays, not focusable); focus never gets lost when a click hides the focused control. |
 | N2 | proposed | One modal pattern project-wide: borderless, one surface, one shadow, the same close control, the same footer (ghost "Cancel" plus one primary or danger action); components may not add borders, header bands or footer bands. |
@@ -65,7 +65,7 @@ Project defaults. Change a value here and add a log row; the rules and `ux-check
 | S5 | proposed | Every drag-and-drop sort has an alternative without dragging (up/down in a menu or arrow keys on the handle). |
 | S6 | proposed | After save, delete or an error the focus never falls back to `body`. |
 | S7 | proposed | A field has a visible label; a placeholder never replaces it. |
-| S8 | proposed | Unsaved changes: tab switch, in-app navigation and workspace switch open a dialog "Unsaved changes" with "Cancel", "Save and leave", "Discard and leave". |
+| S8 | proposed | Unsaved changes: tab switch, in-app navigation and context switch open a dialog "Unsaved changes" with "Cancel", "Save and leave", "Discard and leave". |
 | S9 | proposed | No extra save buttons in cards, sections or single fields of a save-bar view, and no hint like "Changes are saved immediately". |
 
 ## How to apply
@@ -95,6 +95,6 @@ Newest row last. Every rule appears in at least one row.
 
 ## Maintenance
 
-- Change a rule only by the owner's decision. Same commit: rule text, decision log row, pattern catalogue, design file.
-- A fix that changes a rule first adds a check line (red), then the rule text (green). `node scripts/ux-check.mjs rules` is the guard: it fails when this file loses its structure.
+- Change a rule only by the owner's decision. Same commit: rule text, decision log row, pattern catalogue, design file. When a Parameters value changes, change the number in the rule text too.
+- `node scripts/ux-check.mjs rules` is the guard: it fails when this file loses its structure. Rule text itself is not tested; its log row is.
 - Concrete values are project defaults, not universal truths: adjust the Parameters table to the product and log it.

@@ -23,7 +23,7 @@ Start commit: 7ffea77
 
 ## Review
 
-Pending (`validation` role after the final run).
+Round 1 (validation, needs-attention): setup hook not possible (size cap of that skill, `foreman-project` asks instead), folder-boundary scope fixed, K2 not-measured count, wording and maintenance notes fixed. No blocking wording found. Rework commit R1.
 
 ## Inherited red
 

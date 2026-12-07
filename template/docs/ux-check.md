@@ -1,6 +1,6 @@
 # UX check
 
-How `docs/ux-rules.md` is checked. Active only when `.foreman.json` has `"ux": {"enabled": true}`: set it in `foreman-setup` or `foreman-project` when the project has a UI, or by hand. Without it `ux-check gate` prints "not enabled" and exits 0.
+How `docs/ux-rules.md` is checked. Active only when `.foreman.json` has `"ux": {"enabled": true}`: set it in `foreman-project` (it asks) when the project has a UI, or by hand. Without it `ux-check gate` prints "not enabled" and exits 0.
 
 ## Hints, not gates
 
