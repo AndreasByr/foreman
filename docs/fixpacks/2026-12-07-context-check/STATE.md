@@ -1,7 +1,7 @@
-Status: awaiting-merge · since 2026-12-07T14:40Z · review round 2 pass, final run green
+Status: awaiting-merge · since 2026-12-07T15:10Z · final run green after merge of dev
 Target: dev
 Branch: claude/project-thread-bmanf5
-PR: -
+PR: #50
 Next: PR to dev, merge, then UAT by the human
 Batch-branch: batch/dev
 Lock: free

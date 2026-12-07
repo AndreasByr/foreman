@@ -10,6 +10,7 @@
 - Files: `./install.sh <project> --update` replaces the skill `foreman-delegation`; local edits there are lost, read the dry-run list first.
 - Steps: run `./install.sh <project> --update`, update the plugin, then refresh the project instructions with `foreman-project-mode` (block v8). This version does not change the dispatcher, so no pull of the foreman checkout on the dispatcher machine is needed.
 - Optional: projects with an own skill that replaces `foreman-delegation`: add the same check as the first step. `pass_env`, `webhook_format` and `mainAutoMerge` stay as before.
+
 ## 0.2.10 (2026-12-07)
 
 ### Fixed
