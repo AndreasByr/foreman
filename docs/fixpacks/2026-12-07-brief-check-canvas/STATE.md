@@ -1,8 +1,8 @@
-Status: awaiting-merge · since 2026-12-07T13:40Z · all points done, review pass
+Status: merged · PR #48 in dev (a0cfc82), UAT with Andreas open
 Target: dev
 Branch: claude/fixpack-brief-check-canvas
 PR: #48
-Next: human reviews and merges the PR to dev; release on go
+Next: UAT (one real brief run with design canvas boards); release on go
 Batch-branch: batch/dev
 Lock: free
 Tracker: -
