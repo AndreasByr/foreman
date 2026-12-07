@@ -1,8 +1,8 @@
-Status: awaiting-merge · since 2026-12-07T15:10Z · final run green after merge of dev
+Status: uat-ready · since 2026-12-07T15:25Z · merged to dev (PR #50, 72fede2)
 Target: dev
 Branch: claude/project-thread-bmanf5
 PR: #50
-Next: PR to dev, merge, then UAT by the human
+Next: UAT by the human
 Batch-branch: batch/dev
 Lock: free
 Tracker: -
