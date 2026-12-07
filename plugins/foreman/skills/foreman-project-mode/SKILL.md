@@ -41,7 +41,7 @@ Read `references/instruction-block.md`. Fill the placeholders from `.foreman.jso
 - Without `models.ids`: write the class table `question=standard fixpack=standard …` into `<ids>` instead, and add "No IDs set: threads run on the project default."
 - Platform limit: the host's coordinator and thread tools set or switch a model only when the human names it in their own words. The block therefore states the table as the human's standing choice; this cannot be enforced from the repo. Fallback: the human sets the default model for new threads in the project settings (once), or tells the coordinator in their own words "use <id> for <category> threads".
 
-Leave out lines for modules that are off. Keep the block under 2900 bytes, filled. Never put secrets, tokens, tenant names or URLs into it.
+Leave out lines for modules that are off. Keep the block under 3300 bytes, filled. Never put secrets, tokens, tenant names or URLs into it.
 
 ## 4. Apply it
 
@@ -53,7 +53,7 @@ Either path ends with one line: `Project instructions: block v<N> written | past
 
 ## 5. Refresh (update path)
 
-The first marker line carries a version: `<!-- foreman-project-block v7 -->`. Run steps 1 to 4 again whenever:
+The first marker line carries a version: `<!-- foreman-project-block v8 -->`. Run steps 1 to 4 again whenever:
 
 - foreman was updated (`foreman-update`, or a new plugin version) and the block version in `references/instruction-block.md` is higher than the one in the instructions
 - `.foreman.json` changed branches, language or modules
