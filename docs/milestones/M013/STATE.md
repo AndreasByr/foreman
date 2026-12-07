@@ -1,8 +1,8 @@
-Status: done · since 2026-12-07T08:40Z · Release 0.2.9 dev → main, Tag durch Andreas
+Status: done · since 2026-12-07T08:40Z · Release 0.2.9 dev → main, Tag durch den Menschen
 Target: dev
 Branch: batch/m013-gap-check
 PR: #46
-Next: Tag v0.2.9 durch Andreas
+Next: Tag v0.2.9 durch den Menschen
 Batch-branch: batch/m013-gap-check
 Lock: free
 Tracker: -
