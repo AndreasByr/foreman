@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **`brief-check` finds design canvas boards.** A board file `<name>.dc.html` now matches the board `<name>`; before, the base name kept `.dc` and every coverage row gave `board-file`.
+- **`brief-check` reads approval from `canvas.json`.** Projects using the design canvas record approval in `canvas.json` next to the boards (`"<file>.dc.html": { "title": "... · freigegeben am 06.12.2026" }`). That title now counts as approval, with the same phrases as in the board file ("approved on" / "freigegeben am"). No approval in either place still gives `board-approval`; a broken `canvas.json` counts as no approval.
+- **`brief-check` accepts two more source forms.** Backticks around board or frame names are dropped, and `no surface (<note>)` / `keine Oberfläche (<note>)` with a note in brackets is valid. Both were rejected as `source-invalid`.
+
+### Upgrade
+- Files: `./install.sh <project> --update` replaces `scripts/brief-check.mjs` and `scripts/test-brief-check.mjs`; local edits there are lost, read the dry-run list first.
+- Steps: run `./install.sh <project> --update`, then `node scripts/test-brief-check.mjs`. This version does not change the dispatcher, so no pull of the foreman checkout on the dispatcher machine is needed (dispatcher update not required).
+- Optional: re-run `node scripts/brief-check.mjs <brief>` on briefs that failed with `board-file`, `board-approval` or `source-invalid` because of `.dc.html` boards. `pass_env`, `webhook_format` and `mainAutoMerge` stay as before.
+
 ## 0.2.9 (2026-12-07)
 
 ### New

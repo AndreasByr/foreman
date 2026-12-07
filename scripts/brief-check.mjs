@@ -3,11 +3,12 @@
 //   node scripts/brief-check.mjs <brief.md> [--root <dir>] [--patterns <file>]
 // --root: project root, boards are looked up under <root>/docs/design-reference/ (default: current directory).
 // --patterns: file with one JavaScript regex source per line (blank and # lines ignored), case-insensitive, added to the forbidden patterns.
+// Approval: "freigegeben am" / "approved on" in the board file, or in the board's title in canvas.json next to it (design canvas).
 // Reads only. Every finding is one line "brief-check: ERROR [rule] message".
 // Exit 0: ok. 1: at least one finding. 2: usage error (missing brief, unknown option, missing option value, unreadable patterns file; stderr starts with "brief-check:").
 // Tests: node scripts/test-brief-check.mjs
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { basename, extname, join, resolve } from "node:path";
+import { basename, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Words that mark a decision as still open. Only checked in the fixed decisions section.
@@ -92,17 +93,39 @@ function listFiles(dir) {
   return out;
 }
 
-/** Board name -> file path: exact normalised base name first, then a base name that contains the full name as whole words. */
+/** Board name -> file path: exact normalised base name first, then a base name that contains the full name as whole words.
+ *  A design canvas board "<name>.dc.html" has the base name "<name>". */
 function findBoard(files, name) {
   const slug = (s) => s.toLowerCase().replace(/[\s_-]+/g, " ").trim();
   const want = slug(name);
-  const base = (f) => slug(basename(f, extname(f)));
+  const base = (f) => slug(basename(f, extname(f)).replace(/\.dc$/i, ""));
   return files.find((f) => base(f) === want) || files.find((f) => ` ${base(f)} `.includes(` ${want} `)) || null;
 }
 
-/** Source cell -> { kind, board, frame, detail }. */
+const APPROVAL = /freigegeben am|approved on/i;
+
+/** Design canvas approval: canvas.json in the board's folder holds "<file>": { "title": "... approved on ..." } at any depth.
+ *  Missing or broken canvas.json is no approval. */
+function canvasApproved(file) {
+  const p = join(dirname(file), "canvas.json");
+  if (!existsSync(p)) return false;
+  let data;
+  try { data = JSON.parse(readFileSync(p, "utf8")); } catch { return false; }
+  const want = basename(file).toLowerCase();
+  const walk = (node) => {
+    if (!node || typeof node !== "object") return false;
+    for (const [k, v] of Object.entries(node)) {
+      if (k.toLowerCase() === want && v && typeof v.title === "string" && APPROVAL.test(v.title)) return true;
+      if (walk(v)) return true;
+    }
+    return false;
+  };
+  return walk(data);
+}
+
+/** Source cell -> { kind, board, frame, detail }. Backticks are dropped; "no surface" may carry a note in brackets. */
 function classify(source) {
-  const s = source.trim();
+  const s = source.replace(/`/g, "").trim();
   if (!s || /^(missing|fehlt)$/i.test(s)) return { kind: "missing" };
   const ex = /^(existing|bestehend):\s*(.*)$/i.exec(s);
   if (ex) {
@@ -111,7 +134,7 @@ function classify(source) {
     if (at < 0 || !rest.slice(0, at).trim() || !rest.slice(at + 1).trim()) return { kind: "commit" };
     return { kind: "existing" };
   }
-  if (/^(no surface|keine oberfläche)$/i.test(s)) return { kind: "nosurface" };
+  if (/^(no surface|keine oberfläche)(\s*\([^()]*[^()\s][^()]*\))?$/i.test(s)) return { kind: "nosurface" };
   const m = /^(.+?)\s*[›>]\s*(.+)$/.exec(s);
   if (m && m[1].trim() && m[2].trim()) return { kind: "board", board: m[1].trim(), frame: m[2].trim() };
   return { kind: "invalid" };
@@ -155,7 +178,7 @@ export function checkBrief(briefPath, { root = process.cwd(), extraPatterns = []
   for (const r of rows) {
     const label = `capability ${r.capText || "?"}, part "${r.part}"`;
     if (r.src.kind === "missing") err("source-missing", `${label}: source is missing ("${r.source}")`);
-    else if (r.src.kind === "invalid") err("source-invalid", `${label}: source "${r.source}" is not "<Board> › <Frame>", "existing: <route> @ <commit>" or "no surface"`);
+    else if (r.src.kind === "invalid") err("source-invalid", `${label}: source "${r.source}" is not "<Board> › <Frame>", "existing: <route> @ <commit>" or "no surface [(<note>)]"`);
     else if (r.src.kind === "commit") err("source-commit", `${label}: source "${r.source}" has no "@ <commit>"`);
   }
 
@@ -192,7 +215,7 @@ export function checkBrief(briefPath, { root = process.cwd(), extraPatterns = []
       const body = readFileSync(file, "utf8");
       if (!seenBoard.has(key)) {
         seenBoard.add(key);
-        if (!/freigegeben am|approved on/i.test(body)) err("board-approval", `board "${board}" (${basename(file)}) has no "freigegeben am" / "approved on" approval text`);
+        if (!APPROVAL.test(body) && !canvasApproved(file)) err("board-approval", `board "${board}" (${basename(file)}) has no "freigegeben am" / "approved on" approval text, neither in the file nor as its title in canvas.json`);
       }
       const fkey = `${key}\u0000${norm(frame)}`;
       if (!seenFrame.has(fkey)) {
