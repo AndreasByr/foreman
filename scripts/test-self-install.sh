@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Self install: the repo root holds byte-identical copies of the template files listed here.
+# Self install: the repo root holds byte-identical copies of the template files listed here (docs/ux-rules.md is project-owned and may differ).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -11,7 +11,6 @@ TEMPLATE_FILES=(
   template/scripts/ux-check.mjs
   template/scripts/test-ux-check.mjs
   template/docs/routines/improvement-review.md
-  template/docs/ux-rules.md
   template/docs/ux-check.md
 )
 

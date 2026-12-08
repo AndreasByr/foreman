@@ -1,8 +1,8 @@
-Status: fixpack · since 2026-12-08T13:00Z · plan written
+Status: awaiting-merge · since 2026-12-08T13:15Z · F1+F2 done, review pass, final run green
 Target: dev
 Branch: batch/dev
 PR: -
-Next: F2 test red, then F1 copies, then validation
+Next: PR to dev, merge on green gates
 Batch-branch: batch/dev
 Lock: free
 Tracker: -
@@ -16,8 +16,8 @@ Start commit: d4ac636
 
 | # | Type | Title | Status | Check | Red → green (SHA) | Commit |
 |---|---|---|---|---|---|---|
-| F2 | fix | Test: root copies equal template (V20) | open | bash scripts/test-self-install.sh | - | - |
-| F1 | fix | Root copies of improvement-review files (V03) | open | node scripts/improvement-review-due.mjs; bash scripts/test-self-install.sh | - | - |
+| F2 | fix | Test: root copies equal template (V20) | done | bash scripts/test-self-install.sh | red b1d72e0 (exit 1, root file missing) → green f184bc7 (exit 0) | b1d72e0 |
+| F1 | fix | Root copies of improvement-review files (V03) | done | node scripts/improvement-review-due.mjs → DUE run=1 (exit 0) | green f184bc7 | f184bc7 |
 
 F2 goes first: the test must be red before F1 makes it green.
 
@@ -25,8 +25,11 @@ Decision (copies, not template paths): root copies with an identity test, like `
 
 ## Review
 
+Validation (subagent, haiku/sonnet path because wrapper exit 5): F1 pass, F2 pass, scope pass. Info finding: docs/ux-rules.md is project-owned, so the identity test no longer lists it (R1, copy stays). Final run: `bash scripts/test-all.sh` exit 0.
+
 ## Inherited red
 
 ## Log
 
 - 2026-12-08 · plan · ORDER and STATE written
+- 2026-12-08 · F2 red b1d72e0 · F1 green f184bc7 · review pass · R1 ux-rules.md out of the identity test · test-all exit 0
