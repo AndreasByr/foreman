@@ -32,3 +32,4 @@ None.
 
 - 2026-12-08T09:35Z · test-all.sh · exit 0 · 7028e27 + working tree
 - 2026-12-08T09:50Z · PR 54 CI green, merged to dev (455331d)
+- 2026-12-08T09:45Z · R1: plugin install not possible, agent says so and gives the human the steps (README prompts, agent-install step 1) · PR 55
