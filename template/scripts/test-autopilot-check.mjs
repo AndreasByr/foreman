@@ -120,6 +120,14 @@ t("release days: autopilot and env take lists, precedence env, autopilot, contex
   assert.equal(settingsFrom({}, { autopilot: { releaseWeekday: 4 } }).releaseWeekday, 4, "single number kept");
 });
 
+t("release days: numeric strings from autopilot work as numbers, junk falls through", () => {
+  assert.deepEqual(settingsFrom({}, { autopilot: { releaseWeekday: "4" } }).releaseWeekdays, [4]);
+  assert.deepEqual(settingsFrom({}, { autopilot: { releaseWeekday: ["1", "4"] } }).releaseWeekdays, [1, 4]);
+  assert.deepEqual(settingsFrom({}, { autopilot: { releaseWeekday: " 4 " } }).releaseWeekdays, [4], "trimmed");
+  assert.deepEqual(settingsFrom({}, { autopilot: { releaseWeekday: "junk" }, context: { releaseDay: "Monday" } }).releaseWeekdays, [1], "junk falls to context");
+  assert.deepEqual(settingsFrom({}, { autopilot: { releaseWeekday: "junk" } }).releaseWeekdays, [5], "junk falls to Friday");
+});
+
 t("release reminder: fires on each listed release day only", () => {
   const ready = [unit("R1", "release-ready", { target: "main" })];
   const set = { ...S, releaseWeekdays: [1, 4] };

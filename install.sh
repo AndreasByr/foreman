@@ -542,7 +542,7 @@ Next steps:
        python3 tools/delegate/run_task.py --dry-run --role execution
   2. Run the checks:  bash scripts/check-config.sh && python3 scripts/test-guard.py && bash scripts/test-pre-push.sh
   3. Put project setup (dependencies, database) into scripts/session-setup.local.sh.
-  4. Fill the "context" block of .foreman.json (staging and dev URLs, test tenant, time zone, release day); the chat skills read it.
+  4. Fill the "context" block of .foreman.json (staging and dev URLs, test tenant, time zone, release day or days); the chat skills read it.
   5. Install the foreman plugin (claude.ai: Plugins → Add marketplace → AndreasByr/foreman; Claude Code: /plugin marketplace add AndreasByr/foreman) and start with foreman-setup.
 EOF
 if [ "$agent" != claude-code ]; then echo "  AGENTS.md was written. $agent has no Claude hooks: .githooks/pre-push is the push guard (core.hooksPath is set when the target is a git repo). Skills are read from .claude/skills/."; fi

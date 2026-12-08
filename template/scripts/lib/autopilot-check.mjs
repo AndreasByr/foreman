@@ -14,8 +14,10 @@ export const KINDS = ["pretest-result", "pretest-run", "input-received", "uat-ap
 
 const DAY_NAMES = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 const isDay = (n) => Number.isInteger(n) && n >= 1 && n <= 7;
-// Weekday numbers (1 = Monday .. 7 = Sunday) from a number or an array of numbers; anything else is dropped.
-const numbersOf = (v) => (Array.isArray(v) ? v : [v]).filter((x) => typeof x === "number" && isDay(x));
+// Weekday numbers (1 = Monday .. 7 = Sunday) from a number, a numeric string ("4", " 4 "), or an array of them; anything else is dropped.
+const numbersOf = (v) => (Array.isArray(v) ? v : [v])
+  .map((x) => (typeof x === "number" ? x : typeof x === "string" ? Number(x.trim()) : NaN))
+  .filter(isDay);
 // Weekday numbers from names ("Friday", case-insensitive) given as a string or an array; unknown names are dropped.
 const namesOf = (v) => (Array.isArray(v) ? v : [v])
   .filter((x) => typeof x === "string")
