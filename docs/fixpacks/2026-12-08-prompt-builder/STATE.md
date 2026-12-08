@@ -1,8 +1,8 @@
-Status: review · since 2026-12-08 · all points done, PR to dev
+Status: done · since 2026-12-08 · merged to dev (c8154da)
 Target: dev
 Branch: claude/project-thread-qj48ki
-PR: #57
-Next: PR to dev, merge on green CI; UAT by the human; Pages stays off until the human's go
+PR: #57 (merged)
+Next: UAT by the human; Pages stays off until the human's go
 Batch-branch: claude/project-thread-qj48ki
 Lock: free
 Tracker: -
@@ -35,3 +35,4 @@ Start commit: 785061d
 - 2026-12-08 · wrapper exit 5 (workers not logged in), tasks handed to a sonnet subagent per foreman-delegation
 - 2026-12-08 · F1–F3 green (5ba5e5a); session made text-only edits to copy (README wording, explanation section)
 - 2026-12-08 · review round 1 fixed (67452d4), round 2 fixed (test, OFL.txt, hint)
+- 2026-12-08 · PR #57 merged to dev (c8154da) after green CI
