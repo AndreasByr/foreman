@@ -1,8 +1,8 @@
-Status: fixpack · since 2026-12-08T09:35Z · F1-F3 built, gates green, PR to dev next
+Status: awaiting-uat · since 2026-12-08T09:50Z · PR 54 merged to dev, UAT with the human
 Target: dev
 Branch: batch/dev
-PR: -
-Next: batch PR to dev, merge, UAT with the human
+PR: 54 (merged)
+Next: UAT by the human; release only on order
 Batch-branch: batch/dev
 Lock: free
 Tracker: -
@@ -31,3 +31,4 @@ None.
 ## Log
 
 - 2026-12-08T09:35Z · test-all.sh · exit 0 · 7028e27 + working tree
+- 2026-12-08T09:50Z · PR 54 CI green, merged to dev (455331d)
