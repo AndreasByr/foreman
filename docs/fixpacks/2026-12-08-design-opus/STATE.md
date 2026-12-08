@@ -1,8 +1,8 @@
-Status: awaiting-merge · since 2026-12-08T09:45Z · F1 done, review pass
+Status: uat-ready · since 2026-12-08T09:45Z · PR #56 merged to dev, waiting for UAT
 Target: dev
 Branch: claude/project-thread-w5odm1
-PR: -
-Next: PR to dev, merge, UAT with the human
+PR: #56 (merged to dev)
+Next: UAT by the human, then release only on go
 Batch-branch: claude/project-thread-w5odm1
 Lock: free
 Tracker: -

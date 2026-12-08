@@ -1,8 +1,8 @@
-Status: released · 0.2.10 on main; UAT passed; tag v0.2.10 set by the human
+Status: done · since 2026-12-07T00:00Z · released in 0.2.10; tag v0.2.10 set by the human
 Target: dev
 Branch: claude/fixpack-brief-check-canvas
 PR: #48
-Next: tag v0.2.10 (human)
+Next: none
 Batch-branch: batch/dev
 Lock: free
 Tracker: -

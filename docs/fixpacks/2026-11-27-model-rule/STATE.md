@@ -1,8 +1,8 @@
-Status: uat-ready · since 2026-11-27T11:00Z · review reworked, gates green, waiting for UAT
+Status: done · since 2026-11-27T11:00Z · released in 0.2.6
 Target: dev
 Branch: claude/project-thread-7ynkm4
 PR: #40 (merged to dev f93a439)
-Next: UAT by the human: refresh project instructions to block v6, open a new thread, check its model; release only on go
+Next: none
 Batch-branch: batch/dev
 Lock: free
 Tracker: -

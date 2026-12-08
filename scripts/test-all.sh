@@ -47,6 +47,10 @@ node scripts/test-measure-reads.mjs
 bash scripts/test-readme.sh
 bash scripts/test-rollout.sh
 node scripts/test-prompt-builder.mjs
+node scripts/test-check-main-links.mjs
+node scripts/check-main-links.mjs
+node scripts/test-state-lint.mjs
+node scripts/state-lint.mjs
 # read amount of a work run must not exceed the 0.2.1 baseline; skipped where the baseline commit is not in the clone (shallow)
 if git cat-file -e 9c51ceb^{commit} 2>/dev/null; then
   node scripts/measure-reads.mjs >/dev/null

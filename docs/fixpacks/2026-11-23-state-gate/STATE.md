@@ -1,8 +1,8 @@
-Status: uat-ready · since 2026-11-23T10:00Z · review pass, waiting for UAT
+Status: done · since 2026-11-23T10:00Z · released in 0.2.5
 Target: dev
 Branch: claude/project-thread-hyupfn
 PR: #33
-Next: UAT by the human, then release only on go
+Next: none
 Batch-branch: batch/dev
 Lock: free
 Tracker: -
