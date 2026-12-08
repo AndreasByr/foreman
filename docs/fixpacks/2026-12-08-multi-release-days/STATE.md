@@ -1,8 +1,8 @@
-Status: uat-ready · since 2026-12-08T13:30Z · merged to dev (PR #62), UAT with Andreas
+Status: uat-ready · since 2026-12-08T13:30Z · merged to dev (PR #62), UAT with the human
 Target: dev
 Branch: claude/project-thread-q0d3x8
 PR: 62
-Next: UAT by Andreas, then release 0.2.12
+Next: UAT by the human, then release 0.2.12
 Batch-branch: claude/project-thread-q0d3x8
 Lock: free
 Tracker: -

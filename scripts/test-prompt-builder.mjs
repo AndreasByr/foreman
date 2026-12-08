@@ -55,7 +55,7 @@ if (Array.isArray(QUESTIONS) && typeof visibleQuestions === 'function' && typeof
   ok(empty.split('\n')[0] === 'I want to use foreman (https://github.com/AndreasByr/foreman) for this project.', 'no path: neutral opening');
 
   const rel = mod.QUESTIONS.find((x) => x.id === 'release');
-  ok(!JSON.stringify(rel).includes('Friday'), 'release question names no fixed weekday');
+  ok(!JSON.stringify(rel.opts).includes('Friday') && !rel.hint.includes('Friday'), 'release options name no fixed weekday');
   ok(rel.opts.some((o) => o.v === 'days') && rel.opts.find((o) => o.rec).v === 'free', 'release offers "days", "free" stays recommended');
   ok(Array.isArray(rel.days) && rel.days.join() === 'Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday', 'release question lists the seven weekdays');
   const rd = buildPrompt({ ...full, release: 'days', releaseDays: ['Thursday', 'Monday'] }, fields);
