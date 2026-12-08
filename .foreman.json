@@ -5,7 +5,8 @@
   "scope": "repo",
   "agent": "claude-code",
   "modules": [
-    "delegate"
+    "delegate",
+    "improvement-review"
   ],
   "tracker": {
     "type": "none"
@@ -30,7 +31,11 @@
   "models": {
     "coordinator": "standard",
     "effort": "medium",
-    "ids": {"strong": "claude-opus-5-5", "standard": "claude-sonnet-5-5", "cheap": "claude-haiku-5-5"},
+    "ids": {
+      "strong": "claude-opus-5-5",
+      "standard": "claude-sonnet-5-5",
+      "cheap": "claude-haiku-5-5"
+    },
     "threads": {
       "question": "standard",
       "fixpack": "standard",
@@ -43,5 +48,27 @@
       "release": "standard",
       "docs": "standard"
     }
+  },
+  "improvementReview": {
+    "enabled": true,
+    "firstRun": "2026-12-08",
+    "intervalDays": 14,
+    "items": 25,
+    "model": "strong",
+    "branches": [
+      "batch/*"
+    ],
+    "stateDirs": [
+      "docs/fixpacks",
+      "docs/milestones"
+    ],
+    "codeSearch": "",
+    "releaseRules": [
+      "Releases only on the release day, target dates are goals, quality comes first",
+      "Never propose work on main or prod, work goes to dev"
+    ],
+    "report": "chat",
+    "fullSweepEvery": 3,
+    "memoryKey": "improvement-review"
   }
 }
