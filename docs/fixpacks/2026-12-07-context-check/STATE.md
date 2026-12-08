@@ -1,8 +1,8 @@
-Status: uat-ready · since 2026-12-07T15:25Z · merged to dev (PR #50, 72fede2)
+Status: done · since 2026-12-07T15:25Z · released in 0.2.11
 Target: dev
 Branch: claude/project-thread-bmanf5
 PR: #50
-Next: UAT by the human
+Next: none
 Batch-branch: batch/dev
 Lock: free
 Tracker: -

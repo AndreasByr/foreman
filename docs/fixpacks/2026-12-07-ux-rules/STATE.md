@@ -1,8 +1,8 @@
-Status: awaiting-uat · since 2026-12-08T08:20Z · PRs #51 and #52 merged to dev, UAT with the human
+Status: done · since 2026-12-08T08:20Z · released in 0.2.11
 Target: dev
 Branch: claude/project-thread-5tjq1l
-PR: 51, 52 (merged)
-Next: UAT; decisions of 2026-12-08 built (N1–N3 confirmed, N1 reasons, 0.2.11)
+PR: #51, #52 (merged)
+Next: none
 Batch-branch: claude/project-thread-5tjq1l
 Lock: free
 Tracker: -

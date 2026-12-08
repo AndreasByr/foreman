@@ -1,8 +1,8 @@
-Status: uat-ready · since 2026-11-23T16:50Z · PR #39 merged to dev (0ab1013), waiting for UAT
+Status: done · since 2026-11-23T16:50Z · released in 0.2.6
 Target: dev
 Branch: fix/local-overlay-gateway-env
 PR: #39
-Next: UAT by the human, then release only on go
+Next: none
 Batch-branch: fix/local-overlay-gateway-env
 Lock: free
 Tracker: -

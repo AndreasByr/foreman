@@ -1,5 +1,6 @@
-Status: awaiting-merge · since 2026-11-22T18:25Z · all done
+Status: done · since 2026-11-22T18:25Z · merged to dev (PR #31), released on main
 Target: dev
+PR: #31
 Batch-branch: batch/dev
 Lock: free
 Tracker: -
