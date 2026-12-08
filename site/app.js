@@ -155,7 +155,7 @@ function renderLive() {
   const note = state.copied === 'fail'
     ? 'Copy did not work in this browser. Click into the prompt, select all and copy it by hand.'
     : state.copied ? 'Copied to the clipboard. Paste it into your project agent.' : '';
-  if (state.copied) hintLine.hidden = true;
+  hintLine.hidden = !!state.copied;
   if (note !== lastStatus) { statusLine.textContent = note; lastStatus = note; }
   if (currentStep() >= vis().length) {
     const n = panelMount.querySelector('.result-note');

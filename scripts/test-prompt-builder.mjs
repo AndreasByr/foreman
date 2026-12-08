@@ -75,7 +75,13 @@ ok(/<main\b/.test(html) && /class="skip"/.test(html), 'main landmark and skip li
 ok(!/fonts\.(googleapis|gstatic)\.com/.test(html + css), 'fonts are self-hosted, no Google requests');
 ok(/@font-face/.test(css) && /url\(['"]?\.\/fonts\//.test(css), 'style.css loads fonts from ./fonts/');
 ok(!/<pre(?![^>]*role="region")[^>]*aria-labelledby/.test(html), 'no aria-labelledby on a bare pre');
-ok(/<p[^>]*id="status"[^>]*role="status"|<p[^>]*role="status"[^>]*id="status"/.test(html) && !/status\.textContent\s*=\s*['"`]Skipped/.test(js), 'status region only speaks after a copy');
+const noteExpr = (js.match(/const note = (state\.copied[\s\S]*?);\n/) || [])[1] || '';
+ok(/<p[^>]*id="status"[^>]*role="status"|<p[^>]*role="status"[^>]*id="status"/.test(html) && /:\s*''\s*$/.test(noteExpr) && !/Skipped/.test(noteExpr), 'status region only speaks after a copy (note defaults to empty)');
+ok(/<p id="hint"(?![^>]*(role=|aria-live))[^>]*>Skipped/.test(html), 'hint is a plain paragraph, not a live region');
+ok(/hintLine\.hidden\s*=\s*!!state\.copied/.test(js), 'hint comes back when the prompt changes after a copy');
+const ofl = existsSync(new URL('../site/fonts/OFL.txt', import.meta.url)) ? readFileSync(new URL('../site/fonts/OFL.txt', import.meta.url), 'utf8') : '';
+ok(/SIL OPEN FONT LICENSE Version 1\.1/.test(ofl) && /PERMISSION & CONDITIONS/.test(ofl) && /DISCLAIMER/.test(ofl), 'site/fonts/OFL.txt carries the full OFL 1.1 text');
+ok(['Copyright 2016 The Inter Project Authors', 'Copyright 2020 The Space Grotesk Project Authors', 'Copyright 2020-2024 The Atkinson Hyperlegible Mono Project Authors'].every((c) => ofl.includes(c)), 'OFL.txt names all three copyright holders');
 ok(css.length > 0 && !/border(-[a-z]+)?\s*:\s*(?!0\b|none\b)[^;]*\d+px[^;]*(solid|dashed|dotted)/.test(css), 'no borders in style.css');
 ok(!/transition\s*:\s*all/.test(css), 'no transition: all');
 ok(/prefers-reduced-motion/.test(css), 'reduced motion handled');
