@@ -1,0 +1,44 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-08T09:40:00Z"
+ },
+ "title": "foreman Prompt-Generator – Design-Board",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 2300,
+   "title": "Seite Desktop · interaktiv · freigegeben am 08.12.2026",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Result.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 2300,
+   "title": "Ergebnis-Schritt (Prompt fertig) · freigegeben am 08.12.2026"
+  },
+  "Mobile.dc.html": {
+   "x": 2720,
+   "y": 0,
+   "w": 390,
+   "h": 4600,
+   "title": "Phone 390 px · Frage 2 · freigegeben am 08.12.2026"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Result.dc.html",
+  "Mobile.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}

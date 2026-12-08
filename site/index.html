@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>foreman prompt builder</title>
+<meta name="description" content="Answer foreman's setup questions once and get a finished prompt for your coding agent. Runs in your browser, nothing is sent or stored.">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<a class="skip" href="#builder">Skip to the prompt builder</a>
+<header class="wrap site-header">
+<div class="bar">
+<a class="brand" href="#top">
+<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 18V4h12M5 11h9" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"></path></svg>foreman</a>
+<nav aria-label="Main" class="mainnav">
+<a href="#builder">Prompt builder</a>
+<a href="#what">What it is</a>
+<a href="#how">How it works</a>
+<a class="gh" href="https://github.com/AndreasByr/foreman">GitHub</a>
+</nav>
+</div>
+</header>
+
+<main id="top">
+<section id="builder" class="wrap hero" aria-labelledby="h1">
+<h1 id="h1">Answer the setup questions once.</h1>
+<p class="lead">A Claude plugin that plans, builds and checks software projects with you.</p>
+
+<div class="builder">
+<div class="panel question-panel">
+<noscript><p class="nojs">The prompt builder needs JavaScript. Turn it on to answer the questions here, or follow the install guide on GitHub.</p></noscript>
+<nav aria-label="Questions" class="qnav"><ol id="nav-mount" class="qnav-list"></ol></nav>
+<div id="panel-mount"></div>
+</div>
+
+<div class="panel prompt-panel" id="prompt-panel">
+<div class="prompt-head">
+<h2 id="p-h">Your prompt, updated as you click</h2>
+<span id="copy-mount"></span>
+</div>
+<pre id="prompt-out" tabindex="0" role="region" aria-labelledby="p-h"></pre>
+<p id="hint" class="status">Skipped answers show as open. The agent asks only for those.</p>
+<p id="status" role="status" class="status"></p>
+</div>
+</div>
+<p class="fine">Runs in your browser. Nothing is sent or stored.</p>
+</section>
+
+<section id="what" class="wrap split" aria-labelledby="what-h">
+<h2 id="what-h" class="split-head">What foreman is</h2>
+<div class="split-body">
+<p class="body-lg">foreman is a plugin for Claude Code and claude.ai, built for a Claude project. The project chat is the coordinator: it sorts your requests and opens one thread per piece of work, and that thread owns the repo. Claude plans the work and checks it, cheaper models write the code, and scripts run tests, a scope check and a review before anything is merged. You test the result and decide what ships.</p>
+<ul class="facts">
+<li>Quick builds a prototype in one session. Repo fits a product you keep working on. Autopilot starts runs on a schedule while you are away.</li>
+<li>A tracker, a server and cheap workers are optional. Without them, questions and test checklists live as files in the repo.</li>
+<li>Without a Claude project it also runs in a single Claude Code session; you then start each piece of work yourself.</li>
+<li>Free and open source under the MIT license.</li>
+</ul>
+</div>
+</section>
+
+<section id="how" class="wrap split how" aria-labelledby="how-h">
+<div class="split-head">
+<h2 id="how-h">What happens after you paste it</h2>
+<p class="how-lead">The agent installs foreman, then every piece of work goes through three stages.</p>
+</div>
+<ol class="stages">
+<li><h3>You describe</h3><p>Idea, requirements and roadmap come out of one conversation. Each milestone becomes a brief.</p></li>
+<li><h3>Claude plans, workers code</h3><p>Work is cut into slices. Tests, a scope check and a review run before a merge.</p></li>
+<li><h3>You test and release</h3><p>You get a short checklist of what needs a person. The main branch moves only on your go.</p></li>
+</ol>
+</section>
+
+<section class="diff" aria-labelledby="diff-h">
+<div class="wrap diff-inner">
+<h2 id="diff-h">What the prompt replaces</h2>
+<div class="diff-grid">
+<div class="diff-card diff-without">
+<h3>Without it, the setup asks in rounds</h3>
+<ul>
+<li>Round 1: language</li><li>Round 2: what you know</li><li>Round 3: what you need</li><li>Rounds 4 to 6: what you have</li><li>Round 7: how you work</li><li>Then the project questions</li>
+</ul>
+</div>
+<div class="diff-card diff-with">
+<h3>With it, one round at most</h3>
+<p>The agent reads your answers, shows one summary to confirm and asks only for what you left open. Keys and tokens are never asked; you set them yourself.</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="wrap site-footer">
+<span>foreman, MIT license</span>
+<a href="https://github.com/AndreasByr/foreman">Source on GitHub</a>
+</footer>
+</body>
+</html>

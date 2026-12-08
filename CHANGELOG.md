@@ -6,6 +6,10 @@
 
 - **Design work always runs on the strong model.** New thread category `design` (design boards, `foreman-design-file`, design canvas, UI board work) with the fixed class `strong`, next to `brief`, `roadmap`, `architecture` and `bugRetry`. Project block v10 names it in the Models paragraph (still under 3300 bytes), `.foreman.json` `models.threads.design` is `strong`, and `scripts/check-config.sh` accepts the category. `docs/CONVENTIONS.md`, `docs/WORKFLOW.md` and `foreman-project-mode` list it.
 
+### New
+
+- **Prompt builder page.** `site/` holds a static page that explains foreman and builds one prompt from eleven click questions (language, new or existing repo, profile, experience, agent, GitHub, tracker, workers, UI, release, project name and goal). The prompt links the repo and `docs/agent-install.md`, so the agent in the project chat starts without setup questions and asks only for what was left open. Nothing is sent or stored. `.github/workflows/pages.yml` publishes `site/` to GitHub Pages, started by hand only; Pages stays off until the maintainer enables it.
+
 ### Improved
 
 - **README starts with two prompts.** The README says foreman is built for a Claude project (project chat plus one thread per work package) and gives two copy-paste prompts: start a new project, or switch an existing one. Both point to the GitHub repo, so they work before the plugin is installed. The install steps for the agent moved to `docs/agent-install.md`; the README keeps only the way in. The measurements section is gone from the README (it stays in `docs/learnings.md`).
