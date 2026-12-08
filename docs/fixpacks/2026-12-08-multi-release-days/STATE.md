@@ -1,8 +1,8 @@
-Status: awaiting-merge · since 2026-12-08T13:20Z · gates green, review pass after R1
+Status: uat-ready · since 2026-12-08T13:30Z · merged to dev (PR #62), UAT with Andreas
 Target: dev
 Branch: claude/project-thread-q0d3x8
-PR: -
-Next: PR to dev, merge, then STATE to its end status
+PR: 62
+Next: UAT by Andreas, then release 0.2.12
 Batch-branch: claude/project-thread-q0d3x8
 Lock: free
 Tracker: -
