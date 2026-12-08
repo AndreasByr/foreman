@@ -16,7 +16,7 @@ Acceptance: `node scripts/test-prompt-builder.mjs` red on the stub, green after.
 
 ## F2 Fix: the page
 
-Expected: `site/index.html`, `site/style.css`, `site/app.js` build the board's page with plain HTML, CSS and JS. Tokens at `:root` only; no borders, no ghost buttons; Inter and Space Grotesk, mono only in the prompt; palette onyx black #080F0F (60), stormy teal (30), tea green (10). Native radios styled per board, skip link, focus moves to the step heading on step change, Back hidden on step 1, live status line for copy, copy failure message. Works without a build step.
+Expected: `site/index.html`, `site/style.css`, `site/app.js` build the board's page with plain HTML, CSS and JS. Tokens at `:root` only; no borders, no ghost buttons; Inter and Space Grotesk, self-hosted; mono only for machine text (prompt, rounds list); palette onyx black #080F0F (60), stormy teal (30), tea green (10). Native radios styled per board, skip link, focus moves to the step heading on step change, Back hidden on step 1, live status line for copy, copy failure message. Works without a build step.
 Board: prompt-builder, approved on 2026-12-08
 Acceptance: the static checks in `scripts/test-prompt-builder.mjs` (tokens, no borders, no `transition: all`, reduced motion, lang) plus a rendered check at 320, 390, 1024 and 1280 px with axe (WCAG 2.2 AA) and no horizontal overflow.
 

@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>foreman prompt builder</title>
 <meta name="description" content="Answer foreman's setup questions once and get a finished prompt for your coding agent. Runs in your browser, nothing is sent or stored.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;family=Space+Grotesk:wght@500&amp;family=Atkinson+Hyperlegible+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./style.css">
 <script type="module" src="./app.js"></script>
 </head>
@@ -43,7 +40,8 @@
 <h2 id="p-h">Your prompt, updated as you click</h2>
 <span id="copy-mount"></span>
 </div>
-<pre id="prompt-out" tabindex="0" aria-labelledby="p-h"></pre>
+<pre id="prompt-out" tabindex="0" role="region" aria-labelledby="p-h"></pre>
+<p id="hint" class="status">Skipped answers show as open. The agent asks only for those.</p>
 <p id="status" role="status" class="status"></p>
 </div>
 </div>

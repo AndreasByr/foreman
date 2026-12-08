@@ -72,6 +72,10 @@ ok(html.includes('What foreman is'), 'explanation section present');
 ok(html.includes('built for a Claude project') && html.includes('coordinator'), 'explanation names the Claude project and the coordinator');
 ok(/project chat/.test(js), 'paste steps name the project chat');
 ok(/<main\b/.test(html) && /class="skip"/.test(html), 'main landmark and skip link');
+ok(!/fonts\.(googleapis|gstatic)\.com/.test(html + css), 'fonts are self-hosted, no Google requests');
+ok(/@font-face/.test(css) && /url\(['"]?\.\/fonts\//.test(css), 'style.css loads fonts from ./fonts/');
+ok(!/<pre(?![^>]*role="region")[^>]*aria-labelledby/.test(html), 'no aria-labelledby on a bare pre');
+ok(/<p[^>]*id="status"[^>]*role="status"|<p[^>]*role="status"[^>]*id="status"/.test(html) && !/status\.textContent\s*=\s*['"`]Skipped/.test(js), 'status region only speaks after a copy');
 ok(css.length > 0 && !/border(-[a-z]+)?\s*:\s*(?!0\b|none\b)[^;]*\d+px[^;]*(solid|dashed|dotted)/.test(css), 'no borders in style.css');
 ok(!/transition\s*:\s*all/.test(css), 'no transition: all');
 ok(/prefers-reduced-motion/.test(css), 'reduced motion handled');
@@ -86,7 +90,10 @@ ok(/navigator\.clipboard/.test(js) && /import\s*\{[^}]*buildPrompt[^}]*\}\s*from
 // Pages workflow: manual only
 const wf = read('.github/workflows/pages.yml');
 ok(/workflow_dispatch/.test(wf), 'pages workflow runs by hand');
-ok(!/^\s*(push|pull_request|schedule)\s*:/m.test(wf) && !/on:\s*\[?\s*push/.test(wf), 'pages workflow has no automatic trigger');
+const onBlock = (wf.match(/^on:\s*\n((?:[ \t]+.*\n?)*)/m) || [, ''])[1];
+const triggers = [...onBlock.matchAll(/^ {2}([a-z_]+):/gm)].map((m) => m[1]);
+ok(triggers.join(',') === 'workflow_dispatch', 'pages workflow triggers only on workflow_dispatch: ' + triggers.join(','));
+ok((wf.match(/uses:\s*\S+/g) || []).every((u) => /@[0-9a-f]{40}\b/.test(u)) && /uses:/.test(wf), 'pages workflow pins actions to commit SHAs');
 ok(/path:\s*\.?\/?site/.test(wf), 'pages workflow uploads site/');
 
 console.log(`prompt builder: ${passes} passed, ${fails} failed`);

@@ -9,6 +9,7 @@ const panelMount = $('panel-mount');
 const copyMount = $('copy-mount');
 const promptOut = $('prompt-out');
 const statusLine = $('status');
+const hintLine = $('hint');
 
 function el(tag, props, ...kids) {
   const n = document.createElement(tag);
@@ -153,8 +154,8 @@ function renderLive() {
   document.querySelectorAll('[data-copy]').forEach((b) => { b.textContent = label; });
   const note = state.copied === 'fail'
     ? 'Copy did not work in this browser. Click into the prompt, select all and copy it by hand.'
-    : state.copied ? 'Copied to the clipboard. Paste it into your project agent.'
-      : 'Skipped answers show as open. The agent asks only for those.';
+    : state.copied ? 'Copied to the clipboard. Paste it into your project agent.' : '';
+  if (state.copied) hintLine.hidden = true;
   if (note !== lastStatus) { statusLine.textContent = note; lastStatus = note; }
   if (currentStep() >= vis().length) {
     const n = panelMount.querySelector('.result-note');
