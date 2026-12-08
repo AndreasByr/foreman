@@ -27,6 +27,8 @@ PRETEST_OFF = (".claude/skills/foreman-pretest/", "scripts/pretest-run.mjs", "sc
 DOCS_NOTION_OFF = ("scripts/docs-notion.mjs", "scripts/lib/docs-notion.mjs", "scripts/lib/docs-notion-md.mjs", "scripts/test-docs-notion.mjs",
                    "scripts/post-merge.d/docs-notion.sh", "scripts/lib/docs-wiki.mjs", "scripts/lib/docs-wiki-scan.mjs", "scripts/lib/docs-wiki-publish.mjs", "scripts/test-docs-wiki.mjs",
                    ".claude/skills/foreman-wiki/")
+IMPROVEMENT_REVIEW_ROUTINE = "docs/routines/improvement-review.md"
+IMPROVEMENT_REVIEW_OFF = ("scripts/improvement-review-due.mjs", "scripts/test-improvement-review-due.mjs", IMPROVEMENT_REVIEW_ROUTINE)
 
 # Paths an older foreman setup used; reported only, never touched. Easy to extend.
 LEGACY_PATHS = ("docs/fixpakete/",)
@@ -41,7 +43,9 @@ def die(code, msg):
 def skip_file(rel, scope, modules, agent):
     if scope == "docs" and not rel.startswith("docs/"):
         return True
-    if "autopilot" not in modules and rel.startswith(AUTOPILOT_OFF):
+    if "improvement-review" not in modules and rel.startswith(IMPROVEMENT_REVIEW_OFF):
+        return True
+    if "autopilot" not in modules and rel.startswith(AUTOPILOT_OFF) and rel != IMPROVEMENT_REVIEW_ROUTINE:
         return True
     if "pretest" not in modules and rel.startswith(PRETEST_OFF):
         return True

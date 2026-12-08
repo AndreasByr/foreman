@@ -2,7 +2,7 @@
 # foreman installer: copies the repo-side workflow into a target repo.
 #
 #   ./install.sh <target-repo> --project <slug> [--name "Display Name"]
-#                [--modules tracker-itsaplan|tracker-linear,delegate,gateway,autopilot,pretest,docs-notion]
+#                [--modules tracker-itsaplan|tracker-linear,delegate,gateway,autopilot,pretest,docs-notion,improvement-review]
 #                [--scope docs|repo|autopilot] [--agent claude-code|opencode|other]
 #                [--recommended-skills all|none|<name,name>] [--skills-scope global|project]
 #                [--session-model <exact model id>] [--workspace <file>] [--no-staging] [--force] [--dry-run]
@@ -97,7 +97,7 @@ modules="$(echo "$modules" | tr -d ' ')"
 norm=()
 for m in ${modules//,/ }; do
   case "$m" in
-    tracker-itsaplan|tracker-linear|delegate|gateway|autopilot|pretest|docs-notion) norm+=("$m") ;;
+    tracker-itsaplan|tracker-linear|delegate|gateway|autopilot|pretest|docs-notion|improvement-review) norm+=("$m") ;;
     notion) echo "module 'notion' is now 'docs-notion'. Use --modules docs-notion." >&2; exit 2 ;;
     ollama) echo "note: module 'ollama' is now 'delegate'" >&2; norm+=(delegate) ;;
     linear) echo "note: module 'linear' is now 'tracker-linear'" >&2; norm+=(tracker-linear) ;;
@@ -275,13 +275,16 @@ skip_file() {
   local rel="$1"
   [ "$scope" = docs ] && [[ "$rel" != docs/* ]] && return 0
   if ! has autopilot; then
-    case "$rel" in docs/routines/*|scripts/autopilot-check.*|scripts/test-autopilot-check.mjs|scripts/lib/autopilot-check.mjs|.claude/skills/foreman-dispatch-run/*) return 0 ;; esac
+    case "$rel" in docs/routines/improvement-review.md) ;; docs/routines/*|scripts/autopilot-check.*|scripts/test-autopilot-check.mjs|scripts/lib/autopilot-check.mjs|.claude/skills/foreman-dispatch-run/*) return 0 ;; esac
   fi
   if ! has pretest; then
     case "$rel" in .claude/skills/foreman-pretest/*|scripts/pretest-run.mjs|scripts/pretest-prepare.sh|scripts/pretest/*|scripts/test-pretest.mjs|scripts/lib/pretest-run.mjs|docs/test-login.md) return 0 ;; esac
   fi
   if ! has docs-notion; then
     case "$rel" in scripts/docs-notion.mjs|scripts/lib/docs-notion.mjs|scripts/lib/docs-notion-md.mjs|scripts/test-docs-notion.mjs|scripts/post-merge.d/docs-notion.sh|scripts/lib/docs-wiki.mjs|scripts/lib/docs-wiki-scan.mjs|scripts/lib/docs-wiki-publish.mjs|scripts/test-docs-wiki.mjs|.claude/skills/foreman-wiki/*) return 0 ;; esac
+  fi
+  if ! has improvement-review; then
+    case "$rel" in scripts/improvement-review-due.mjs|scripts/test-improvement-review-due.mjs|docs/routines/improvement-review.md) return 0 ;; esac
   fi
   [ "$rel" = AGENTS.md ] && [ "$agent" = claude-code ] && return 0
   return 1
@@ -353,6 +356,7 @@ if [ "$dry" = no ]; then
 import json, sys
 path, version, project, name, scope, agent, modules, staging, tracker, workspace, tz, batch, wait, main = sys.argv[1:15]
 mods = [m for m in modules.split(",") if m]
+IMPROVEMENT_REVIEW = {"enabled": False, "firstRun": "", "intervalDays": 14, "items": 25, "model": "strong", "branches": [], "stateDirs": ["docs/fixpacks", "docs/milestones"], "codeSearch": "", "releaseRules": [], "report": "host-doc", "fullSweepEvery": 3, "memoryKey": "improvement-review"}
 st = staging == "yes"
 conf = {
     "foreman": version, "project": project, "name": name, "scope": scope, "agent": agent, "modules": mods,
@@ -379,6 +383,8 @@ if "docs-notion" in mods:
         "exclude": ["docs/agent-reports/**", "docs/answers/**", "docs/uat/**", "docs/wiki/**", "**/STATE.md"],
     }
     conf["wiki"] = {"enabled": False, "language": "", "audiences": [], "rootPageId": "", "forbidden": []}
+if "improvement-review" in mods:
+    conf["improvementReview"] = dict(IMPROVEMENT_REVIEW)
 ap = {}
 if batch:
     ap["batchHours"] = [int(x) for x in batch.split(",")]
@@ -398,7 +404,7 @@ PY
     if [ -n "$workspace" ]; then echo "  workspace: infra block written to .foreman.json"; fi
   else
     kept+=(".foreman.json")
-    if [ -n "$workspace" ] || [ "$any_new" = yes ] || has docs-notion; then
+    if [ -n "$workspace" ] || [ "$any_new" = yes ] || has docs-notion || has improvement-review; then
       # one backup, kept: the first run that changes the file saves the old content, later runs never overwrite it
       [ -e "$target/.foreman.json.before-foreman" ] || cp "$target/.foreman.json" "$target/.foreman.json.before-foreman"
       python3 - "$target/.foreman.json" "$workspace" "$tz" "$batch_csv" "$wait_norm" "$main_auto_merge" "$modules" <<'PY'
@@ -415,6 +421,12 @@ if "docs-notion" in modules.split(","):
         "exclude": ["docs/agent-reports/**", "docs/answers/**", "docs/uat/**", "docs/wiki/**", "**/STATE.md"],
     })
     conf.setdefault("wiki", {"enabled": False, "language": "", "audiences": [], "rootPageId": "", "forbidden": []})
+# enabling improvement-review in an existing project: add the module and the block only if missing; never reset values
+if "improvement-review" in modules.split(","):
+    mods = conf.setdefault("modules", [])
+    if "improvement-review" not in mods:
+        mods.append("improvement-review")
+    conf.setdefault("improvementReview", {"enabled": False, "firstRun": "", "intervalDays": 14, "items": 25, "model": "strong", "branches": [], "stateDirs": ["docs/fixpacks", "docs/milestones"], "codeSearch": "", "releaseRules": [], "report": "host-doc", "fullSweepEvery": 3, "memoryKey": "improvement-review"})
 if workspace:
     conf["infra"] = json.load(open(workspace, encoding="utf-8"))
 if tz:

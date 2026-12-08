@@ -360,6 +360,24 @@ def check_check_in(catalog, skill, failures):
         failures.append("SKILL.md: does not mention references/check-in-routine.md")
 
 
+def check_improvement_review(catalog, skill, failures):
+    """The optional improvement-review module: asked in block D (off by default), setup in a reference, named in SKILL.md."""
+    match = section(catalog or "", "D")
+    body = match.group(1) if match else ""
+    for needle in ["improvement review", "improvement-review", "off by default", "14 days", "25", "changes nothing"]:
+        if needle.lower() not in body.lower():
+            failures.append(f"question-catalog.md: block D improvement-review question lacks '{needle}'")
+    ref = REFERENCES / "improvement-review.md"
+    text = read_text(ref, failures)
+    if text is not None:
+        for needle in ["improvementReview", "firstRun", "improvement-review-due.mjs", "changes nothing",
+                       "never from chat", "No end date", "docs/routines/improvement-review.md"]:
+            if needle.lower() not in text.lower():
+                failures.append(f"improvement-review.md: lacks '{needle}'")
+    if skill is not None and "references/improvement-review.md" not in skill:
+        failures.append("SKILL.md: does not mention references/improvement-review.md")
+
+
 def main():
     failures = []
     catalog = read_text(CATALOG, failures)
@@ -369,6 +387,7 @@ def main():
     if skill is not None:
         check_skill(skill, failures)
     check_check_in(catalog, skill, failures)
+    check_improvement_review(catalog, skill, failures)
     check_references(failures)
     check_prerequisites(failures)
     check_profiles_flags(failures)
