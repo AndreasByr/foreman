@@ -38,6 +38,7 @@
       "brief": "strong",
       "roadmap": "strong",
       "architecture": "strong",
+      "design": "strong",
       "bugRetry": "strong",
       "release": "standard",
       "docs": "standard"

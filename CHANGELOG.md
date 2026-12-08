@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased (patch)
+
+### New
+
+- **Design work always runs on the strong model.** New thread category `design` (design boards, `foreman-design-file`, design canvas, UI board work) with the fixed class `strong`, next to `brief`, `roadmap`, `architecture` and `bugRetry`. Project block v10 names it in the Models paragraph (still under 3300 bytes), `.foreman.json` `models.threads.design` is `strong`, and `scripts/check-config.sh` accepts the category. `docs/CONVENTIONS.md`, `docs/WORKFLOW.md` and `foreman-project-mode` list it.
+
+### Upgrade
+- Files: `./install.sh <project> --update` replaces `scripts/check-config.sh`; local edits there are lost, read the dry-run list first.
+- Steps: run `./install.sh <project> --update`, update the plugin, then refresh the project instructions with `foreman-project-mode` (block v10). Optional: add `"design": "strong"` to `models.threads` in `.foreman.json`; without it the block default applies. This version does not change the dispatcher, so no pull of the foreman checkout on the dispatcher machine is needed and no dispatcher update.
+- Optional: `pass_env`, `webhook_format` and `mainAutoMerge` stay as before.
+
 ## 0.2.11 (2026-12-08)
 
 ### New
