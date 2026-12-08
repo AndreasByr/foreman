@@ -1,7 +1,7 @@
 Status: review · since 2026-12-08 · all points done, PR to dev
 Target: dev
 Branch: claude/project-thread-qj48ki
-PR: pending (opened next)
+PR: #57
 Next: PR to dev, merge on green CI; UAT by the human; Pages stays off until the human's go
 Batch-branch: claude/project-thread-qj48ki
 Lock: free
