@@ -299,6 +299,19 @@ upd "$d"
 for f in $WIKI_FILES; do [ -f "$d/$f" ] || fail "17: $f missing after update"; done
 cmp -s "$d/scripts/lib/docs-wiki-scan.mjs" "$HERE/template/scripts/lib/docs-wiki-scan.mjs" || fail "17: restored docs-wiki-scan.mjs differs from the template"
 
+# 17b. improvement-review module (without autopilot): files present, a deleted one comes back, the other routine docs stay out
+IR_FILES="scripts/improvement-review-due.mjs scripts/test-improvement-review-due.mjs docs/routines/improvement-review.md"
+d="$T/irv"; mkdir "$d"
+inst "$d" --project irv --modules improvement-review --session-model test-model-id >/dev/null 2>&1 || fail "17b: install failed"
+for f in $IR_FILES; do [ -f "$d/$f" ] || fail "17b: $f missing after install"; done
+[ -e "$d/docs/routines/work-run.md" ] && fail "17b: work-run.md present without autopilot"
+as_old "$d"
+rm "$d/scripts/improvement-review-due.mjs"
+upd "$d"
+[ "$RC" = 0 ] || fail "17b: update exit $RC: $ERR"
+for f in $IR_FILES; do [ -f "$d/$f" ] || fail "17b: $f missing after update"; done
+[ -e "$d/docs/routines/work-run.md" ] && fail "17b: work-run.md present after update without autopilot"
+
 # 18. files foreman does not ship: listed as warnings, never touched, exit stays 0
 WARN_HEAD="warning: files that this foreman version does not ship (project files or leftovers, nothing was changed):"
 WARN_TAIL="warning: if one of them replaced a foreman script, remove or rename it by hand and run the update again."

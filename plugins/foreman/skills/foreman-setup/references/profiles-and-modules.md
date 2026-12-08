@@ -30,6 +30,7 @@ What each profile produces:
 | (neither) | `none`: `STATE.md` and files only | nothing | fully supported, equal in function; answers and approvals are files |
 | `delegate` | worker roles via `tools/delegate/run_task.py` | `OLLAMA_API_KEY` for Ollama Cloud, or the gateway; otherwise Claude workers | saves Claude quota; optional |
 | `gateway` | LiteLLM proxy example for workers: Ollama Cloud behind one endpoint, optionally a ChatGPT subscription (only with the human's informed consent), fallback to `claude -p` | a machine for the proxy, `FOREMAN_GATEWAY_KEY`; the URL is `[gateway] base_url` in `tools/delegate/config.toml` (or `FOREMAN_GATEWAY_URL` when `base_url` is empty) | optional; the installer writes the preset when a gateway URL is given; avoid LiteLLM versions 1.82.7 and 1.82.8; virtual keys only for `task-*` roles; no prompt logging |
+| `improvement-review` | optional routine: whole-project analysis, a set number of improvements, plan to the next release; read-only | a Claude Code routine; settings in `.foreman.json` `improvementReview` | optional; off by default, see `references/improvement-review.md` |
 | `autopilot` | dispatcher side in the project, work-run routine docs | GitHub, Claude Code routines, a machine for the dispatcher | implied by scope Autopilot |
 | `pretest` | browser pretest in the work run: Playwright, test login pattern, axe-core, role review | test login in the app, `TEST_LOGIN_SECRET`, non-production host | recommended for any product with a UI |
 
@@ -56,7 +57,7 @@ No always-on machine: Repo profile, started by hand. If the human still wants sc
 ```
 ./install.sh <target-repo> --project <slug> [--name "<Display Name>"] \
   [--scope docs|repo|autopilot] \
-  [--modules tracker-itsaplan|tracker-linear,delegate,gateway,autopilot,pretest] \
+  [--modules tracker-itsaplan|tracker-linear,delegate,gateway,autopilot,pretest,improvement-review] \
   [--agent claude-code|opencode|other] \
   [--session-model <model id>] [--no-staging] [--force] [--dry-run] \
   [--recommended-skills all|none|<list>] [--skills-scope global|project] \

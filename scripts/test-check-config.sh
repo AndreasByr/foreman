@@ -533,4 +533,15 @@ bad_value l-root-same-case '{"docsNotion":{"rootPageId":"0123456789ABCDEF0123456
 bad_value l-audience-slug-empty '{"wiki":{"enabled":true,"language":"de","audiences":[{"name":"!!!"}],"rootPageId":"123"}}' wiki.audiences
 bad_value l-audience-slug-dup '{"wiki":{"enabled":true,"language":"de","audiences":[{"name":"Spieler/Tester"},{"name":"Spieler Tester"}],"rootPageId":"123"}}' wiki.audiences
 
+# m-*: improvementReview block (optional module improvement-review)
+good_value m-ir-disabled '{"improvementReview":{"enabled":false,"firstRun":""}}'
+good_value m-ir-enabled '{"improvementReview":{"enabled":true,"firstRun":"2026-01-15","intervalDays":14,"items":25,"model":"strong","branches":[],"stateDirs":["docs/fixpacks"],"codeSearch":"","releaseRules":["no deploys"],"report":"host-doc","fullSweepEvery":3,"memoryKey":"improvement-review"}}'
+bad_value m-ir-notobject '{"improvementReview":[]}' improvementReview
+bad_value m-ir-enabled-string '{"improvementReview":{"enabled":"yes"}}' improvementReview.enabled
+bad_value m-ir-no-firstrun '{"improvementReview":{"enabled":true,"firstRun":"","intervalDays":14,"items":25,"model":"strong"}}' improvementReview.firstRun
+bad_value m-ir-bad-date '{"improvementReview":{"enabled":true,"firstRun":"2026-02-30","intervalDays":14,"items":25,"model":"strong"}}' improvementReview.firstRun
+bad_value m-ir-interval-zero '{"improvementReview":{"enabled":true,"firstRun":"2026-01-15","intervalDays":0,"items":25,"model":"strong"}}' improvementReview.intervalDays
+bad_value m-ir-items-zero '{"improvementReview":{"enabled":true,"firstRun":"2026-01-15","intervalDays":14,"items":0,"model":"strong"}}' improvementReview.items
+bad_value m-ir-bad-model '{"improvementReview":{"enabled":true,"firstRun":"2026-01-15","intervalDays":14,"items":25,"model":"huge"}}' improvementReview.model
+
 echo "check-config tests: ok"

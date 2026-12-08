@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### New
+
+- **Optional module `improvement-review`: a regular look at the whole project.** A routine that analyses the project on a fixed rhythm, proposes an exact number of improvements, sorted by benefit, with problem, evidence, proposal and effort, and plans them to the next release. It is read-only: no commit, branch, pull request or tracker change, and implementation starts only on the human's go. Off by default; switch it on at setup (question D7, `foreman-setup`) or with `./install.sh <project> --project <slug> --modules improvement-review`. Everything project-specific is in the `improvementReview` block of `.foreman.json`: `firstRun`, `intervalDays` (default 14), `items` (25), `model`, extra `branches` whose `STATE.md` files are read, `stateDirs`, `codeSearch`, `releaseRules`, `report` target, `fullSweepEvery` and `memoryKey`. The prompt in `docs/routines/improvement-review.md` has no placeholders. Token cost: `scripts/improvement-review-due.mjs` decides in one line whether today is a run day (`DUE` or `SKIP`), so off weeks read nothing; a real run reads `STATE.md` files first, skips items the last report already closed, and scans only what changed since the last run except every third run. `scripts/check-config.sh` validates the block. Different from the check-in routine (D6): that one lists what is open now, this one looks for what should be better.
+
+### Upgrade
+- Files: `./install.sh <project> --update` adds `scripts/improvement-review-due.mjs`, its test and `docs/routines/improvement-review.md` only for projects with the module; `scripts/check-config.sh` is replaced, local edits there are lost, read the dry-run list first.
+- Steps: nothing to do without the module. To use it: `./install.sh <project> --project <slug> --modules <your existing modules>,improvement-review` (existing values stay), set `firstRun` and `enabled` in `improvementReview`, run `bash scripts/check-config.sh` and `node scripts/improvement-review-due.mjs --today <firstRun>`, then create the routine as in `foreman-setup` `references/improvement-review.md`. This version does not change the dispatcher, so no pull of the foreman checkout on the dispatcher machine is needed (dispatcher update not required).
+- Optional: the routine can fire weekly (when `intervalDays` is a multiple of 7, otherwise daily); the due check skips the other days. `pass_env`, `webhook_format` and `mainAutoMerge` stay as before.
+
 ## 0.2.11 (2026-12-08)
 
 ### New

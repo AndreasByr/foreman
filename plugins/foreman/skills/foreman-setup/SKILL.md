@@ -41,7 +41,7 @@ Read `references/question-catalog.md`. Four blocks, adaptive:
 - C. What do you have (full inventory for every profile except Quick; decides modules and missing prerequisites)
 - D. How do you work (decides schedule, release day, notifications)
 
-Ask block A first. Its answers set your explanation depth for the rest of the session. Ask one block per round, at most 3 questions; block C takes three rounds (nine questions, C1 to C9). After each block, say what you now know in one line. Every "I don't know" or "weiß nicht" is recorded as `unbekannt`, never guessed, and named later as a gap.
+Ask block A first; its answers set your explanation depth for the rest of the session. One block per round, at most 3 questions; block C takes three rounds (nine questions, C1 to C9). After each block, say what you now know in one line. Every "I don't know" or "weiß nicht" is recorded as `unbekannt`, never guessed, and named later as a gap.
 
 ### 2b. Summary and confirmation (about 2 min)
 
@@ -53,7 +53,7 @@ Ask block A first. Its answers set your explanation depth for the rest of the se
 5b. Tell the human to store the confirmed `workspace.json` in the project documents (project files) of the foreman project; the chat reads it there. Stored once, refreshed after every change of the environment.
 6. Put the same content into the `infra` block of `.foreman.json` through `install.sh --workspace <file>`.
 
-Quick: for a quick prototype no workspace.json is written and the summary step is skipped; the block B and A answers go straight to step 3 (recommendation). Everything else about the summary stays as described above.
+Quick: no workspace.json is written and the summary step is skipped; the block B and A answers go straight to step 3 (recommendation). Everything else about the summary stays as described above.
 
 ### 3. Recommend a profile
 
@@ -75,16 +75,16 @@ From `references/profiles-and-modules.md`: pick modules and the `--agent`.
 - `tracker-linear`: optional alternative. Only one tracker module at a time.
 - `delegate`: cheap workers via Ollama Cloud or a gateway. Optional.
 - `gateway`: LiteLLM proxy for workers. Optional. If a gateway is running (the summary says `Gateway: running`), the installer writes the preset (`--gateway-url`, `--fallback-model`; see `docs/MODULES.md`). With a running gateway and consent (`accepted-risk`), the installer writes `task-normal`. If none runs and the human has a ChatGPT plan, the optional block in `references/gateway-block.md` (about 45 minutes) is available.
-- `autopilot`: dispatcher side in the project. Needs GitHub and a machine for the dispatcher.
+- `autopilot`: dispatcher side. Needs GitHub and a machine for it.
 - `pretest`: browser pretest in the cloud work run.
-- Check-in (D6): `references/check-in-routine.md`.
+- Routines: D6 `references/check-in-routine.md`; D7 (module `improvement-review`) `references/improvement-review.md`.
 - Claude Code is the recommended agent (routines and API trigger are the dispatcher's target). OpenCode and others work through `AGENTS.md`; resuming and parallel runs are then the human's job.
 
 ### 5. Missing prerequisites
 
-Compare "what you have" with the modules. For each gap read the matching part of `references/prerequisites.md` and give: why it is needed, steps, duration, and the cheaper alternative. Typical gaps: no GitHub, no server, no deploy knowledge, no itsaplan, no Docker. Say openly when a gap blocks a profile ("Autopilot needs a machine that runs every 10 minutes; without one, Repo plus a manual start is the honest choice, or the hourly fallback routine as plan B").
+Compare "what you have" with modules. For each gap read the matching part of `references/prerequisites.md` and give: why it is needed, steps, duration, and the cheaper alternative. Typical gaps: no GitHub, no server, no deploy knowledge, no itsaplan, no Docker. Say openly when a gap blocks a profile ("Autopilot needs a machine that runs every 10 minutes; without one, Repo plus a manual start is the honest choice, or the hourly fallback routine as plan B").
 
-Order the gaps as numbered steps with minutes. Do not start installing for the human unless they ask and you have a shell.
+Order the gaps as numbered steps with minutes. Install only if the human asks and you have a shell.
 
 ### 6. Recommended skills (ask, then act)
 
