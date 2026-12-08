@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.11 (2026-12-08)
+
+### New
+
+- **UX rules as hints at planning.** Projects with a UI (`ux.enabled` in `.foreman.json`, asked by `foreman-project`) get `docs/ux-rules.md`: rules for information amount (U1–U9) and consistency (K1–K11), rules for modals, popovers and inactive buttons (N1–N3, confirmed), proposed rules for input edges and states (N4, S), a Parameters table with adjustable values, a Decided deviations table and a decision log. `foreman-brief`, `foreman-fix`, the board step, `foreman-role-review` and `foreman-pretest` read plans and screens against it and point out each broken rule with a recommendation; the human decides to change the plan or keep the deviation, and a kept deviation is recorded so it is not raised again. Nothing blocks: hints never turn a unit into `needs-input`. `scripts/ux-check.mjs` has `rules` (guard for the rule file), `measure` (checks a measurements file written by the browser pass), `scan` (finds buttons that can be inactive in source) and `gate`. `docs/ux-patterns.md` is the pattern catalogue with deviation ids, `docs/ux-check.md` holds the measurement format and an optional 0 to 100 scoring. Off by default; without `ux.enabled` nothing changes.
+
+- **Context check before work starts.** Project block v8 has a `Context check` rule: coordinator and thread first check that an order fits this project (repo, goal, scope). On a mismatch they say so in one short line and wait for the human's yes before they start (no branch, worker or PR meanwhile). Fitting orders start without a question. `foreman-delegation` gets the matching step 0: what is compared, that only a clearly other repo, product or goal is a mismatch (new files, new milestones and follow-ups are not), and the message in the project language. The block limit rises from 2900 to 3300 bytes.
+
+### Upgrade
+- Files: `./install.sh <project> --update` replaces the skill `foreman-delegation` and adds `scripts/ux-check.mjs`, `scripts/test-ux-check.mjs` and `docs/ux-check.md`; local edits there are lost, read the dry-run list first. `docs/ux-rules.md` and `docs/ux-patterns.md` are project files: they are added once and never replaced.
+- Steps: run `./install.sh <project> --update`, update the plugin, then refresh the project instructions with `foreman-project-mode` (block v9). To use the UX hints: set `"ux": {"enabled": true}` in `.foreman.json`, adjust the Parameters table in `docs/ux-rules.md`, run `node scripts/test-ux-check.mjs`. This version does not change the dispatcher, so no pull of the foreman checkout on the dispatcher machine is needed.
+- Optional: projects with an own skill that replaces `foreman-delegation`: add the same check as the first step. `pass_env`, `webhook_format` and `mainAutoMerge` stay as before.
+
 ## 0.2.10 (2026-12-07)
 
 ### Fixed

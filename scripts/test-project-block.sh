@@ -134,7 +134,7 @@ STALE=$(grep -oE 'foreman-project-block v[0-9]+' "$SKILL/SKILL.md" | sort -u | g
 BLOCK=$(sed -n '/<!-- foreman-project-block v/,/<!-- \/foreman-project-block -->/p' "$REF")
 grep -qF 'STATE.md` is current' <<<"$BLOCK" || fail "$REF: block lacks the gate '\`STATE.md\` is current'"
 grep -qF 'checks that the branch or PR changes `STATE.md`' <<<"$BLOCK" || fail "$REF: block lacks the coordinator check 'checks that the branch or PR changes STATE.md'"
-[ "$(wc -c <<<"$BLOCK")" -le 2900 ] || fail "$REF: block is larger than 2900 bytes"
+[ "$(wc -c <<<"$BLOCK")" -le 3300 ] || fail "$REF: block is larger than 3300 bytes"
 
 # 12. Standing model rule: the Models section names the standing class, the model parameter and the ids placeholder; no hardcoded model IDs.
 MODELS=$(sed -n '/^\*\*Models\*\*/,/^\*\*Fix flow/p' <<<"$BLOCK")
@@ -152,6 +152,16 @@ grep -q "default model" docs/WORKFLOW.md || fail "docs/WORKFLOW.md lacks 'defaul
 grep -qF 'Check-in' <<<"$BLOCK" || fail "$REF: block lacks the 'Check-in' rule for the coordinator"
 grep -qF 'ask the human with a recommendation' <<<"$BLOCK" || fail "$REF: check-in rule lacks 'ask the human with a recommendation'"
 grep -qF 'Where / How to test / What is right' <<<"$BLOCK" || fail "$REF: block lacks the UAT format 'Where / How to test / What is right'"
-grep -qF 'Keep the block under 2900 bytes' "$SKILL/SKILL.md" || fail "$SKILL/SKILL.md lacks 'Keep the block under 2900 bytes'"
+grep -qF 'Keep the block under 3300 bytes' "$SKILL/SKILL.md" || fail "$SKILL/SKILL.md lacks 'Keep the block under 3300 bytes'"
+
+# 14. Context check (v8): coordinator and thread check that an order fits the project before they start; on a mismatch one short line, then wait for the human.
+[ "$N" -ge 8 ] || fail "$REF: block version v$N is below v8"
+grep -qF 'Context check' <<<"$BLOCK" || fail "$REF: block lacks the 'Context check' rule"
+grep -qF 'fits this project' <<<"$BLOCK" || fail "$REF: context check lacks 'fits this project'"
+grep -qF 'wait for the human' <<<"$BLOCK" || fail "$REF: context check lacks 'wait for the human'"
+for f in .claude/skills/foreman-delegation/SKILL.md template/.claude/skills/foreman-delegation/SKILL.md; do
+  grep -qF 'Context check first' "$f" || fail "$f lacks the 'Context check first' step"
+  grep -qF 'wait for the human' "$f" || fail "$f: context check lacks 'wait for the human'"
+done
 
 echo "project block: ok"

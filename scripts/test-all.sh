@@ -7,6 +7,7 @@ bash template/scripts/test-pre-push.sh
 node template/scripts/test-state-mirror.mjs
 node template/scripts/test-check-state-touched.mjs
 node template/scripts/test-brief-check.mjs
+node template/scripts/test-ux-check.mjs
 node scripts/test-itsaplan-template.mjs
 node template/scripts/test-measure.mjs
 node template/scripts/test-autopilot-check.mjs
