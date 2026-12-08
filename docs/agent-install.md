@@ -18,7 +18,7 @@ Both paths end with the same checks (step 5).
    - claude.ai or the desktop app: Plugins page, **Add marketplace**, `AndreasByr/foreman`, install **foreman**. The plugin is saved to the account, so its skills also work in Claude Code.
    - Claude Code: `/plugin marketplace add AndreasByr/foreman`, then `/plugin install foreman@foreman`.
    - Team or Enterprise: an owner adds the repository under Organization settings, Plugins & skills, Sync from GitHub.
-3. If you cannot install a plugin (cloud thread, no plugin UI), clone `https://github.com/AndreasByr/foreman` into a scratch folder outside the project and read the skills under `plugins/foreman/skills/` directly. Do not copy the clone into the project.
+3. If you cannot install the plugin yourself (cloud thread, no plugin UI, no permission), say so plainly in one message and give the human the steps above for their case, in their language. Do not work around it by copying skills into the project. Continue once the human confirms the plugin is installed.
 
 Updates arrive through the marketplace. An installed project is updated with `./install.sh --update <project>` (dry run with `--dry-run`), guided by `foreman-update`.
 

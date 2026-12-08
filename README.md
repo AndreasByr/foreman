@@ -14,10 +14,11 @@ You do not install anything by hand. Open your Claude project, paste one of the 
 I want to start a new project with foreman (https://github.com/AndreasByr/foreman).
 foreman is not installed yet. Read
 https://github.com/AndreasByr/foreman/blob/main/docs/agent-install.md
-and follow path A (new project). Install the plugin if needed, run the setup interview,
-set up the repo and write the foreman rules into the project instructions. Ask me only
-what I must decide, one round at a time, with a recommendation and a one-sentence
-reason each. Answer in my language.
+and follow path A (new project). Install the plugin if needed. If you cannot install
+it yourself, tell me so and give me the steps to install it myself. Then run the setup
+interview, set up the repo and write the foreman rules into the project instructions.
+Ask me only what I must decide, one round at a time, with a recommendation and a
+one-sentence reason each. Answer in my language.
 ```
 
 **Existing project, switch it to foreman:**
@@ -27,9 +28,11 @@ This project already has a repo and I want to switch it to foreman
 (https://github.com/AndreasByr/foreman). Read
 https://github.com/AndreasByr/foreman/blob/main/docs/agent-install.md
 and follow path B (existing project). First inventory the repo and show me the result.
-Install foreman without overwriting my files, keep my CLAUDE.md, and write the foreman
-rules into the project instructions. Ask me only what I must decide, one round at a
-time, with a recommendation and a one-sentence reason each. Answer in my language.
+Install the plugin if needed. If you cannot install it yourself, tell me so and give me
+the steps to install it myself. Install foreman without overwriting my files, keep my
+CLAUDE.md, and write the foreman rules into the project instructions. Ask me only what
+I must decide, one round at a time, with a recommendation and a one-sentence reason
+each. Answer in my language.
 ```
 
 ## What you get
