@@ -66,7 +66,7 @@ Written by the browser pass of the pretest or the role review (test tenant only,
 | K4 | icon button `sizePx` < `icon_button_px` or `iconPx` ≠ `icon_px` | Size icon buttons to the parameters. |
 | K7 | `saveMethods` > 1 | Pick one save method for the view. |
 | K11 | icon button without `name`, `tooltip` false, `focusVisible` false, `contrast` < `icon_contrast_min` | Give the control a name with the object, a tooltip, visible focus and enough contrast. |
-| N1 | each entry of `disabledButtons` | Hide the button (`visibility: hidden`, `opacity: 0`) or record it as a decided deviation. |
+| N1 | each entry of `disabledButtons` whose `reason` is not one of `loading`, `invalid-input`, `no-right`, `undo-redo` | Hide the button (`visibility: hidden`, `opacity: 0`) or record it as a decided deviation. |
 | N2 | dialog `border`, `headerBand` or `footerBand` true | Remove the border or band; use the shared dialog component. |
 | N3 | popover `border` true | Replace the border with surface and shadow. |
 | S3 | `emptyStatesWithoutAction` > 0 | Add the action to each empty state the role may use. |

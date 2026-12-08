@@ -221,11 +221,20 @@ t("measure: widths_px parameter moves the U4 width", () => {
 });
 
 t("measure: proposed rules carry a marker, confirmed rules do not", () => {
-  const r = measure(view({ sideColumn: true, disabledButtons: [{ name: "Move up", reason: "" }] }));
+  const ctx = contextOf(parseRules(REAL.replace("| N1 | confirmed", "| N1 | proposed")));
+  const r = measure(view({ sideColumn: true, disabledButtons: [{ name: "Move up", reason: "" }] }), ctx);
   const u5 = r.lines.find((l) => l.includes("[U5]"));
   const n1 = r.lines.find((l) => l.includes("[N1]"));
   assert.ok(!u5.includes("(proposed rule)"));
   assert.match(n1, /^ux-check: HINT \[N1\] \(proposed rule\) settings\/list @1280: /);
+});
+
+t("measure: N1 ignores allowed reasons, keeps empty and unknown reasons", () => {
+  const n1 = (reason) => measure(view({ disabledButtons: [{ name: "B", reason }] })).lines.filter((l) => l.includes("[N1]"));
+  for (const r of ["loading", "invalid-input", "no-right", "undo-redo", "LOADING", " Undo-Redo "]) assert.equal(n1(r).length, 0, r);
+  assert.equal(measure(view({ disabledButtons: [{ name: "B" }] })).lines.filter((l) => l.includes("[N1]")).length, 1);
+  assert.equal(n1("").length, 1);
+  assert.equal(n1("because").length, 1);
 });
 
 const DEV_HEAD = "|---|---|---|---|---|\n";
@@ -250,8 +259,8 @@ t("scan CLI: scope without star matches folder boundary only (src/a vs src/ab)",
   writeFileSync(join(dir, "src", "ab", "x.vue"), "<button disabled>x</button>\n");
   const r = run(["scan", "src", "--root", dir], dir);
   assert.equal(r.code, 0);
-  assert.match(r.out, /DECIDED \[N1\] \(proposed rule\) src\/a\/x\.vue:1:/);
-  assert.match(r.out, /HINT \[N1\] \(proposed rule\) src\/ab\/x\.vue:1:/);
+  assert.match(r.out, /DECIDED \[N1\] src\/a\/x\.vue:1:/);
+  assert.match(r.out, /HINT \[N1\] src\/ab\/x\.vue:1:/);
   assert.match(r.out, /ux-check: 1 hints, 1 decided\n$/);
 });
 
@@ -336,7 +345,7 @@ t("scan CLI: .vue hits, plain button and other extensions ignored", () => {
   assert.equal(r.code, 0);
   const lines = r.out.trim().split("\n");
   assert.equal(lines.length, 3);
-  assert.match(lines[0], /^ux-check: HINT \[N1\] \(proposed rule\) src\/A\.vue:2: button that can be inactive\. Recommend: Hide the button \(visibility: hidden, opacity: 0\) when it can do nothing, or record it as a decided deviation if it is a legitimate case \(loading, submit waiting for valid input with the reason shown, rights with an explanation\)\.$/);
+  assert.match(lines[0], /^ux-check: HINT \[N1\] src\/A\.vue:2: button that can be inactive\. Recommend: Hide the button \(visibility: hidden, opacity: 0\) when it can do nothing, or record it as a decided deviation if it is a legitimate case \(loading, submit waiting for valid input with the reason shown, rights with an explanation\)\.$/);
   assert.match(lines[1], /src\/A\.vue:3:/);
   assert.equal(lines[2], "ux-check: 2 hints, 0 decided");
 });
@@ -349,8 +358,8 @@ t("scan CLI: decided path prefix, with and without trailing star", () => {
     writeFileSync(join(dir, "src", "B.vue"), "<button disabled>x</button>\n");
     const r = run(["scan", "src", "--root", dir], dir);
     assert.equal(r.code, 0);
-    assert.match(r.out, /DECIDED \[N1\] \(proposed rule\) src\/admin\/A\.vue:1: button that can be inactive \(decided D1\)\n/);
-    assert.match(r.out, /HINT \[N1\] \(proposed rule\) src\/B\.vue:1:/);
+    assert.match(r.out, /DECIDED \[N1\] src\/admin\/A\.vue:1: button that can be inactive \(decided D1\)\n/);
+    assert.match(r.out, /HINT \[N1\] src\/B\.vue:1:/);
     assert.match(r.out, /ux-check: 1 hints, 1 decided\n$/);
   }
 });
