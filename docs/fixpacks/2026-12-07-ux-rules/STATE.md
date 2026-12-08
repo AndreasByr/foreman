@@ -2,7 +2,7 @@ Status: awaiting-uat · since 2026-12-07T20:46Z · PR #51 merged to dev, UAT wit
 Target: dev
 Branch: claude/project-thread-5tjq1l
 PR: 51 (merged)
-Next: UAT and answers to the open questions (N1 to N4, exceptions, version)
+Next: UAT; decisions of 2026-12-08 built (N1–N3 confirmed, N1 reasons, 0.2.11)
 Batch-branch: claude/project-thread-5tjq1l
 Lock: free
 Tracker: -
@@ -33,3 +33,4 @@ None known.
 
 - 2026-12-07 · F2 worker run: wrapper exit 5 (not logged in), handed to a subagent per `foreman-delegation`; diff read, 64/64 green, scope only the two files.
 - 2026-12-07 · Read budget: first wording was +348/+236/+353 B over baseline; text moved to `docs/ux-check.md`, delegation trimmed.
+- 2026-12-08 · Round 2 after the human's answers: N1–N3 confirmed (N4 and S stay proposed), N1 allowed reasons in `measure`, design-first default aligned, version 0.2.11 prepared on dev (tag and main only after the human's go).

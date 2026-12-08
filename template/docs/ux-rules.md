@@ -54,9 +54,9 @@ Project defaults. Change a value here and add a log row; the rules and `ux-check
 | K9 | confirmed | Filters: search left, quick-filter chips, everything else in one filter menu. |
 | K10 | confirmed | The same action has the same name everywhere (verb plus thing, for example "Create item", never "New item" or "+ Field"). |
 | K11 | confirmed | Icon buttons meet WCAG 2.2 AA: the name includes the object, icon contrast at least 3:1, visible unobscured focus, a tooltip with the same name on hover and focus (Esc closes), main action before menu in tab order. |
-| N1 | proposed | No inactive buttons: a button that can do nothing in the current state is hidden with `visibility: hidden` and `opacity: 0` (space stays, not focusable); focus never gets lost when a click hides the focused control. |
-| N2 | proposed | One modal pattern project-wide: borderless, one surface, one shadow, the same close control, the same footer (ghost "Cancel" plus one primary or danger action); components may not add borders, header bands or footer bands. |
-| N3 | proposed | Popovers and menus are borderless: depth comes from surface and shadow, never from a 1 px border; deviations are listed one by one. |
+| N1 | confirmed | No inactive buttons: a button that can do nothing is hidden with `visibility: hidden` and `opacity: 0` (space stays, not focusable); focus never gets lost. Allowed greyed: loading, submit waiting for valid input (reason shown), missing right (explained), undo/redo. |
+| N2 | confirmed | One modal pattern project-wide: borderless, one surface, one shadow, the same close control, the same footer (ghost "Cancel" plus one primary or danger action); components may not add borders, header bands or footer bands. |
+| N3 | confirmed | Popovers and menus are borderless: depth comes from surface and shadow, never from a 1 px border; deviations are listed one by one. |
 | N4 | proposed | Inputs inside dialogs whose surface equals the dialog surface get a darker surface plus a 1 px bottom edge with at least 3:1 contrast (WCAG 1.4.11). |
 | S1 | proposed | No greyed-out navigation entries or tabs: without the right, the item is not rendered. |
 | S2 | proposed | A destructive action always opens a dialog that names the concrete consequence. |
@@ -90,7 +90,8 @@ Newest row last. Every rule appears in at least one row.
 |---|---|---|
 | 2026-12-07 | Template v1, information amount and levels | U1–U9 |
 | 2026-12-07 | Template v1, same action looks the same, sits in the same place, behaves the same | K1–K11 |
-| 2026-12-07 | Template v1, proposed: hide instead of grey out, one modal pattern, borderless popovers, resting edge for inputs in dialogs | N1–N4 |
+| 2026-12-07 | Template v1, proposed: resting edge for inputs in dialogs | N4 |
+| 2026-12-08 | Confirmed by the owner: hide instead of grey out (with the allowed cases listed in N1, "add" at its limit is hidden, "publish" without content stays visible with a hint), one modal pattern, borderless popovers | N1–N3 |
 | 2026-12-07 | Template v1, proposed: states, labels, focus and unsaved-changes patterns | S1–S9 |
 
 ## Maintenance

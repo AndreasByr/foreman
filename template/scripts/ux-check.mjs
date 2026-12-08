@@ -332,7 +332,11 @@ export function checkMeasurements(data, ctx = defaultContext()) {
     // K7
     if (isNum(v.saveMethods) && v.saveMethods > 1) add("K7", `${v.saveMethods} save methods`);
     // N1
-    arr(v.disabledButtons).forEach((b, i) => add("N1", `button "${b.name ?? i + 1}" is inactive${b.reason ? ` (reason: ${b.reason})` : " (no reason given)"}`));
+    const N1_OK = ["loading", "invalid-input", "no-right", "undo-redo"];
+    arr(v.disabledButtons).forEach((b, i) => {
+      if (typeof b.reason === "string" && N1_OK.includes(b.reason.trim().toLowerCase())) return;
+      add("N1", `button "${b.name ?? i + 1}" is inactive${b.reason ? ` (reason: ${b.reason})` : " (no reason given)"}`);
+    });
     // N3
     arr(v.popovers).forEach((p, i) => {
       miss(p, ["border"]);
