@@ -124,6 +124,29 @@ run_check "$p"
 [ "$RC" -eq 0 ] || fail "i-tz-utc: exit $RC, expected 0: $OUT"
 grep -q "foreman config check: ok" <<<"$OUT" || fail "i-tz-utc: missing ok line: $OUT"
 echo "ok i-tz-utc"
+# releaseDay: "" (not set), one weekday name or a non-empty list of weekday names
+p=$(new_project i-rd-friday)
+printf '%s\n' '{"context":{"releaseDay":"Friday"}}' > "$p/.foreman.json"
+run_check "$p"
+[ "$RC" -eq 0 ] || fail "i-rd-friday: exit $RC, expected 0: $OUT"
+grep -q "foreman config check: ok" <<<"$OUT" || fail "i-rd-friday: missing ok line: $OUT"
+echo "ok i-rd-friday"
+p=$(new_project i-rd-list)
+printf '%s\n' '{"context":{"releaseDay":["Monday","Thursday"]}}' > "$p/.foreman.json"
+run_check "$p"
+[ "$RC" -eq 0 ] || fail "i-rd-list: exit $RC, expected 0: $OUT"
+grep -q "foreman config check: ok" <<<"$OUT" || fail "i-rd-list: missing ok line: $OUT"
+echo "ok i-rd-list"
+p=$(new_project i-rd-empty)
+printf '%s\n' '{"context":{"releaseDay":""}}' > "$p/.foreman.json"
+run_check "$p"
+[ "$RC" -eq 0 ] || fail "i-rd-empty: exit $RC, expected 0: $OUT"
+grep -q "foreman config check: ok" <<<"$OUT" || fail "i-rd-empty: missing ok line: $OUT"
+echo "ok i-rd-empty"
+bad_value i-rd-funday '{"context":{"releaseDay":"Funday"}}' context.releaseDay
+bad_value i-rd-empty-list '{"context":{"releaseDay":[]}}' context.releaseDay
+bad_value i-rd-list-number '{"context":{"releaseDay":["Monday",5]}}' context.releaseDay
+bad_value i-rd-number '{"context":{"releaseDay":5}}' context.releaseDay
 bad_value i-batch-24 '{"autopilot":{"batchHours":[24]}}' autopilot.batchHours
 bad_value i-batch-neg '{"autopilot":{"batchHours":[-1]}}' autopilot.batchHours
 bad_value i-batch-str '{"autopilot":{"batchHours":["3"]}}' autopilot.batchHours
