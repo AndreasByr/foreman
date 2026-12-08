@@ -2,6 +2,36 @@
 
 You describe what you want. Claude plans it, cheaper models write the code, scripts check it, and you test the result before it ships. foreman sets this up in your repo and in your Claude chat, and it adapts to what you already have.
 
+foreman is built for working in a Claude project: the project chat (the coordinator) sorts your requests, and each work package runs in its own thread that owns the repo. The rules are written into the project instructions, so every thread follows them. Without a project it also works in a single Claude Code session, with less hand-off.
+
+## Start with a prompt
+
+You do not install anything by hand. Open your Claude project, paste one of the prompts into the project chat and answer the questions. The agent follows [docs/agent-install.md](docs/agent-install.md).
+
+**New project, foreman not installed yet:**
+
+```text
+I want to start a new project with foreman (https://github.com/AndreasByr/foreman).
+foreman is not installed yet. Read
+https://github.com/AndreasByr/foreman/blob/main/docs/agent-install.md
+and follow path A (new project). Install the plugin if needed, run the setup interview,
+set up the repo and write the foreman rules into the project instructions. Ask me only
+what I must decide, one round at a time, with a recommendation and a one-sentence
+reason each. Answer in my language.
+```
+
+**Existing project, switch it to foreman:**
+
+```text
+This project already has a repo and I want to switch it to foreman
+(https://github.com/AndreasByr/foreman). Read
+https://github.com/AndreasByr/foreman/blob/main/docs/agent-install.md
+and follow path B (existing project). First inventory the repo and show me the result.
+Install foreman without overwriting my files, keep my CLAUDE.md, and write the foreman
+rules into the project instructions. Ask me only what I must decide, one round at a
+time, with a recommendation and a one-sentence reason each. Answer in my language.
+```
+
 ## What you get
 
 - **Projects that keep moving without you.** A small script on your server checks every 10 minutes what is due and starts a Claude Code run for it: build the next slice, merge a batch, run the browser pretest, take over your answer. No model is involved in that check, so it costs no tokens.
@@ -24,23 +54,11 @@ None of the extras is required. Without a tracker, questions, answers and UAT ch
 
 ## Install
 
-The setup skill asks what you know, what you need, what you have and how you work, then gives you the exact install command and a checklist with time estimates. Plan 10 minutes for the chat part and 15 to 60 minutes for the rest, depending on what you already run.
+The prompts above are the way in. The agent installs the plugin, runs the setup interview (about 10 minutes), runs `install.sh` and writes the project instructions. The steps it follows, including the manual plugin install, the `install.sh` options and the update path, are in [docs/agent-install.md](docs/agent-install.md).
 
-1. **Install the plugin (1 min).**
-   - claude.ai or the desktop app: open the Plugins page, select **Add marketplace**, enter `AndreasByr/foreman`, then install **foreman**. The plugin is saved to your account, so its skills also work in Claude Code.
-   - Claude Code: `/plugin marketplace add AndreasByr/foreman`, then `/plugin install foreman@foreman`.
-   - Team or Enterprise: an owner can add the repository under Organization settings → Plugins & skills → Sync from GitHub.
-   Updates arrive through the marketplace; there is nothing to upload. Projects are updated with `./install.sh --update <project>` (dry run with `--dry-run`), guided by `foreman-update`.
-2. **Run the setup (10 min).** In a new chat, say "set up foreman". `foreman-setup` interviews you and recommends a profile: Quick, Repo or Autopilot.
-3. **Install into your repo (2 min).** Clone this repository once (`git clone https://github.com/AndreasByr/foreman`), then run the command the setup gave you, for example:
-   ```bash
-   ./install.sh ../my-app --project my-app --name "My App" --agent claude-code \
-     --modules tracker-itsaplan,delegate,autopilot,pretest \
-     --recommended-skills all --skills-scope project
-   ```
-4. **Finish the checklist.** Typical items: create the tracker project, set environment variables, install the dispatcher on your server ([dispatcher/README.md](dispatcher/README.md)), create the work-run routine.
+An installed project is updated with `./install.sh --update <project>` (dry run with `--dry-run`), guided by `foreman-update`.
 
-Starting a new project later: say "new project" (`foreman-project`). It asks whether a quick project fits and recommends one or the other.
+Later in a chat: "new project" starts `foreman-project`, "update foreman" starts `foreman-update`.
 
 ## How it works
 
@@ -59,10 +77,6 @@ you ──► chat ──► work run (Claude Code) ──► workers ──► 
 - The fixed context stays small: `CLAUDE.md` under 2 KB, details load as skills on demand.
 
 Principles: [docs/PRINCIPLES.md](docs/PRINCIPLES.md). Lifecycle: [docs/WORKFLOW.md](docs/WORKFLOW.md). Lessons from real use: [docs/learnings.md](docs/learnings.md).
-
-## Measurements
-
-Read amounts, run times and test coverage: [docs/learnings.md](docs/learnings.md#what-is-measured).
 
 ## Chat skills
 
