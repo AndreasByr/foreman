@@ -98,6 +98,48 @@ t("pretest: run without verdict, result with verdict, stale running restarts, fr
   assert.ok(tasks({ units: [unit("M", "pretest-waiting", { target: "main", ref: "origin/batch/main" })], now: NOW, settings: S })[0].prompt.includes("against staging"));
 });
 
+t("release days: context names as a list or a single string, invalid values fall back to Friday", () => {
+  assert.deepEqual(settingsFrom({}, { context: { releaseDay: ["Monday", "Thursday"] } }).releaseWeekdays, [1, 4]);
+  assert.deepEqual(settingsFrom({}, { context: { releaseDay: "friday" } }).releaseWeekdays, [5]);
+  assert.deepEqual(settingsFrom({}, { context: { releaseDay: ["THURSDAY", "funday", 2, null] } }).releaseWeekdays, [4], "unknown names and numbers ignored");
+  for (const v of ["funday", "", [], null, 5, ["x"], undefined]) {
+    assert.deepEqual(settingsFrom({}, { context: { releaseDay: v } }).releaseWeekdays, [5], `context ${JSON.stringify(v)}`);
+  }
+  assert.equal(settingsFrom({}, { context: { releaseDay: ["Monday", "Thursday"] } }).releaseWeekday, 1, "first element");
+});
+
+t("release days: autopilot and env take lists, precedence env, autopilot, context, default", () => {
+  assert.deepEqual(settingsFrom({}, { autopilot: { releaseWeekday: [1, 4] } }).releaseWeekdays, [1, 4]);
+  assert.deepEqual(settingsFrom({}, { autopilot: { releaseWeekday: [4, 1, 4, 9, "x"] } }).releaseWeekdays, [1, 4], "sorted, unique, invalid dropped");
+  assert.deepEqual(settingsFrom({ FOREMAN_RELEASE_WEEKDAY: "1,4" }, {}).releaseWeekdays, [1, 4]);
+  assert.deepEqual(settingsFrom({ FOREMAN_RELEASE_WEEKDAY: " 2  6 " }, {}).releaseWeekdays, [2, 6], "whitespace separated");
+  assert.deepEqual(settingsFrom({ FOREMAN_RELEASE_WEEKDAY: "3" }, { autopilot: { releaseWeekday: [1, 4] } }).releaseWeekdays, [3], "env wins");
+  assert.deepEqual(settingsFrom({ FOREMAN_RELEASE_WEEKDAY: "junk" }, { autopilot: { releaseWeekday: [1, 4] } }).releaseWeekdays, [1, 4], "invalid env falls through");
+  assert.deepEqual(settingsFrom({}, { autopilot: { releaseWeekday: 2 }, context: { releaseDay: "Monday" } }).releaseWeekdays, [2], "autopilot wins over context");
+  assert.deepEqual(settingsFrom({}, { autopilot: { releaseWeekday: null }, context: { releaseDay: "Monday" } }).releaseWeekdays, [1], "context used when autopilot not set");
+  assert.equal(settingsFrom({}, { autopilot: { releaseWeekday: 4 } }).releaseWeekday, 4, "single number kept");
+});
+
+t("release days: numeric strings from autopilot work as numbers, junk falls through", () => {
+  assert.deepEqual(settingsFrom({}, { autopilot: { releaseWeekday: "4" } }).releaseWeekdays, [4]);
+  assert.deepEqual(settingsFrom({}, { autopilot: { releaseWeekday: ["1", "4"] } }).releaseWeekdays, [1, 4]);
+  assert.deepEqual(settingsFrom({}, { autopilot: { releaseWeekday: " 4 " } }).releaseWeekdays, [4], "trimmed");
+  assert.deepEqual(settingsFrom({}, { autopilot: { releaseWeekday: "junk" }, context: { releaseDay: "Monday" } }).releaseWeekdays, [1], "junk falls to context");
+  assert.deepEqual(settingsFrom({}, { autopilot: { releaseWeekday: "junk" } }).releaseWeekdays, [5], "junk falls to Friday");
+});
+
+t("release reminder: fires on each listed release day only", () => {
+  const ready = [unit("R1", "release-ready", { target: "main" })];
+  const set = { ...S, releaseWeekdays: [1, 4] };
+  const at = (iso) => kinds(tasks({ units: ready, now: new Date(iso), settings: set }));
+  assert.deepEqual(at("2026-03-02T09:05:00Z"), ["release-reminder:-"], "Monday 09:00");
+  assert.deepEqual(at("2026-03-05T09:05:00Z"), ["release-reminder:-"], "Thursday 09:00");
+  assert.deepEqual(at("2026-03-06T09:05:00Z"), [], "Friday 09:00 not listed");
+  const hand = { ...S, releaseWeekday: 4 };
+  delete hand.releaseWeekdays;
+  assert.deepEqual(kinds(tasks({ units: ready, now: new Date("2026-03-05T09:05:00Z"), settings: hand })), ["release-reminder:-"], "fallback to releaseWeekday without releaseWeekdays");
+});
+
 t("verdict lines: three values, legacy needs-input, last line wins", () => {
   assert.equal(verdictFromFile("x\nVerdict: fix-round\n"), "fix-round");
   assert.equal(verdictFromFile("Verdict: UAT ready"), "uat-ready");

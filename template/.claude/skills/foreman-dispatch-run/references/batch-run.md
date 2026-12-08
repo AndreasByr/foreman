@@ -30,4 +30,4 @@ The `Units:` line of the order is authoritative: touch only those units (for tar
 
 ## Release reminder
 
-On release day (configurable, default Friday) at 09:00, if a unit is `release-ready` and no reminder was posted today: notify and comment as in `payload.md`, kind `release-reminder`.
+On release days (one or more, default Friday) at 09:00, if a unit is `release-ready` and no reminder was posted today: notify and comment as in `payload.md`, kind `release-reminder`.

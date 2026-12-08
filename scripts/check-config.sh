@@ -70,6 +70,17 @@ if isinstance(ctx, dict) and "timeZone" in ctx:
         print("FAIL: context.timeZone must be a non-empty IANA time zone name such as Europe/Berlin")
         bad = True
 
+WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+if isinstance(ctx, dict) and "releaseDay" in ctx:
+    rd = ctx["releaseDay"]
+    def is_weekday(v):
+        return isinstance(v, str) and v.lower() in WEEKDAYS
+    # "" means "not set"; otherwise one weekday name or a non-empty list of weekday names
+    rd_ok = rd == "" or is_weekday(rd) or (isinstance(rd, list) and len(rd) > 0 and all(is_weekday(d) for d in rd))
+    if not rd_ok:
+        print('FAIL: context.releaseDay must be a weekday name such as Friday or a non-empty list of weekday names such as ["Monday","Thursday"]')
+        bad = True
+
 MODEL_CLASSES = ("strong", "standard", "cheap")
 MODEL_CATEGORIES = ("question", "fixpack", "milestone", "brief", "roadmap", "architecture", "design", "bugRetry", "release", "docs")
 if "models" in cfg:
