@@ -36,7 +36,7 @@ if (Array.isArray(QUESTIONS) && typeof visibleQuestions === 'function' && typeof
   ok(lines[0] === 'I want to start a new project with foreman (https://github.com/AndreasByr/foreman).', 'path A first line matches README: ' + lines[0]);
   ok(p.includes('https://github.com/AndreasByr/foreman/blob/main/docs/agent-install.md'), 'links agent-install.md');
   ok(p.includes('and follow path A (new project).'), 'path A named');
-  ok(p.includes('If you cannot install it yourself, tell me so and give me the install steps'), 'install fallback hands steps to the human');
+  ok(lines.includes('Install the plugin if needed. If you cannot install it yourself, tell me so and give me the steps to install it myself.'), 'install line matches README');
   ok(!/\bopen$/m.test(p), 'full answers leave nothing open');
   for (const l of ['Language: German', 'Path: A', 'Profile: Repo (product that stays; I start each run)', 'Coding agent: Claude Code', 'GitHub: yes',
     'Tracker: none (questions, answers and UAT as files in the repo)', 'Workers: Claude builds itself (no delegate module)',
@@ -51,7 +51,7 @@ if (Array.isArray(QUESTIONS) && typeof visibleQuestions === 'function' && typeof
   ok(b.includes('No roast.'), 'path B skips the roast');
 
   const empty = buildPrompt({}, { name: '', goal: '', tz: '' });
-  ok((empty.match(/: open$/gm) || []).length === 14, 'empty answers: 14 open values, got ' + (empty.match(/: open$/gm) || []).length);
+  ok((empty.match(/: open$/gm) || []).length === 13, 'empty answers: 13 open values, got ' + (empty.match(/: open$/gm) || []).length);
   ok(empty.split('\n')[0] === 'I want to use foreman (https://github.com/AndreasByr/foreman) for this project.', 'no path: neutral opening');
 
   const q = buildPrompt({ ...full, profile: 'quick', tracker: 'itsaplan', release: 'friday' }, fields);
@@ -69,6 +69,8 @@ ok(/<html lang="en">/.test(html), 'index.html has lang="en"');
 ok(/<script type="module" src="\.\/app\.js"><\/script>/.test(html), 'index.html loads app.js as module');
 ok(html.includes('Answer the setup questions once.'), 'h1 text from the board');
 ok(html.includes('What foreman is'), 'explanation section present');
+ok(html.includes('built for a Claude project') && html.includes('coordinator'), 'explanation names the Claude project and the coordinator');
+ok(/project chat/.test(js), 'paste steps name the project chat');
 ok(/<main\b/.test(html) && /class="skip"/.test(html), 'main landmark and skip link');
 ok(css.length > 0 && !/border(-[a-z]+)?\s*:\s*(?!0\b|none\b)[^;]*\d+px[^;]*(solid|dashed|dotted)/.test(css), 'no borders in style.css');
 ok(!/transition\s*:\s*all/.test(css), 'no transition: all');

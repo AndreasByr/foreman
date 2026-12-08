@@ -43,7 +43,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <main id="top">
 <section id="builder" aria-labelledby="h1" style="max-width: 1180px; margin: 0 auto; padding: 40px 24px 72px">
 <h1 id="h1" style="margin: 0; font-weight: 500; font-size: clamp(36px, 5vw, 60px); line-height: 1.04; letter-spacing: -0.03em; overflow-wrap: break-word; min-width: 0">Answer the setup questions once.</h1>
-<p style="margin: 14px 0 32px; font-size: 19px; line-height: 1.5; color: var(--ink-2); max-width: 60ch">foreman is a Claude plugin that plans, builds and checks software projects with you. Answer its setup questions here, and your agent starts with a finished prompt.</p>
+<p style="margin: 14px 0 32px; font-size: 19px; line-height: 1.5; color: var(--ink-2); max-width: 60ch">A Claude plugin that plans, builds and checks software projects with you.</p>
 
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 12px">
 
@@ -99,9 +99,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <h2 id="step-h" tabindex="-1" style="margin: 0; font-size: 26px; font-weight: 500; letter-spacing: -0.02em">Your prompt is ready</h2>
 <p style="margin: 8px 0 0; font-size: 16px; color: var(--muted)">{{ openNote }}</p>
 <ol style="margin: 18px 0 24px; padding-left: 22px; font-size: 16px; line-height: 1.75; color: var(--ink-2)">
-<li>Install the plugin with the <a href="https://github.com/AndreasByr/foreman#install" style="color: var(--teal)">install guide</a>.</li>
-<li>Open a new chat or Claude Code session in your project.</li>
-<li>Paste the prompt and send it.</li>
+<li>Open your Claude project, or create one for this repo.</li>
+<li>Paste the prompt into the project chat and send it.</li>
+<li>If the agent cannot install the plugin, it gives you the steps from the <a href="https://github.com/AndreasByr/foreman/blob/main/docs/agent-install.md" style="color: var(--teal)">install guide</a>.</li>
 </ol>
 <div style="display: flex; flex-wrap: wrap; gap: 10px">
 <button type="button" onClick="{{ copy }}" style="min-height: 48px; padding: 0 22px; border-radius: 6px; border: 0; background: var(--go); color: var(--go-ink); font: inherit; font-weight: 500; font-size: 16px; cursor: pointer">{{ copyLabel }}</button>
@@ -127,10 +127,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 <section id="what" aria-labelledby="what-h" style="max-width: 1180px; margin: 0 auto; padding: 24px 24px 64px; display: flex; flex-wrap: wrap; gap: 40px">
 <h2 id="what-h" style="flex: 1 1 300px; min-width: 0; margin: 0; font-weight: 500; font-size: 36px; line-height: 1.05; letter-spacing: -0.03em">What foreman is</h2>
 <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
-<p style="margin: 0; font-size: 18px; line-height: 1.6; color: var(--ink-2); max-width: 66ch">foreman is a plugin for Claude Code and claude.ai. It sets up one way of working in your repo and your Claude project. Claude plans the work and checks it, cheaper models write the code, and scripts run tests, a scope check and a review before anything is merged. You test the result and decide what ships.</p>
+<p style="margin: 0; font-size: 18px; line-height: 1.6; color: var(--ink-2); max-width: 66ch">foreman is a plugin for Claude Code and claude.ai, built for a Claude project. The project chat is the coordinator: it sorts your requests and opens one thread per piece of work, and that thread owns the repo. Claude plans the work and checks it, cheaper models write the code, and scripts run tests, a scope check and a review before anything is merged. You test the result and decide what ships.</p>
 <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 16px; line-height: 1.55; color: var(--muted); max-width: 66ch">
 <li>Quick builds a prototype in one session. Repo fits a product you keep working on. Autopilot starts runs on a schedule while you are away.</li>
 <li>A tracker, a server and cheap workers are optional. Without them, questions and test checklists live as files in the repo.</li>
+<li>Without a Claude project it also runs in a single Claude Code session; you then start each piece of work yourself.</li>
 <li>Free and open source under the MIT license.</li>
 </ul>
 </div>
@@ -232,15 +233,14 @@ class Component extends DCLogic {
    L.push(guide);
    L.push(a.path === 'a' ? 'and follow path A (new project).' : 'and pick path A (new project) or path B (existing repo) after one look at the repo.');
   }
-  L.push('If the foreman skills are missing, install the plugin as the guide says.');
-  L.push('If you cannot install it yourself, tell me so and give me the install steps');
-  L.push('from the guide, so I can install it. Continue once I confirm.');
+  L.push('Install the plugin if needed. If you cannot install it yourself, tell me so and give me the steps to install it myself.');
   L.push('');
   L.push('My setup answers are below.');
   L.push('Do not ask them again. Ask only for values marked "open", in one round.');
   L.push('');
   L.push('Language: ' + get('lang'));
   L.push('Path: ' + get('path'));
+  L.push('Setup: a Claude project; the project chat is the coordinator, each piece of work runs in its own thread.');
   L.push('Profile: ' + get('profile'));
   L.push('Explanation depth: ' + get('skill'));
   L.push('Coding agent: ' + get('agent'));
@@ -260,7 +260,7 @@ class Component extends DCLogic {
    L.push('Next:');
    L.push('1. Run foreman-setup with these answers. Skip every question they settle. Show the summary once for my confirmation.');
    L.push(a.path === 'b' ? '2. Then inventory the repo and install as the guide says for path B. No roast.' : '2. Then run foreman-project for this project.');
-   L.push('3. In a Claude Code project with threads, finish with foreman-project-mode.');
+   L.push('3. Finish with foreman-project-mode, so the project chat and every thread follow the foreman rules.');
   }
   L.push('Never ask for keys or tokens. I set them as environment variables myself.');
   return L.join('\n');
