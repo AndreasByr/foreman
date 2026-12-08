@@ -130,6 +130,11 @@ bad_value i-batch-str '{"autopilot":{"batchHours":["3"]}}' autopilot.batchHours
 bad_value i-batch-float '{"autopilot":{"batchHours":[3.5]}}' autopilot.batchHours
 bad_value i-batch-string '{"autopilot":{"batchHours":"3,7"}}' autopilot.batchHours
 bad_value i-batch-empty '{"autopilot":{"batchHours":[]}}' autopilot.batchHours
+p=$(new_project i-models-design)
+printf '%s\n' '{"models":{"threads":{"design":"strong"}}}' > "$p/.foreman.json"
+run_check "$p"
+[ "$RC" -eq 0 ] || fail "i-models-design: exit $RC, expected 0: $OUT"
+echo "ok i-models-design"
 bad_value i-models-class '{"models":{"threads":{"fixpack":"huge"}}}' models.threads.fixpack
 bad_value i-models-cat '{"models":{"threads":{"unknowncat":"standard"}}}' models.threads.unknowncat
 bad_value i-models-coord '{"models":{"coordinator":"max"}}' models.coordinator
