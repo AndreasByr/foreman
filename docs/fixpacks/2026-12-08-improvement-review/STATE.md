@@ -1,8 +1,8 @@
-Status: uat-ready · since 2026-12-08T11:00Z · gates green, PR to dev
+Status: uat-ready · since 2026-12-08T11:30Z · PR #58 merged to dev (c182c2d), waiting for UAT
 Target: dev
 Branch: claude/project-thread-mn9tad
-PR: -
-Next: merge to dev, then UAT by the human
+PR: #58 (merged to dev c182c2d)
+Next: UAT by the human
 Batch-branch: batch/dev
 Lock: free
 Tracker: -
