@@ -24,7 +24,7 @@
     "offLimits": "die Referenzprojekte direkt (Abnahme nur gegen ein Wegwerf-Testprojekt)",
     "language": "de",
     "timeZone": "Europe/Berlin",
-    "releaseDay": "Friday",
+    "releaseDay": ["Monday", "Thursday"],
     "workRun": ""
   },
   "mirror": {},

@@ -33,7 +33,7 @@ Decides the profile.
 
 If B1 is "stays" or B2 is "others" or B3 is "while I sleep", ask once more:
 
-4. Release rhythm: whenever ready / a fixed weekday (default Friday, so the weekend buffers follow-up errors).
+4. Release rhythm: whenever ready / one or two fixed weekdays (default Friday, so the weekend buffers follow-up errors).
 5. Do you need a test environment (staging) before production? Recommended once real users exist.
 
 ## C. What do you have?
@@ -63,7 +63,7 @@ Ask in three rounds of at most three questions: C1 to C3, then C4 to C6, then C7
 Decides schedule, release day and notifications. Ask only for Autopilot, short for Repo.
 
 1. Time zone and the hours you want to test in (the dispatcher bundles merges every 4 hours in the project's time zone; the default is hours 3, 7, 11, 15, 19, 23). The time zone is stored once as `timeZone` in `workspace.json` and is the suggestion that `foreman-project` shows per project; the merge window hours, wait time and the `main` rule are asked per project, not here.
-2. Release day (default Friday) or "no fixed day".
+2. Release day or days: one or two fixed weekdays (default Friday) or "no fixed day".
 3. How often you can test: daily / a few times a week / weekly. There is no limit on waiting UATs; the answer only sets how often you get a summary.
 4. Language: already asked in step 0 of the setup (`context.language`). Ask again only if documents should use a different language than the chat.
 5. Notification channel: already asked in C5. Reuse that answer. Ask only for the webhook or mail detail names (never a URL) if they are missing.
