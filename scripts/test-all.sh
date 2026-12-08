@@ -41,6 +41,7 @@ bash scripts/test-update-docs.sh
 bash scripts/privacy-scan.sh
 bash scripts/test-plugin.sh
 bash scripts/test-wiki-todo.sh
+bash scripts/test-self-install.sh
 python3 scripts/test-rules.py
 node scripts/test-measure-reads.mjs
 bash scripts/test-readme.sh
