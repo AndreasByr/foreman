@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Improved
+
+- **README starts with two prompts.** The README says foreman is built for a Claude project (project chat plus one thread per work package) and gives two copy-paste prompts: start a new project, or switch an existing one. Both point to the GitHub repo, so they work before the plugin is installed. The install steps for the agent moved to `docs/agent-install.md`; the README keeps only the way in. The measurements section is gone from the README (it stays in `docs/learnings.md`).
+
+### Upgrade
+- Files: nothing in an installed project changes; `docs/agent-install.md` and the README live in the foreman repo only.
+- Steps: none. This version does not change the dispatcher, so no pull of the foreman checkout on the dispatcher machine is needed (dispatcher update not required).
+- Optional: none. `pass_env`, `webhook_format` and `mainAutoMerge` stay as before.
+
 ## 0.2.11 (2026-12-08)
 
 ### New
