@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>foreman prompt builder</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;family=Space+Grotesk:wght@500&amp;family=Atkinson+Hyperlegible+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+/* hallmark v2.0.0 | theme: console (dealt 2/3), faces swapped by request to Space Grotesk and Inter, no borders by request, palette by request: onyx 60 only as black #080F0F (ground, header), stormy-teal 30 (panels 800, prompt and options 900, text 50 to 300), tea-green 10 (primary action, current step, focus) | shape: workbench, the builder is the hero | signature: the prompt writing itself as you click */
+/* critique: one surface, teal marks what the tool wrote or what is selected, tea-green only for the next action */
+html,body{margin:0;overflow-x:clip;color-scheme:dark;background:#080F0F;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+h1,h2,h3,legend{text-wrap:balance;font-family:var(--f-head)}p,li{text-wrap:pretty}
+input[type=radio]{appearance:none;-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 2px #80dee5;cursor:pointer}
+input[type=radio]:checked{background:#8ee949;box-shadow:inset 0 0 0 2px #8ee949,inset 0 0 0 6px #102004}
+@media (forced-colors: active){input[type=radio]{appearance:auto;-webkit-appearance:auto}}
+input::placeholder,textarea::placeholder{color:#115055;opacity:1}
+.skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:8px}
+@media (prefers-reduced-motion: no-preference){button{transition:scale 150ms ease-out}button:not(:disabled):active{scale:0.96}}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #8ee949;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</helmet>
+<div style="--paper:#080F0F; --paper-2:#080F0F; --panel:#115055; --deep:#09282a; --ink:#eafafb; --ink-2:#d5f4f6; --muted:#aae9ee; --rule:#115055; --rule-2:#80dee5; --teal:#80dee5; --teal-soft:#115055; --teal-mid:#1a787f; --go:#8ee949; --go-ink:#080F0F; --go-soft:#09282a; --go-text:#abee77; --btn:#1a787f; --field:#d5f4f6; --field-ink:#080F0F; --pick:#102004; --f-body:Inter, ui-sans-serif, system-ui, sans-serif; --f-head:'Space Grotesk', Inter, ui-sans-serif, sans-serif; --f-mono:'Atkinson Hyperlegible Mono', ui-monospace, monospace; font-family: var(--f-body); color: var(--ink); background: var(--paper); min-height: 100%">
+
+<a class="skip" href="#builder" style="z-index: 2; padding: 12px 16px; border-radius: 6px; background: var(--go); color: var(--go-ink)">Skip to the prompt builder</a>
+<header style="max-width: 1180px; margin: 0 auto; padding: 16px 24px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-radius: 10px; background: var(--deep); padding: 6px 8px 6px 16px">
+<a href="#top" style="display: flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; color: var(--ink); font-weight: 500; font-size: 18px">
+<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 18V4h12M5 11h9" stroke="#8ee949" stroke-width="2.4" fill="none" stroke-linecap="round"></path></svg>foreman</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px; font-size: 15px">
+<a href="#builder" style="color: var(--ink-2); text-decoration: none; padding: 12px 12px">Prompt builder</a>
+<a href="#what" style="color: var(--ink-2); text-decoration: none; padding: 12px 12px">What it is</a>
+<a href="#how" style="color: var(--ink-2); text-decoration: none; padding: 12px 12px">How it works</a>
+<a href="https://github.com/AndreasByr/foreman" style="color: var(--ink); text-decoration: none; padding: 10px 14px; border-radius: 6px; background: var(--btn)">GitHub</a>
+</nav>
+</div>
+</header>
+
+<main id="top">
+<section id="builder" aria-labelledby="h1" style="max-width: 1180px; margin: 0 auto; padding: 40px 24px 72px">
+<h1 id="h1" style="margin: 0; font-weight: 500; font-size: clamp(36px, 5vw, 60px); line-height: 1.04; letter-spacing: -0.03em; overflow-wrap: break-word; min-width: 0">Answer the setup questions once.</h1>
+<p style="margin: 14px 0 32px; font-size: 19px; line-height: 1.5; color: var(--ink-2); max-width: 60ch">foreman is a Claude plugin that plans, builds and checks software projects with you. Answer its setup questions here, and your agent starts with a finished prompt.</p>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 12px">
+
+<div style="background: var(--panel); padding: 24px; min-width: 0; border-radius: 10px">
+<nav aria-label="Questions" style="margin-bottom: 22px">
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ nav }}" as="n" hint-placeholder-count="11">
+<li><button type="button" onClick="{{ n.go }}" aria-current="{{ n.current }}" aria-label="{{ n.aria }}" style="{{ n.style }}"><span style="display: inline-flex; align-items: center; gap: 6px">{{ n.mark }}<sc-if value="{{ n.done }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if></span></button></li>
+</sc-for>
+</ol>
+</nav>
+<sc-if value="{{ isQuestion }}" hint-placeholder-val="{{ true }}">
+<fieldset style="border: 0; margin: 0; padding: 0; min-width: 0">
+<legend id="step-h" tabindex="-1" style="padding: 0; font-size: 26px; font-weight: 500; line-height: 1.2; letter-spacing: -0.02em">{{ q.title }}</legend>
+<p style="margin: 8px 0 20px; font-size: 16px; line-height: 1.55; color: var(--muted)">Question {{ pos }} of {{ total }}. {{ q.hint }}</p>
+<sc-if value="{{ isForm }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 500; font-size: 15px; color: var(--ink-2)">Project name
+<input type="text" name="project-name" autocomplete="off" value="{{ name }}" onChange="{{ setName }}" placeholder="Recipe Box" style="min-height: 46px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--field); color: var(--field-ink); font: inherit; font-weight: 400; font-size: 16px" />
+</label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 500; font-size: 15px; color: var(--ink-2)">Goal in one sentence
+<textarea name="project-goal" rows="3" onChange="{{ setGoal }}" value="{{ goal }}" placeholder="A small web app where a family collects and plans meals." style="padding: 12px 14px; border: 0; border-radius: 6px; background: var(--field); color: var(--field-ink); font: inherit; font-weight: 400; font-size: 16px; resize: vertical"></textarea>
+</label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 500; font-size: 15px; color: var(--ink-2)">Time zone
+<input type="text" name="time-zone" autocomplete="off" value="{{ tz }}" onChange="{{ setTz }}" placeholder="Europe/Berlin" style="min-height: 46px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--field); color: var(--field-ink); font: inherit; font-weight: 400; font-size: 16px" />
+</label>
+</div>
+</sc-if>
+<sc-if value="{{ isChoice }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ opts }}" as="o" hint-placeholder-count="3">
+<label style="{{ o.style }}">
+<input type="radio" name="{{ q.id }}" value="{{ o.v }}" checked="{{ o.checked }}" onChange="{{ o.pick }}" style="flex: none; margin: 1px 0 0" />
+<span style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span style="font-weight: 500; font-size: 17px">{{ o.label }}</span><sc-if value="{{ o.rec }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 500; padding: 2px 8px; border-radius: 4px; background: var(--panel); color: var(--ink)">recommended</span></sc-if></span>
+<span style="font-size: 15px; line-height: 1.5; color: var(--muted)">{{ o.desc }}</span>
+</span>
+</label>
+</sc-for>
+</div>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 24px">
+<button type="button" onClick="{{ back }}" style="{{ backVis }} min-height: 46px; padding: 0 18px; border-radius: 6px; border: 0; background: var(--btn); color: var(--ink); font: inherit; font-weight: 500; font-size: 15px; cursor: pointer">Back</button>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" onClick="{{ skip }}" style="min-height: 46px; padding: 0 18px; border: 0; border-radius: 6px; background: var(--deep); color: var(--ink); font: inherit; font-weight: 500; font-size: 15px; cursor: pointer">Leave open</button>
+<button type="button" onClick="{{ next }}" style="min-height: 46px; padding: 0 22px; border-radius: 6px; border: 0; background: var(--go); color: var(--go-ink); font: inherit; font-weight: 500; font-size: 15px; cursor: pointer">{{ nextLabel }}</button>
+</div>
+</div>
+</fieldset>
+</sc-if>
+<sc-if value="{{ isResult }}" hint-placeholder-val="{{ false }}">
+<div>
+<h2 id="step-h" tabindex="-1" style="margin: 0; font-size: 26px; font-weight: 500; letter-spacing: -0.02em">Your prompt is ready</h2>
+<p style="margin: 8px 0 0; font-size: 16px; color: var(--muted)">{{ openNote }}</p>
+<ol style="margin: 18px 0 24px; padding-left: 22px; font-size: 16px; line-height: 1.75; color: var(--ink-2)">
+<li>Install the plugin with the <a href="https://github.com/AndreasByr/foreman#install" style="color: var(--teal)">install guide</a>.</li>
+<li>Open a new chat or Claude Code session in your project.</li>
+<li>Paste the prompt and send it.</li>
+</ol>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" onClick="{{ copy }}" style="min-height: 48px; padding: 0 22px; border-radius: 6px; border: 0; background: var(--go); color: var(--go-ink); font: inherit; font-weight: 500; font-size: 16px; cursor: pointer">{{ copyLabel }}</button>
+<button type="button" onClick="{{ restart }}" style="min-height: 48px; padding: 0 18px; border-radius: 6px; border: 0; background: var(--btn); color: var(--ink); font: inherit; font-weight: 500; font-size: 15px; cursor: pointer">Change answers</button>
+</div>
+</div>
+</sc-if>
+</div>
+
+<div style="background: var(--deep); min-width: 0; display: flex; flex-direction: column; border-radius: 10px; overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 16px 14px 20px;">
+<h2 id="p-h" style="margin: 0; font-size: 15px; font-weight: 500; color: var(--ink-2)">Your prompt, updated as you click</h2>
+<button type="button" onClick="{{ copy }}" style="min-height: 44px; padding: 0 16px; border-radius: 6px; border: 0; background: var(--btn); color: var(--ink); font: inherit; font-weight: 500; font-size: 15px; cursor: pointer">{{ copyLabel }}</button>
+</div>
+<pre tabindex="0" aria-labelledby="p-h" style="margin: 0; padding: 20px; font-family: var(--f-mono); font-size: 14px; line-height: 1.65; color: var(--teal); white-space: pre-wrap; word-break: break-word; max-height: 620px; overflow: auto; flex: 1">{{ prompt }}</pre>
+<p role="status" style="margin: 0; padding: 12px 20px; font-size: 14px; color: var(--muted)">{{ copyNote }}</p>
+</div>
+
+</div>
+<p style="margin: 14px 0 0; font-size: 14px; color: var(--muted)">Runs in your browser. Nothing is sent or stored.</p>
+</section>
+
+<section id="what" aria-labelledby="what-h" style="max-width: 1180px; margin: 0 auto; padding: 24px 24px 64px; display: flex; flex-wrap: wrap; gap: 40px">
+<h2 id="what-h" style="flex: 1 1 300px; min-width: 0; margin: 0; font-weight: 500; font-size: 36px; line-height: 1.05; letter-spacing: -0.03em">What foreman is</h2>
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<p style="margin: 0; font-size: 18px; line-height: 1.6; color: var(--ink-2); max-width: 66ch">foreman is a plugin for Claude Code and claude.ai. It sets up one way of working in your repo and your Claude project. Claude plans the work and checks it, cheaper models write the code, and scripts run tests, a scope check and a review before anything is merged. You test the result and decide what ships.</p>
+<ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 16px; line-height: 1.55; color: var(--muted); max-width: 66ch">
+<li>Quick builds a prototype in one session. Repo fits a product you keep working on. Autopilot starts runs on a schedule while you are away.</li>
+<li>A tracker, a server and cheap workers are optional. Without them, questions and test checklists live as files in the repo.</li>
+<li>Free and open source under the MIT license.</li>
+</ul>
+</div>
+</section>
+
+<section id="how" aria-labelledby="how-h" style="max-width: 1180px; margin: 0 auto; padding: 24px 24px 72px; display: flex; flex-wrap: wrap; gap: 40px">
+<div style="flex: 1 1 300px; min-width: 0">
+<h2 id="how-h" style="margin: 0; font-weight: 500; font-size: 36px; line-height: 1.05; letter-spacing: -0.03em">What happens after you paste it</h2>
+<p style="margin: 14px 0 0; font-size: 17px; line-height: 1.55; color: var(--muted); max-width: 40ch">The agent installs foreman, then every piece of work goes through three stages.</p>
+</div>
+<ol style="flex: 999 1 560px; min-width: 0; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 28px">
+<li><h3 style="margin: 0; font-size: 19px; font-weight: 500">You describe</h3><p style="margin: 6px 0 0; font-size: 16px; line-height: 1.55; color: var(--muted)">Idea, requirements and roadmap come out of one conversation. Each milestone becomes a brief.</p></li>
+<li><h3 style="margin: 0; font-size: 19px; font-weight: 500">Claude plans, workers code</h3><p style="margin: 6px 0 0; font-size: 16px; line-height: 1.55; color: var(--muted)">Work is cut into slices. Tests, a scope check and a review run before a merge.</p></li>
+<li><h3 style="margin: 0; font-size: 19px; font-weight: 500">You test and release</h3><p style="margin: 6px 0 0; font-size: 16px; line-height: 1.55; color: var(--muted)">You get a short checklist of what needs a person. The main branch moves only on your go.</p></li>
+</ol>
+</section>
+
+<section aria-labelledby="diff-h" style="background: var(--panel);">
+<div style="max-width: 1180px; margin: 0 auto; padding: 64px 24px">
+<h2 id="diff-h" style="margin: 0 0 24px; font-weight: 500; font-size: 36px; line-height: 1.05; letter-spacing: -0.03em">What the prompt replaces</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px">
+<div style="background: var(--deep); padding: 22px 24px; border-radius: 10px">
+<h3 style="margin: 0 0 12px; font-size: 16px; font-weight: 500; color: var(--ink-2)">Without it, the setup asks in rounds</h3>
+<ul style="margin: 0; padding: 0; list-style: none; font-family: var(--f-mono); font-size: 14px; line-height: 2; color: var(--muted)">
+<li>Round 1: language</li><li>Round 2: what you know</li><li>Round 3: what you need</li><li>Rounds 4 to 6: what you have</li><li>Round 7: how you work</li><li>Then the project questions</li>
+</ul>
+</div>
+<div style="background: var(--pick); padding: 22px 24px; border-radius: 10px">
+<h3 style="margin: 0 0 12px; font-size: 16px; font-weight: 500; color: var(--go-text)">With it, one round at most</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink-2); max-width: 44ch">The agent reads your answers, shows one summary to confirm and asks only for what you left open. Keys and tokens are never asked; you set them yourself.</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+
+<footer style="max-width: 1180px; margin: 0 auto; padding: 28px 24px 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--muted)">
+<span>foreman, MIT license</span>
+<a href="https://github.com/AndreasByr/foreman" style="color: var(--teal); padding: 10px 0">Source on GitHub</a>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"initialStep":{"editor":"int","default":0,"min":0,"max":11},"$preview":{"width":1280,"height":2300}}'>
+const QS = [
+ {id:'lang', title:'Which language should the agent use?', hint:'For the chat and the project documents. The skill files stay in English.', opts:[
+  {v:'de', label:'Deutsch', desc:'Replies, requirements and reports in German.', line:'German'},
+  {v:'en', label:'English', desc:'Replies, requirements and reports in English.', line:'English'}]},
+ {id:'path', title:'New project or an existing repo?', hint:'This picks the install path. An existing repo is inventoried first and none of your files are overwritten.', opts:[
+  {v:'a', rec:true, label:'New project', desc:'No repo yet, or an empty one. The agent starts with the idea and the requirements.', line:'A'},
+  {v:'b', label:'Existing repo', desc:'Code, history, maybe a CLAUDE.md and CI. The agent lists what it finds before it installs.', line:'B'}]},
+ {id:'profile', title:'What are you building?', hint:'This picks the profile. You can move up later; requirements and roadmap carry over.', opts:[
+  {v:'quick', label:'A quick prototype', desc:'Demo or throwaway, under two weeks, one person. One prompt, one session builds it all. No server, no tracker.', line:'Quick (prototype, one session builds it all)'},
+  {v:'repo', rec:true, label:'A product that stays', desc:'It gets updates, maybe someone else tests. Branches, checks and briefs live in your repo. You start each run.', line:'Repo (product that stays; I start each run)'},
+  {v:'autopilot', label:'Work that runs while I sleep', desc:'A small script on an always-on machine starts runs every 10 minutes. You approve. Needs GitHub and that machine.', line:'Autopilot (unattended runs; I approve)'}]},
+ {id:'skill', title:'How well do you know git and the terminal?', hint:'This only sets how much the agent explains.', opts:[
+  {v:'new', label:'New to it', desc:'Every command in its own block, with what it does and what success looks like.', line:'beginner: one command at a time, say what it does and what success looks like'},
+  {v:'some', rec:true, label:'I copy and paste commands', desc:'Commands in blocks, one line of purpose each.', line:'intermediate: commands in blocks, one line of purpose each'},
+  {v:'pro', label:'Comfortable', desc:'Command list and checklist, no explanations unless asked.', line:'comfortable: command list and checklist only'}]},
+ {id:'agent', title:'Which coding agent does the work?', hint:'foreman also works with other agents through AGENTS.md.', opts:[
+  {v:'cc', rec:true, label:'Claude Code', desc:'Its routines can be started by API, which the autopilot uses.', line:'Claude Code'},
+  {v:'other', label:'OpenCode or another agent', desc:'Works through AGENTS.md. Resuming and parallel runs are then up to you.', line:'OpenCode or another agent (AGENTS.md)'}]},
+ {id:'github', title:'Do you have GitHub and a repo for this?', hint:'Needed for pull requests, CI guards and the autopilot.', opts:[
+  {v:'yes', rec:true, label:'Yes', desc:'Branches dev and main, pull requests, CI checks.', line:'yes'},
+  {v:'no', label:'Not yet', desc:'Local git works. The agent lists the steps to add GitHub later.', line:'no, local git for now'}]},
+ {id:'tracker', full:true, title:'Where do questions and approvals live?', hint:'One tracker at a time. "In the repo" is fully supported.', opts:[
+  {v:'none', rec:true, label:'In the repo', desc:'Questions, answers and test checklists as files under docs/. Nothing to host.', line:'none (questions, answers and UAT as files in the repo)'},
+  {v:'itsaplan', label:'itsaplan', desc:'Self-hosted tracker with a dashboard. You answer and approve by comment.', line:'itsaplan'},
+  {v:'linear', label:'Linear', desc:'Hosted tracker, one project per version.', line:'Linear'}]},
+ {id:'workers', title:'Who writes the code?', hint:'Claude plans and checks the work in every case.', opts:[
+  {v:'claude', rec:true, label:'Claude itself', desc:'Nothing extra to set up. Uses your Claude plan only.', line:'Claude builds itself (no delegate module)'},
+  {v:'ollama', label:'Cheap workers via Ollama Cloud', desc:'Module delegate. Needs an Ollama Cloud key as an environment variable.', line:'module delegate with Ollama Cloud'},
+  {v:'gateway', label:'Workers via a LiteLLM gateway', desc:'Routes to several providers, about 45 min to set up. A ChatGPT plan used this way is not an official client and may break its terms.', line:'modules delegate and gateway (LiteLLM); ask me once about ChatGPT via the gateway and show the risk notice'}]},
+ {id:'ui', title:'Does the project have a screen?', hint:'Anything people click: web app, desktop app, mobile app.', opts:[
+  {v:'yes', rec:true, label:'Yes, it has a UI', desc:'Design boards come first and you approve them. WCAG 2.2 AA and the UX rules are on.', line:'yes: design boards before any screen, WCAG 2.2 AA, UX rules on'},
+  {v:'no', label:'No UI', desc:'Command line tool, library, API or scripts. No boards, no UX rules.', line:'no'}]},
+ {id:'release', full:true, title:'How do releases work?', hint:'main only moves on your go, whichever you pick.', opts:[
+  {v:'free', rec:true, label:'Whenever it is ready', desc:'No staging, no fixed day. Fits one person and early versions.', line:'no staging, no fixed release day'},
+  {v:'friday', label:'Fixed day with staging', desc:'A test environment before production. Release on Friday, so the weekend absorbs follow-up fixes.', line:'staging before production, release day Friday'}]},
+ {id:'project', form:true, title:'About the project', hint:'Name, goal and time zone. Leave a field empty and the agent asks only for that.'}
+];
+class Component extends DCLogic {
+ constructor(p){ super(p); const s = Number(this.props.initialStep ?? 0);
+  this.state = { step: s, a: s > 0 ? {lang:'de', path:'a', profile:'repo', skill:'some', agent:'cc', github:'yes', tracker:'none', workers:'claude', ui:'yes', release:'free'} : {}, name: s > 10 ? 'Recipe Box' : '', goal: s > 10 ? 'A small web app where a family collects and plans meals.' : '', tz: s > 10 ? 'Europe/Berlin' : '', copied: false }; }
+ visible(){ const quick = this.state.a.profile === 'quick'; return QS.filter(q => !(quick && q.full)); }
+ buildPrompt(vis){
+  const a = this.state.a, L = [];
+  const val = (q) => { const o = (q.opts||[]).find(x => x.v === a[q.id]); return o ? o.line : 'open'; };
+  const get = (id) => { const q = vis.find(x => x.id === id); return q ? val(q) : null; };
+  const guide = 'https://github.com/AndreasByr/foreman/blob/main/docs/agent-install.md';
+  if (a.path === 'b') {
+   L.push('This project already has a repo and I want to switch it to foreman');
+   L.push('(https://github.com/AndreasByr/foreman). Read');
+   L.push(guide);
+   L.push('and follow path B (existing project). First inventory the repo and show me the result.');
+   L.push('Install foreman without overwriting my files and keep my CLAUDE.md.');
+  } else {
+   L.push(a.path === 'a' ? 'I want to start a new project with foreman (https://github.com/AndreasByr/foreman).' : 'I want to use foreman (https://github.com/AndreasByr/foreman) for this project.');
+   L.push('Read');
+   L.push(guide);
+   L.push(a.path === 'a' ? 'and follow path A (new project).' : 'and pick path A (new project) or path B (existing repo) after one look at the repo.');
+  }
+  L.push('If the foreman skills are missing, install the plugin as the guide says.');
+  L.push('If you cannot install it yourself, tell me so and give me the install steps');
+  L.push('from the guide, so I can install it. Continue once I confirm.');
+  L.push('');
+  L.push('My setup answers are below.');
+  L.push('Do not ask them again. Ask only for values marked "open", in one round.');
+  L.push('');
+  L.push('Language: ' + get('lang'));
+  L.push('Path: ' + get('path'));
+  L.push('Profile: ' + get('profile'));
+  L.push('Explanation depth: ' + get('skill'));
+  L.push('Coding agent: ' + get('agent'));
+  L.push('GitHub: ' + get('github'));
+  if (get('tracker')) L.push('Tracker: ' + get('tracker'));
+  L.push('Workers: ' + get('workers'));
+  L.push('UI: ' + get('ui'));
+  if (get('release')) L.push('Release: ' + get('release'));
+  if (a.profile === 'autopilot') L.push('Always-on machine for the dispatcher: open');
+  L.push('Project name: ' + (this.state.name.trim() || 'open'));
+  L.push('Goal: ' + (this.state.goal.trim() || 'open'));
+  L.push('Time zone: ' + (this.state.tz.trim() || 'open'));
+  L.push('');
+  if (a.profile === 'quick') {
+   L.push('Next: run foreman-quick with these answers and write the prompt file.');
+  } else {
+   L.push('Next:');
+   L.push('1. Run foreman-setup with these answers. Skip every question they settle. Show the summary once for my confirmation.');
+   L.push(a.path === 'b' ? '2. Then inventory the repo and install as the guide says for path B. No roast.' : '2. Then run foreman-project for this project.');
+   L.push('3. In a Claude Code project with threads, finish with foreman-project-mode.');
+  }
+  L.push('Never ask for keys or tokens. I set them as environment variables myself.');
+  return L.join('\n');
+ }
+ componentDidUpdate(pp, ps){ if (ps && ps.step !== this.state.step && this.moved) { this.moved = false; const h = document.getElementById('step-h'); if (h) h.focus(); } }
+ renderVals(){
+  const vis = this.visible(); const total = vis.length;
+  const step = Math.min(this.state.step, total); const q = vis[step];
+  const go = (i) => { this.moved = true; this.setState({ step: i, copied: false }); };
+  const prompt = this.buildPrompt(vis);
+  const openCount = (prompt.match(/open$/gm) || []).length;
+  const chip = (cur, done) => 'min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 6px; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; ' + (cur ? 'border: 0; background: var(--go); color: var(--go-ink);' : (done ? 'border: 0; background: var(--btn); color: var(--ink);' : 'border: 0; background: var(--deep); color: var(--ink-2);'));
+  const nav = vis.map((x, i) => { const cur = i === step; const done = x.form ? !!(this.state.name || this.state.goal) : !!this.state.a[x.id];
+   return { aria: 'Question ' + (i + 1) + ': ' + x.title + (done ? ', answered' : ''), go: () => go(i), current: cur ? 'step' : 'false', mark: String(i + 1), done, style: chip(cur, done) }; });
+  nav.push({ aria: 'Your prompt', go: () => go(total), current: step === total ? 'step' : 'false', mark: 'Prompt', done: false, style: chip(step === total, false) });
+  const opts = q && q.opts ? q.opts.map(o => { const sel = this.state.a[q.id] === o.v; return { ...o, rec: !!o.rec, checked: sel,
+   pick: () => this.setState({ a: { ...this.state.a, [q.id]: o.v } }),
+   style: 'display: flex; gap: 14px; align-items: flex-start; box-sizing: border-box; width: 100%; padding: 16px 18px; border-radius: 10px; font: inherit; color: var(--ink); cursor: pointer; transition: background-color 120ms ease-out; ' + (sel ? 'border: 0; background: var(--pick);' : 'border: 0; background: var(--deep);') }; }) : [];
+  const ev = (k) => (e) => this.setState({ [k]: e.target.value });
+  return { nav, q: q || {}, opts, pos: step + 1, total,
+   isQuestion: step < total, isResult: step >= total, isForm: !!(q && q.form), isChoice: !!(q && q.opts),
+   name: this.state.name, goal: this.state.goal, tz: this.state.tz, setName: ev('name'), setGoal: ev('goal'), setTz: ev('tz'),
+   back: () => go(Math.max(0, step - 1)), next: () => go(step + 1), skip: () => { if (q && q.opts) { const a = { ...this.state.a }; delete a[q.id]; this.moved = true; this.setState({ a, step: step + 1 }); } else go(step + 1); },
+   backVis: step === 0 ? 'visibility: hidden;' : '', nextLabel: step === total - 1 ? 'Show my prompt' : 'Next',
+   prompt, openNote: openCount === 0 ? 'Nothing left open.' : (openCount === 1 ? 'One value left open. The agent asks only for that one.' : openCount + ' values left open. The agent asks only for those.'), copyLabel: this.state.copied === true ? 'Copied' : 'Copy prompt',
+   copyNote: this.state.copied === 'fail' ? 'Copy did not work in this browser. Click into the prompt, select all and copy it by hand.' : this.state.copied ? 'Copied to the clipboard. Paste it into your project agent.' : 'Skipped answers show as open. The agent asks only for those.',
+   copy: () => { const fail = () => this.setState({ copied: 'fail' }); try { navigator.clipboard.writeText(prompt).then(() => this.setState({ copied: true }), fail); } catch (e) { fail(); } },
+   restart: () => go(0) };
+ }
+}
+</script>
+</body>
+</html>
