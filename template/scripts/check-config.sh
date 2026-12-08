@@ -71,7 +71,7 @@ if isinstance(ctx, dict) and "timeZone" in ctx:
         bad = True
 
 MODEL_CLASSES = ("strong", "standard", "cheap")
-MODEL_CATEGORIES = ("question", "fixpack", "milestone", "brief", "roadmap", "architecture", "bugRetry", "release", "docs")
+MODEL_CATEGORIES = ("question", "fixpack", "milestone", "brief", "roadmap", "architecture", "design", "bugRetry", "release", "docs")
 if "models" in cfg:
     mo = cfg["models"]
     if not isinstance(mo, dict):

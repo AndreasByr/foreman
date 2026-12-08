@@ -1,15 +1,19 @@
 # Changelog
 
-## Unreleased
+## Unreleased (patch)
+
+### New
+
+- **Design work always runs on the strong model.** New thread category `design` (design boards, `foreman-design-file`, design canvas, UI board work) with the fixed class `strong`, next to `brief`, `roadmap`, `architecture` and `bugRetry`. Project block v10 names it in the Models paragraph (still under 3300 bytes), `.foreman.json` `models.threads.design` is `strong`, and `scripts/check-config.sh` accepts the category. `docs/CONVENTIONS.md`, `docs/WORKFLOW.md` and `foreman-project-mode` list it.
 
 ### Improved
 
 - **README starts with two prompts.** The README says foreman is built for a Claude project (project chat plus one thread per work package) and gives two copy-paste prompts: start a new project, or switch an existing one. Both point to the GitHub repo, so they work before the plugin is installed. The install steps for the agent moved to `docs/agent-install.md`; the README keeps only the way in. The measurements section is gone from the README (it stays in `docs/learnings.md`).
 
 ### Upgrade
-- Files: nothing in an installed project changes; `docs/agent-install.md` and the README live in the foreman repo only.
-- Steps: none. This version does not change the dispatcher, so no pull of the foreman checkout on the dispatcher machine is needed (dispatcher update not required).
-- Optional: none. `pass_env`, `webhook_format` and `mainAutoMerge` stay as before.
+- Files: `./install.sh <project> --update` replaces `scripts/check-config.sh`; local edits there are lost, read the dry-run list first. `docs/agent-install.md` and the README live in the foreman repo only.
+- Steps: run `./install.sh <project> --update`, update the plugin, then refresh the project instructions with `foreman-project-mode` (block v10). Optional: add `"design": "strong"` to `models.threads` in `.foreman.json`; without it the block default applies. This version does not change the dispatcher, so no pull of the foreman checkout on the dispatcher machine is needed and no dispatcher update.
+- Optional: `pass_env`, `webhook_format` and `mainAutoMerge` stay as before.
 
 ## 0.2.11 (2026-12-08)
 
