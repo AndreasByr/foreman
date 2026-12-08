@@ -1,8 +1,8 @@
-Status: awaiting-merge · since 2026-12-08T13:15Z · F1+F2 done, review pass, final run green
+Status: uat-ready · since 2026-12-08T13:30Z · PR #60 merged to dev
 Target: dev
 Branch: batch/dev
-PR: -
-Next: PR to dev, merge on green gates
+PR: #60 (merged to dev)
+Next: human UAT; release 0.2.12 on Friday 2026-12-11
 Batch-branch: batch/dev
 Lock: free
 Tracker: -
