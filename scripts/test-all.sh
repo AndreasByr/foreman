@@ -40,6 +40,7 @@ bash scripts/test-state-gate.sh
 bash scripts/test-update-docs.sh
 bash scripts/privacy-scan.sh
 bash scripts/test-plugin.sh
+bash scripts/test-ux-ui-skill.sh
 bash scripts/test-wiki-todo.sh
 bash scripts/test-self-install.sh
 python3 scripts/test-rules.py
