@@ -1,8 +1,8 @@
-Status: awaiting-merge · since 2026-12-09T09:00Z · review pass, final run green
+Status: uat-ready · since 2026-12-09T08:57Z · PR #63 merged to dev
 Target: dev
 Branch: claude/project-thread-an8bjh
-PR: #63
-Next: batch PR to dev, merge when CI is green
+PR: #63 (merged to dev)
+Next: human UAT; goes into release 0.2.12
 Batch-branch: claude/project-thread-an8bjh
 Lock: free
 Tracker: -
@@ -33,3 +33,4 @@ None known.
 - 2026-12-09T08:40Z · plan · order stored
 - 2026-12-09T08:50Z · F2 test · wrapper exit 5, task handed to a subagent; red at 1fb0d3c
 - 2026-12-09T09:00Z · review rounds 1 and 2, final run `bash scripts/test-all.sh` exit 0 at a9c643a
+- 2026-12-09T08:57Z · PR #63 merged to dev (2ce688f), CI green at 90dab8e
