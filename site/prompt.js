@@ -33,9 +33,9 @@ export const QUESTIONS = [
  {id:'ui', title:'Does the project have a screen?', hint:'Anything people click: web app, desktop app, mobile app.', opts:[
   {v:'yes', rec:true, label:'Yes, it has a UI', desc:'Design boards come first and you approve them. WCAG 2.2 AA and the UX rules are on.', line:'yes: design boards before any screen, WCAG 2.2 AA, UX rules on'},
   {v:'no', label:'No UI', desc:'Command line tool, library, API or scripts. No boards, no UX rules.', line:'no'}]},
- {id:'release', full:true, title:'How do releases work?', hint:'main only moves on your go, whichever you pick.', opts:[
+ {id:'release', full:true, title:'How do releases work?', hint:'main only moves on your go, whichever you pick.', days:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'], opts:[
   {v:'free', rec:true, label:'Whenever it is ready', desc:'No staging, no fixed day. Fits one person and early versions.', line:'no staging, no fixed release day'},
-  {v:'friday', label:'Fixed day with staging', desc:'A test environment before production. Release on Friday, so the weekend absorbs follow-up fixes.', line:'staging before production, release day Friday'}]},
+  {v:'days', label:'Fixed days with staging', desc:'A test environment before production. You pick one or more release days below.', line:'staging before production, releaseDay: open'}]},
  {id:'project', form:true, title:'About the project', hint:'Name, goal and time zone. Leave a field empty and the agent asks only for that.'}
 ];
 export function visibleQuestions(answers) {
@@ -76,7 +76,11 @@ export function buildPrompt(answers, fields) {
  if (get('tracker')) L.push('Tracker: ' + get('tracker'));
  L.push('Workers: ' + get('workers'));
  L.push('UI: ' + get('ui'));
- if (get('release')) L.push('Release: ' + get('release'));
+ if (get('release')) {
+  const rq = QUESTIONS.find(x => x.id === 'release');
+  const picked = Array.isArray(a.releaseDays) ? rq.days.filter(d => a.releaseDays.includes(d)) : [];
+  L.push('Release: ' + (a.release === 'days' && picked.length ? 'staging before production, releaseDay: ' + JSON.stringify(picked) : get('release')));
+ }
  if (a.profile === 'autopilot') L.push('Always-on machine for the dispatcher: open');
  L.push('Project name: ' + (String(f.name || '').trim() || 'open'));
  L.push('Goal: ' + (String(f.goal || '').trim() || 'open'));

@@ -54,7 +54,17 @@ if (Array.isArray(QUESTIONS) && typeof visibleQuestions === 'function' && typeof
   ok((empty.match(/: open$/gm) || []).length === 13, 'empty answers: 13 open values, got ' + (empty.match(/: open$/gm) || []).length);
   ok(empty.split('\n')[0] === 'I want to use foreman (https://github.com/AndreasByr/foreman) for this project.', 'no path: neutral opening');
 
-  const q = buildPrompt({ ...full, profile: 'quick', tracker: 'itsaplan', release: 'friday' }, fields);
+  const rel = mod.QUESTIONS.find((x) => x.id === 'release');
+  ok(!JSON.stringify(rel.opts).includes('Friday') && !rel.hint.includes('Friday'), 'release options name no fixed weekday');
+  ok(rel.opts.some((o) => o.v === 'days') && rel.opts.find((o) => o.rec).v === 'free', 'release offers "days", "free" stays recommended');
+  ok(Array.isArray(rel.days) && rel.days.join() === 'Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday', 'release question lists the seven weekdays');
+  const rd = buildPrompt({ ...full, release: 'days', releaseDays: ['Thursday', 'Monday'] }, fields);
+  ok(rd.includes('Release: staging before production, releaseDay: ["Monday","Thursday"]'), 'several days in week order as a list');
+  const r1 = buildPrompt({ ...full, release: 'days', releaseDays: ['Friday'] }, fields);
+  ok(r1.includes('releaseDay: ["Friday"]'), 'one day still written as a list');
+  const r0 = buildPrompt({ ...full, release: 'days' }, fields);
+  ok(/^Release: staging before production, releaseDay: open$/m.test(r0), 'no day picked: releaseDay open');
+  const q = buildPrompt({ ...full, profile: 'quick', tracker: 'itsaplan', release: 'days' }, fields);
   ok(!q.includes('Tracker:') && !q.includes('Release:'), 'quick prompt has no tracker or release line');
   ok(q.includes('Next: run foreman-quick with these answers and write the prompt file.'), 'quick ends with foreman-quick');
 
@@ -91,6 +101,8 @@ ok(!/Host Grotesk/i.test(html + css), 'no Host Grotesk');
 ok(/#080F0F/i.test(css), 'onyx black #080F0F used');
 const literalColors = css.replace(/:root\s*\{[^}]*\}/, '').match(/#[0-9a-fA-F]{3,8}\b/g) || [];
 ok(literalColors.length === 0, 'colors only as tokens outside :root: ' + literalColors.join(' '));
+ok(/type:\s*'checkbox'/.test(js) && /role:\s*'group'/.test(js), 'day picker uses native checkboxes in a named group');
+ok(/input\[type=checkbox\]/.test(css), 'checkboxes styled');
 ok(/navigator\.clipboard/.test(js) && /import\s*\{[^}]*buildPrompt[^}]*\}\s*from\s*'\.\/prompt\.js'/.test(js), 'app.js copies and imports buildPrompt');
 
 // Pages workflow: manual only
