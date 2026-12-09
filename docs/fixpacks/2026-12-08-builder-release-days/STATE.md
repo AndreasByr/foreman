@@ -1,9 +1,9 @@
-Status: review · since 2026-12-08 · F1 green, preview for the human
+Status: uat-ready · since 2026-12-09 · PR #64 open to dev
 Target: dev
-Branch: claude/builder-release-days
-PR: -
-Next: the human checks the preview; on OK PR to dev and merge on green CI
-Batch-branch: claude/builder-release-days
+Branch: claude/project-thread-8wdrl5
+PR: #64
+Next: merge #64 on green CI; goes into release 0.2.12
+Batch-branch: claude/project-thread-8wdrl5
 Lock: free
 Tracker: -
 Pretest-round: 0
