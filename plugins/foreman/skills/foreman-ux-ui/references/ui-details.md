@@ -82,7 +82,7 @@ With a class-based theme switch, update the `theme-color` meta by script when th
   .dialog[data-state="open"]   { animation: fade-in 150ms ease-out; }
   .dialog[data-state="closed"] { animation: exit 150ms ease-out; }
 }
-.menu { transform-origin: var(--trigger-origin); transition: opacity 150ms ease-out; }
+.menu { transition: opacity 150ms ease-out; }
 @keyframes enter   { from { opacity: 0; scale: 0.96; } }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes exit    { to   { opacity: 0; } }
@@ -106,11 +106,11 @@ What the same CSS does per browser:
 
 | Browser | Bottom inset |
 |---|---|
-| iOS Safari | Fixed value for the home indicator; zero without `viewport-fit=cover`. |
+| iOS Safari | Non-zero for the home indicator, may vary with toolbar state and orientation; zero without `viewport-fit=cover`. |
 | Chrome on Android (edge-to-edge, from version 135) | With `viewport-fit=cover` the page draws behind the gesture bar. The inset changes while the browser's bottom bar scrolls away, so padding that follows it re-lays out the bar on every step. |
 | Firefox on Android, older Chrome | Usually zero; the `max()` keeps the spacing token. |
 
-For a bottom bar that must not jump in Chrome on Android, pad with the largest inset and move the bar instead (after Chrome's edge-to-edge guide, developer.chrome.com/docs/css-ui/edge-to-edge):
+For a bottom bar that must not jump in Chrome on Android, replace `padding-bottom` and `bottom` of the block above: pad with the largest inset and move the bar instead (after Chrome's edge-to-edge guide, developer.chrome.com/docs/css-ui/edge-to-edge):
 
 ```css
 .bottom-bar {
@@ -163,7 +163,7 @@ Show the indicator only if the request is still open after the delay; once shown
 | Hover color derived from HSL lightness | D8 |
 | Two-hue gradient without interpolation space, grey middle | D9 |
 | `fill="#..."` or `stroke="#..."` in an icon SVG | D13 |
-| `transition: all`, `animation` on `:hover` or a toggle class | D14 |
+| `transition: all`, `animation` on `:hover` or a toggle class (enter and exit of overlays excepted) | D14 |
 | Several press scales in one project, scale on `:disabled` | D16 |
 | Entrance from `scale(0)` | D17 |
 | Movement without a reduced-motion guard | D18 |
