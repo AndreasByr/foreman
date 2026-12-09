@@ -111,10 +111,35 @@ function renderQuestion(q, step, total) {
       wrap.append(label);
     }
     fs.append(wrap);
+    if (q.days) {
+      const daysBox = el('div', { class: 'days-mount' });
+      const fill = () => {
+        daysBox.replaceChildren();
+        if (state.answers[q.id] !== 'days') return;
+        const group = el('div', { role: 'group', 'aria-label': 'Release days', class: 'days' });
+        for (const d of q.days) {
+          const cb = el('input', { type: 'checkbox', name: 'release-day', value: d });
+          cb.checked = (state.answers.releaseDays || []).includes(d);
+          cb.addEventListener('change', () => {
+            const cur = new Set(state.answers.releaseDays || []);
+            if (cb.checked) cur.add(d); else cur.delete(d);
+            state.answers.releaseDays = q.days.filter((x) => cur.has(x));
+            state.copied = false;
+            renderNav();
+            renderLive();
+          });
+          group.append(el('label', { class: 'day' }, cb, d));
+        }
+        daysBox.append(group);
+      };
+      fill();
+      wrap.querySelectorAll('input[type=radio]').forEach((r) => r.addEventListener('change', fill));
+      fs.append(daysBox);
+    }
   }
 
   const skip = () => {
-    if (q.opts) { delete state.answers[q.id]; }
+    if (q.opts) { delete state.answers[q.id]; if (q.days) delete state.answers.releaseDays; }
     go(step + 1);
   };
   fs.append(el('div', { class: 'actions' },
