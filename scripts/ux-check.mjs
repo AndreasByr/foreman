@@ -30,10 +30,12 @@ export const DEFAULTS = {
   icon_button_px: 44,
   icon_px: 18,
   icon_contrast_min: 3,
+  loading_delay_ms: 200,
+  loading_min_ms: 400,
   widths_px: [1280, 1024, 390],
 };
 
-export const REVIEW_ONLY = ["K1", "K5", "K6", "K8", "K9", "K10", "N4", "S1", "S2", "S4", "S5", "S8", "S9"];
+export const REVIEW_ONLY = ["K1", "K5", "K6", "K8", "K9", "K10", "N4", "S1", "S2", "S4", "S5", "S8", "S9", "S10", "S11"];
 const REQUIRED = ["Parameters", "Rules", "Decided deviations", "Decision log", "Maintenance"];
 const TABLES = {
   Parameters: ["key", "value"],

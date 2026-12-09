@@ -72,14 +72,24 @@ t("guard: empty and overlong rule text", () => {
 t("guard: parameter key and value", () => {
   assert.ok(has(guard(REAL.replace("| tabs_max | 6 |", "| tabz_max | 6 |")), 'unknown parameter key "tabz_max"'));
   assert.ok(has(guard(REAL.replace("| tabs_max | 6 |", "| tabs_max | six |")), "must be numeric"));
+  assert.ok(has(guard(REAL.replace("| loading_delay_ms | 200 |", "| loading_delay_ms | soon |")), 'parameter loading_delay_ms must be numeric, got "soon"'));
   assert.ok(has(guard(REAL.replace("1280,1024,390", "1280,wide")), "widths_px"));
   assert.ok(has(guard(REAL.replace("1280,1024,390", "1280,0")), "widths_px"));
   assert.deepEqual(guard(REAL.replace("1280,1024,390", "1440, 768")), []);
 });
 
+t("guard: real rule file carries the loading parameters S10 and S11 and passes", () => {
+  assert.deepEqual(guard(REAL), []);
+  const ctx = contextOf(parseRules(REAL));
+  assert.equal(ctx.params.loading_delay_ms, 200);
+  assert.equal(ctx.params.loading_min_ms, 400);
+  assert.equal(ctx.status.get("S10"), "confirmed");
+  assert.equal(ctx.status.get("S11"), "proposed");
+});
+
 t("guard: log row with unknown rule", () => {
   assert.ok(has(guard(REAL.replace("| K1–K11 |", "| K1–K11, Z9 |")), "unknown rule Z9"));
-  assert.ok(has(guard(REAL.replace("| S1–S9 |", "| S1–S12 |")), "unknown rule S10"));
+  assert.ok(has(guard(REAL.replace("| S1–S9 |", "| S1–S12 |")), "unknown rule S12"));
 });
 
 t("guard: rule missing from log", () => {
@@ -129,7 +139,7 @@ t("measure: the good example has no findings and nothing unmeasured", () => {
   const r = measure(GOOD);
   assert.deepEqual(r.lines, []);
   assert.equal(r.notMeasured, 0);
-  assert.equal(r.summary, "ux-check: 0 hints, 0 decided, 0 not measured, review-only rules: K1, K5, K6, K8, K9, K10, N4, S1, S2, S4, S5, S8, S9");
+  assert.equal(r.summary, "ux-check: 0 hints, 0 decided, 0 not measured, review-only rules: K1, K5, K6, K8, K9, K10, N4, S1, S2, S4, S5, S8, S9, S10, S11");
 });
 
 // [rule, failing patch, passing patch]
