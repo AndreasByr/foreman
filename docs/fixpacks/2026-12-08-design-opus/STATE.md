@@ -1,8 +1,8 @@
-Status: uat-ready · since 2026-12-08T09:45Z · PR #56 merged to dev, waiting for UAT
+Status: done · release 0.2.12 on main; UAT passed; tag set by the human
 Target: dev
 Branch: claude/project-thread-w5odm1
 PR: #56 (merged to dev)
-Next: UAT by the human, then release only on go
+Next: tag 0.2.12 (human)
 Batch-branch: claude/project-thread-w5odm1
 Lock: free
 Tracker: -

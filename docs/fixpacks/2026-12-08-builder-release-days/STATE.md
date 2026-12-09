@@ -1,8 +1,8 @@
-Status: uat-ready · since 2026-12-09 · PR #64 open to dev
+Status: done · release 0.2.12 on main; UAT passed; tag set by the human
 Target: dev
 Branch: claude/project-thread-8wdrl5
 PR: #64
-Next: merge #64 on green CI; goes into release 0.2.12
+Next: tag 0.2.12 (human)
 Batch-branch: claude/project-thread-8wdrl5
 Lock: free
 Tracker: -

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (patch)
+## 0.2.12 (2026-12-09)
 
 ### New
 
