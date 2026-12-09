@@ -23,7 +23,7 @@ Every file in foreman follows these. Skills, templates and prompts use the same 
 
 | Branch | Environment | Rule |
 |---|---|---|
-| `prod` | production | only `main → prod`, on release day, after human approval |
+| `prod` | production | only `main → prod`, on release day(s), after human approval |
 | `main` | staging | only via batch PR or release order, never a direct push |
 | `dev` | dev / next version | work branches merge here |
 | `batch/main`, `batch/dev`, `batch/mNNN` | collection branches | agents push finished work here, one batch PR per window |
@@ -41,7 +41,7 @@ Task kinds of the dispatcher check (`TASK|<kind>|<unit>|<info>`): `pretest-run` 
 
 Pretest verdict (last line of `docs/pretest/<unit>-round-N.md`): `Verdict: fix-round | uat-ready | intervention`. The status for an intervention is `needs-input`; its question is the section `## Open question` of `STATE.md`. Answers start with `Answer <unit>:`, approvals read `UAT <unit> approved`.
 
-Modules in `.foreman.json`: `tracker-itsaplan` or `tracker-linear` (exclusive, none = no tracker), `delegate`, `gateway`, `autopilot`, `pretest`. Agent: `claude-code`, `opencode` or `other`. The chat skills read the project data from the `context` block (`stagingUrl`, `devUrl`, `testTenant`, `offLimits`, `language`, `timeZone`, `releaseDay`, `workRun`). Thread models: `models.threads` maps a thread category (`question`, `fixpack`, `milestone`, `brief`, `roadmap`, `architecture`, `bugRetry`, `release`, `docs`) to a class (`strong`, `standard`, `cheap`); `models.coordinator` and `models.effort` (`low`, `medium`, `high`) are single values. `models.ids` (optional; keys `strong`, `standard`, `cheap`; values the model ID per class) fills the `<ids>` placeholder of the block. `scripts/check-config.sh` rejects unknown categories, classes and malformed IDs. The block of `foreman-project-mode` carries the table. The merge window uses `context.timeZone` with `autopilot.batchHours`, `autopilot.waitHours` and `autopilot.mainAutoMerge`.
+Modules in `.foreman.json`: `tracker-itsaplan` or `tracker-linear` (exclusive, none = no tracker), `delegate`, `gateway`, `autopilot`, `pretest`. Agent: `claude-code`, `opencode` or `other`. The chat skills read the project data from the `context` block (`stagingUrl`, `devUrl`, `testTenant`, `offLimits`, `language`, `timeZone`, `releaseDay` (one weekday name or a list of names), `workRun`). Thread models: `models.threads` maps a thread category (`question`, `fixpack`, `milestone`, `brief`, `roadmap`, `architecture`, `design`, `bugRetry`, `release`, `docs`) to a class (`strong`, `standard`, `cheap`); `models.coordinator` and `models.effort` (`low`, `medium`, `high`) are single values. `models.ids` (optional; keys `strong`, `standard`, `cheap`; values the model ID per class) fills the `<ids>` placeholder of the block. `scripts/check-config.sh` rejects unknown categories, classes and malformed IDs. The block of `foreman-project-mode` carries the table. The merge window uses `context.timeZone` with `autopilot.batchHours`, `autopilot.waitHours` and `autopilot.mainAutoMerge`.
 
 Environment variable names are exact and contain no spaces: `ITSAPLAN_URL`, `ITSAPLAN_API_KEY`, `ITSAPLAN_WEB_URL`, `LINEAR_API_KEY`, `GITHUB_TOKEN`, `OLLAMA_API_KEY`, `FOREMAN_GATEWAY_KEY`, `FOREMAN_GATEWAY_URL`, `CLAUDE_CODE_OAUTH_TOKEN`, `TEST_LOGIN_SECRET_DEV`, `TEST_LOGIN_SECRET_STAGING`. Documents name variables, never print values.
 

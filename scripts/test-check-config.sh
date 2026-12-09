@@ -124,12 +124,40 @@ run_check "$p"
 [ "$RC" -eq 0 ] || fail "i-tz-utc: exit $RC, expected 0: $OUT"
 grep -q "foreman config check: ok" <<<"$OUT" || fail "i-tz-utc: missing ok line: $OUT"
 echo "ok i-tz-utc"
+# releaseDay: "" (not set), one weekday name or a non-empty list of weekday names
+p=$(new_project i-rd-friday)
+printf '%s\n' '{"context":{"releaseDay":"Friday"}}' > "$p/.foreman.json"
+run_check "$p"
+[ "$RC" -eq 0 ] || fail "i-rd-friday: exit $RC, expected 0: $OUT"
+grep -q "foreman config check: ok" <<<"$OUT" || fail "i-rd-friday: missing ok line: $OUT"
+echo "ok i-rd-friday"
+p=$(new_project i-rd-list)
+printf '%s\n' '{"context":{"releaseDay":["Monday","Thursday"]}}' > "$p/.foreman.json"
+run_check "$p"
+[ "$RC" -eq 0 ] || fail "i-rd-list: exit $RC, expected 0: $OUT"
+grep -q "foreman config check: ok" <<<"$OUT" || fail "i-rd-list: missing ok line: $OUT"
+echo "ok i-rd-list"
+p=$(new_project i-rd-empty)
+printf '%s\n' '{"context":{"releaseDay":""}}' > "$p/.foreman.json"
+run_check "$p"
+[ "$RC" -eq 0 ] || fail "i-rd-empty: exit $RC, expected 0: $OUT"
+grep -q "foreman config check: ok" <<<"$OUT" || fail "i-rd-empty: missing ok line: $OUT"
+echo "ok i-rd-empty"
+bad_value i-rd-funday '{"context":{"releaseDay":"Funday"}}' context.releaseDay
+bad_value i-rd-empty-list '{"context":{"releaseDay":[]}}' context.releaseDay
+bad_value i-rd-list-number '{"context":{"releaseDay":["Monday",5]}}' context.releaseDay
+bad_value i-rd-number '{"context":{"releaseDay":5}}' context.releaseDay
 bad_value i-batch-24 '{"autopilot":{"batchHours":[24]}}' autopilot.batchHours
 bad_value i-batch-neg '{"autopilot":{"batchHours":[-1]}}' autopilot.batchHours
 bad_value i-batch-str '{"autopilot":{"batchHours":["3"]}}' autopilot.batchHours
 bad_value i-batch-float '{"autopilot":{"batchHours":[3.5]}}' autopilot.batchHours
 bad_value i-batch-string '{"autopilot":{"batchHours":"3,7"}}' autopilot.batchHours
 bad_value i-batch-empty '{"autopilot":{"batchHours":[]}}' autopilot.batchHours
+p=$(new_project i-models-design)
+printf '%s\n' '{"models":{"threads":{"design":"strong"}}}' > "$p/.foreman.json"
+run_check "$p"
+[ "$RC" -eq 0 ] || fail "i-models-design: exit $RC, expected 0: $OUT"
+echo "ok i-models-design"
 bad_value i-models-class '{"models":{"threads":{"fixpack":"huge"}}}' models.threads.fixpack
 bad_value i-models-cat '{"models":{"threads":{"unknowncat":"standard"}}}' models.threads.unknowncat
 bad_value i-models-coord '{"models":{"coordinator":"max"}}' models.coordinator
@@ -532,5 +560,16 @@ bad_value l-root-same-case '{"docsNotion":{"rootPageId":"0123456789ABCDEF0123456
 # l-audience-slug-*: an audience name needs a non-empty slug, and two names must not share one
 bad_value l-audience-slug-empty '{"wiki":{"enabled":true,"language":"de","audiences":[{"name":"!!!"}],"rootPageId":"123"}}' wiki.audiences
 bad_value l-audience-slug-dup '{"wiki":{"enabled":true,"language":"de","audiences":[{"name":"Spieler/Tester"},{"name":"Spieler Tester"}],"rootPageId":"123"}}' wiki.audiences
+
+# m-*: improvementReview block (optional module improvement-review)
+good_value m-ir-disabled '{"improvementReview":{"enabled":false,"firstRun":""}}'
+good_value m-ir-enabled '{"improvementReview":{"enabled":true,"firstRun":"2026-01-15","intervalDays":14,"items":25,"model":"strong","branches":[],"stateDirs":["docs/fixpacks"],"codeSearch":"","releaseRules":["no deploys"],"report":"host-doc","fullSweepEvery":3,"memoryKey":"improvement-review"}}'
+bad_value m-ir-notobject '{"improvementReview":[]}' improvementReview
+bad_value m-ir-enabled-string '{"improvementReview":{"enabled":"yes"}}' improvementReview.enabled
+bad_value m-ir-no-firstrun '{"improvementReview":{"enabled":true,"firstRun":"","intervalDays":14,"items":25,"model":"strong"}}' improvementReview.firstRun
+bad_value m-ir-bad-date '{"improvementReview":{"enabled":true,"firstRun":"2026-02-30","intervalDays":14,"items":25,"model":"strong"}}' improvementReview.firstRun
+bad_value m-ir-interval-zero '{"improvementReview":{"enabled":true,"firstRun":"2026-01-15","intervalDays":0,"items":25,"model":"strong"}}' improvementReview.intervalDays
+bad_value m-ir-items-zero '{"improvementReview":{"enabled":true,"firstRun":"2026-01-15","intervalDays":14,"items":0,"model":"strong"}}' improvementReview.items
+bad_value m-ir-bad-model '{"improvementReview":{"enabled":true,"firstRun":"2026-01-15","intervalDays":14,"items":25,"model":"huge"}}' improvementReview.model
 
 echo "check-config tests: ok"

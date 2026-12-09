@@ -254,6 +254,67 @@ grep -q 'never blocks' "$TPL_RUN" || fail "enable docs-notion: batch-run.md lack
 n=$(grep -c 'every executable' "$TPL_RUN" || true)
 [ "$n" = 0 ] || fail "enable docs-notion: batch-run.md still describes every hook ('every executable' x$n); the full step lives in foreman-batch"
 
+# 4e. improvement-review module: block with defaults, three files, absent by default, added-if-missing on existing projects
+mkdir "$T/ir1" && git -C "$T/ir1" init -q
+inst "$T/ir1" --project p --modules improvement-review >/dev/null 2>&1 || fail "improvement-review install failed"
+python3 - "$T/ir1/.foreman.json" <<'PY' || fail "improvement-review: modules or improvementReview block wrong"
+import json, sys
+d = json.load(open(sys.argv[1]))
+assert "improvement-review" in d["modules"], d["modules"]
+want = {"enabled": False, "firstRun": "", "intervalDays": 14, "items": 25, "model": "strong", "branches": [], "stateDirs": ["docs/fixpacks", "docs/milestones"], "codeSearch": "", "releaseRules": [], "report": "host-doc", "fullSweepEvery": 3, "memoryKey": "improvement-review"}
+assert d.get("improvementReview") == want, d.get("improvementReview")
+PY
+for f in scripts/improvement-review-due.mjs scripts/test-improvement-review-due.mjs docs/routines/improvement-review.md; do
+  [ -e "$HERE/template/$f" ] || continue
+  [ -f "$T/ir1/$f" ] || fail "improvement-review: $f missing"
+done
+[ -f "$T/ir1/docs/routines/improvement-review.md" ] || fail "improvement-review: routine doc missing without autopilot"
+[ -e "$T/ir1/docs/routines/work-run.md" ] && fail "improvement-review: other routine docs installed without autopilot" || true
+(cd "$T/ir1" && bash scripts/check-config.sh >/dev/null) || fail "improvement-review: check-config failed on fresh install"
+
+# default install: no key, no files
+mkdir "$T/ir0" && git -C "$T/ir0" init -q
+inst "$T/ir0" --project p >/dev/null 2>&1 || fail "improvement-review: default install failed"
+for f in scripts/improvement-review-due.mjs scripts/test-improvement-review-due.mjs docs/routines/improvement-review.md; do
+  [ -e "$T/ir0/$f" ] && fail "improvement-review: $f installed without its module" || true
+done
+python3 - "$T/ir0/.foreman.json" <<'PY' || fail "improvementReview key written without the module"
+import json, sys
+assert "improvementReview" not in json.load(open(sys.argv[1]))
+PY
+
+# existing project: block added only if missing, changed values kept
+mkdir "$T/irr" && git -C "$T/irr" init -q
+inst "$T/irr" --project p >/dev/null 2>&1 || fail "improvement-review: default install for enable test failed"
+inst "$T/irr" --project p --modules improvement-review >/dev/null 2>&1 || fail "improvement-review: enabling in an existing project exited nonzero"
+python3 - "$T/irr/.foreman.json" "$T/ir1/.foreman.json" <<'PY' || fail "improvement-review: block not added to the existing project"
+import json, sys
+d = json.load(open(sys.argv[1])); fresh = json.load(open(sys.argv[2]))
+assert "improvement-review" in d["modules"], d["modules"]
+assert d.get("improvementReview") == fresh["improvementReview"], d.get("improvementReview")
+PY
+python3 - "$T/irr/.foreman.json" <<'PY' || fail "improvement-review: could not set intervalDays"
+import json, sys
+p = sys.argv[1]; d = json.load(open(p)); d["improvementReview"]["intervalDays"] = 7
+open(p, "w").write(json.dumps(d, indent=2) + "\n")
+PY
+inst "$T/irr" --project p --modules improvement-review >/dev/null 2>&1 || fail "improvement-review: re-run exited nonzero"
+python3 - "$T/irr/.foreman.json" <<'PY' || fail "improvement-review: intervalDays reset or module listed twice"
+import json, sys
+d = json.load(open(sys.argv[1]))
+assert d["improvementReview"]["intervalDays"] == 7, d["improvementReview"]
+assert d["modules"].count("improvement-review") == 1, d["modules"]
+PY
+(cd "$T/irr" && bash scripts/check-config.sh >/dev/null) || fail "improvement-review: check-config failed after re-run"
+
+# unknown module still refused; combination with delegate works
+mkdir "$T/iru" && git -C "$T/iru" init -q
+inst "$T/iru" --project p --modules improvement-review,bogus >/dev/null 2>&1 && fail "unknown module with improvement-review accepted" || true
+mkdir "$T/irc" && git -C "$T/irc" init -q
+inst "$T/irc" --project p --modules improvement-review,delegate >/dev/null 2>&1 || fail "improvement-review,delegate failed"
+[ -f "$T/irc/tools/delegate/run_task.py" ] || fail "improvement-review,delegate: run_task.py missing"
+(cd "$T/irc" && bash scripts/check-config.sh >/dev/null) || fail "improvement-review,delegate: check-config failed"
+
 # 5. agents: opencode and other get AGENTS.md and the git guard
 for ag in opencode other; do
   mkdir "$T/$ag" && git -C "$T/$ag" init -q

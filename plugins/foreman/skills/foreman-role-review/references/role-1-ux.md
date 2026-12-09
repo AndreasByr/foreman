@@ -11,6 +11,7 @@
 4. **Language.** Labels in user terms, not system terms? Errors in plain words with a way out, not codes? Untranslated backend text?
 5. **Interaction consistency.** Same things operated the same way (close modal, save, cancel)? Surprises on back button, reload, double click?
 
-6. **Project UX rules (only with `ux.enabled`).** Read `docs/ux-rules.md` and check the review-only rules by eye: K1, K5, K6, K8, K9, K10, S1, S2, S4, S5, S8, S9 (list in `docs/ux-check.md`). Each break is a finding "UX rule <id>" with a recommendation; rules already under "Decided deviations" are not raised again.
+6. **Project UX rules (only with `ux.enabled`).** Read `docs/ux-rules.md` and check the review-only rules by eye: K1, K5, K6, K8, K9, K10, S1, S2, S4, S5, S8, S9, S10, S11 (list in `docs/ux-check.md`). Each break is a finding "UX rule <id>" with a recommendation; rules already under "Decided deviations" are not raised again.
+7. **Without `docs/ux-rules.md`.** Use Part A of the skill `foreman-ux-ui` (bundled default rules) the same way and name the rule source in the report.
 
 **Document.** Per finding: screen/URL, what slows or confuses the user, why it matters, a concrete proposal. Severity usually UX hint or Medium.

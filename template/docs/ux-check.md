@@ -73,7 +73,7 @@ Written by the browser pass of the pretest or the role review (test tenant only,
 | S6 | `focusLostToBody` > 0 | Move focus to the next logical control after save, delete or error. |
 | S7 | `missingLabels` > 0 | Add a visible label to each field. |
 
-Not measurable by script, reviewed by `foreman-role-review` (roles 1 and 2): K1, K5, K6, K8, K9, K10, N4, S1, S2, S4, S5, S8, S9.
+Not measurable by script, reviewed by `foreman-role-review` (roles 1 and 2): K1, K5, K6, K8, K9, K10, N4, S1, S2, S4, S5, S8, S9, S10, S11.
 
 ## Rules touched
 

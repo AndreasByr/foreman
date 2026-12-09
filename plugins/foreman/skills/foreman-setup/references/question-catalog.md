@@ -33,7 +33,7 @@ Decides the profile.
 
 If B1 is "stays" or B2 is "others" or B3 is "while I sleep", ask once more:
 
-4. Release rhythm: whenever ready / a fixed weekday (default Friday, so the weekend buffers follow-up errors).
+4. Release rhythm: whenever ready / one or two fixed weekdays (default Friday, so the weekend buffers follow-up errors).
 5. Do you need a test environment (staging) before production? Recommended once real users exist.
 
 ## C. What do you have?
@@ -63,8 +63,9 @@ Ask in three rounds of at most three questions: C1 to C3, then C4 to C6, then C7
 Decides schedule, release day and notifications. Ask only for Autopilot, short for Repo.
 
 1. Time zone and the hours you want to test in (the dispatcher bundles merges every 4 hours in the project's time zone; the default is hours 3, 7, 11, 15, 19, 23). The time zone is stored once as `timeZone` in `workspace.json` and is the suggestion that `foreman-project` shows per project; the merge window hours, wait time and the `main` rule are asked per project, not here.
-2. Release day (default Friday) or "no fixed day".
+2. Release day or days: one or two fixed weekdays (default Friday) or "no fixed day".
 3. How often you can test: daily / a few times a week / weekly. There is no limit on waiting UATs; the answer only sets how often you get a summary.
 4. Language: already asked in step 0 of the setup (`context.language`). Ask again only if documents should use a different language than the chat.
 5. Notification channel: already asked in C5. Reuse that answer. Ask only for the webhook or mail detail names (never a URL) if they are missing.
 6. Check-in routine (optional, off by default). Ask only for the Autopilot profile or when C6 names a tracker; otherwise skip it. Say in one line what it does: at set times a small routine lists what is open (tracker items that need you or are UAT-ready, stuck autopilot, open PRs with red CI or conflicts) and sends the list to the project chat; it rates nothing and fixes nothing, and sends nothing when nothing is open. If the human wants it, ask two things: the times (suggestion 9, 13 and 18 o'clock local time) and the model (suggestion Sonnet). There is no end date; the human pauses the routine when it is no longer needed. Prompt and setup steps: `references/check-in-routine.md`.
+7. Improvement review (optional module `improvement-review`, off by default). Ask only for Autopilot or Repo when the human says they want a regular look at the whole project; otherwise skip it. Say in one line what it does: on a fixed rhythm a routine analyses the whole project, proposes a set number of improvements and plans them to the next release; it changes nothing and starts only on your go. If the human wants it, ask three things: the rhythm (suggestion every 14 days) and the first date, how many improvements (suggestion 25), and the model (suggestion the strong class, Opus; reason: the analysis is read-heavy and judgement-heavy). Add the module `improvement-review` to the install command. Settings and setup steps: `references/improvement-review.md`.

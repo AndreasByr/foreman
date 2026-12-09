@@ -12,18 +12,33 @@ import { localParts } from "./time.mjs";
 
 export const KINDS = ["pretest-result", "pretest-run", "input-received", "uat-approved", "batch", "release-reminder", "coding"];
 
+const DAY_NAMES = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+const isDay = (n) => Number.isInteger(n) && n >= 1 && n <= 7;
+// Weekday numbers (1 = Monday .. 7 = Sunday) from a number, a numeric string ("4", " 4 "), or an array of them; anything else is dropped.
+const numbersOf = (v) => (Array.isArray(v) ? v : [v])
+  .map((x) => (typeof x === "number" ? x : typeof x === "string" ? Number(x.trim()) : NaN))
+  .filter(isDay);
+// Weekday numbers from names ("Friday", case-insensitive) given as a string or an array; unknown names are dropped.
+const namesOf = (v) => (Array.isArray(v) ? v : [v])
+  .filter((x) => typeof x === "string")
+  .map((x) => DAY_NAMES.indexOf(x.trim().toLowerCase()) + 1)
+  .filter(isDay);
+
 export function settingsFrom(env = {}, conf = {}) {
   const a = conf.autopilot ?? {};
   const ctx = conf.context ?? {};
-  const dayNames = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
-  const ctxDay = dayNames.indexOf(String(ctx.releaseDay ?? "").toLowerCase()) + 1 || null;
+  // Env is a string of numbers separated by commas or whitespace; the first level with a valid day wins.
+  const envDays = String(env.FOREMAN_RELEASE_WEEKDAY ?? "").split(/[\s,]+/).filter(Boolean).map(Number).filter(isDay);
+  const releaseWeekdays = [...new Set([envDays, numbersOf(a.releaseWeekday), namesOf(ctx.releaseDay)].find((l) => l.length) ?? [5])]
+    .sort((x, y) => x - y);
   const waitHours = typeof a.waitHours === "number" && Number.isFinite(a.waitHours) && a.waitHours > 0 && a.waitHours <= 168 ? a.waitHours : 4;
   const hours = (env.FOREMAN_BATCH_HOURS ?? (Array.isArray(a.batchHours) ? a.batchHours.join(" ") : null) ?? "03 07 11 15 19 23")
     .split(/[\s,]+/).filter(Boolean).map(Number);
   return {
     tz: [env.FOREMAN_TZ, a.timezone, ctx.timeZone].find((v) => typeof v === "string" && v.trim() !== "") ?? "UTC",
     batchHours: hours,
-    releaseWeekday: Number(env.FOREMAN_RELEASE_WEEKDAY ?? a.releaseWeekday ?? ctxDay ?? 5),
+    releaseWeekdays,
+    releaseWeekday: releaseWeekdays[0],
     releaseHour: Number(env.FOREMAN_RELEASE_HOUR ?? a.releaseHour ?? 9),
     lockMs: Number(env.FOREMAN_LOCK_SECONDS ?? 10800) * 1000,
     waitMs: Number(env.FOREMAN_WAIT_SECONDS ?? waitHours * 3600) * 1000,
@@ -147,7 +162,8 @@ export function tasks({ units = [], now = new Date(), settings, verdicts = {}, s
     out.push(mk("batch", `batch:${target}`, why.join("; "), { target, units: held ? late : waiting.map((u) => u.id) }));
   }
   const ready = free.filter((u) => u.status === "release-ready");
-  if (local.weekday === s.releaseWeekday && local.hour === s.releaseHour && ready.length && !signals.releaseCommentToday) {
+  const releaseDays = s.releaseWeekdays ?? [s.releaseWeekday];
+  if (releaseDays.includes(local.weekday) && local.hour === s.releaseHour && ready.length && !signals.releaseCommentToday) {
     out.push(mk("release-reminder", "-", ready.map((u) => u.id).join(", ")));
   }
   const coding = free.filter((u) => CODING_STATUSES.includes(u.status))

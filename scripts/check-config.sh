@@ -38,7 +38,7 @@ fi
 # .foreman.json settings: python3 stdlib only; a missing file or missing python3 is fine.
 if [ -f .foreman.json ] && command -v python3 >/dev/null 2>&1; then
   python3 - <<'PY' || fail=1
-import http.client, json, os, re, socket, sys, unicodedata, urllib.error, urllib.parse, urllib.request
+import datetime, http.client, json, os, re, socket, sys, unicodedata, urllib.error, urllib.parse, urllib.request
 try:
     import zoneinfo
 except ImportError:  # Python without zoneinfo: the name lookup is skipped, the pattern check stays
@@ -70,8 +70,19 @@ if isinstance(ctx, dict) and "timeZone" in ctx:
         print("FAIL: context.timeZone must be a non-empty IANA time zone name such as Europe/Berlin")
         bad = True
 
+WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+if isinstance(ctx, dict) and "releaseDay" in ctx:
+    rd = ctx["releaseDay"]
+    def is_weekday(v):
+        return isinstance(v, str) and v.lower() in WEEKDAYS
+    # "" means "not set"; otherwise one weekday name or a non-empty list of weekday names
+    rd_ok = rd == "" or is_weekday(rd) or (isinstance(rd, list) and len(rd) > 0 and all(is_weekday(d) for d in rd))
+    if not rd_ok:
+        print('FAIL: context.releaseDay must be a weekday name such as Friday or a non-empty list of weekday names such as ["Monday","Thursday"]')
+        bad = True
+
 MODEL_CLASSES = ("strong", "standard", "cheap")
-MODEL_CATEGORIES = ("question", "fixpack", "milestone", "brief", "roadmap", "architecture", "bugRetry", "release", "docs")
+MODEL_CATEGORIES = ("question", "fixpack", "milestone", "brief", "roadmap", "architecture", "design", "bugRetry", "release", "docs")
 if "models" in cfg:
     mo = cfg["models"]
     if not isinstance(mo, dict):
@@ -318,6 +329,57 @@ if wk_on:
         if nonempty_str(dn_root) and norm(dn_root) == norm(wk["rootPageId"]):
             print("FAIL: wiki.rootPageId must differ from the mirror rootPageId (same root page)")
             bad = True
+
+# improvementReview.* settings (optional module improvement-review): validated when the block is present;
+# the detail keys only matter when enabled is true
+ir = cfg.get("improvementReview")
+if ir is not None:
+    if not isinstance(ir, dict):
+        print("FAIL: improvementReview must be an object")
+        bad = True
+    else:
+        def is_int(v):
+            return isinstance(v, int) and not isinstance(v, bool)
+        ir_on = ir.get("enabled", False)
+        if not isinstance(ir_on, bool):
+            print("FAIL: improvementReview.enabled must be true or false")
+            bad = True
+            ir_on = False
+        if ir_on:
+            fr = ir.get("firstRun")
+            fr_ok = False
+            if isinstance(fr, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", fr):
+                try:
+                    datetime.date.fromisoformat(fr)
+                    fr_ok = True
+                except ValueError:
+                    pass
+            if not fr_ok:
+                print("FAIL: improvementReview.firstRun must be a valid date YYYY-MM-DD when improvementReview.enabled is true")
+                bad = True
+            if not (is_int(ir.get("intervalDays")) and ir["intervalDays"] >= 1):
+                print("FAIL: improvementReview.intervalDays must be an integer of 1 or more")
+                bad = True
+            if not (is_int(ir.get("items")) and 1 <= ir["items"] <= 100):
+                print("FAIL: improvementReview.items must be an integer between 1 and 100")
+                bad = True
+            if ir.get("model") not in ("strong", "standard", "cheap"):
+                print("FAIL: improvementReview.model must be strong, standard or cheap")
+                bad = True
+            if "fullSweepEvery" in ir and not (is_int(ir["fullSweepEvery"]) and ir["fullSweepEvery"] >= 1):
+                print("FAIL: improvementReview.fullSweepEvery must be an integer of 1 or more")
+                bad = True
+            for k in ("branches", "stateDirs", "releaseRules"):
+                if k in ir and not (isinstance(ir[k], list) and all(nonempty_str(x) for x in ir[k])):
+                    print("FAIL: improvementReview.%s must be a list of non-empty strings" % k)
+                    bad = True
+            if "report" in ir and ir["report"] not in ("host-doc", "chat"):
+                print("FAIL: improvementReview.report must be host-doc or chat")
+                bad = True
+            for k in ("codeSearch", "memoryKey"):
+                if k in ir and not isinstance(ir[k], str):
+                    print("FAIL: improvementReview.%s must be a string" % k)
+                    bad = True
 
 sys.exit(1 if bad else 0)
 PY

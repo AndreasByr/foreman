@@ -1,8 +1,8 @@
-Status: uat-ready · since 2026-11-23T15:35Z · PR #36 merged to dev (7781fa8), waiting for UAT
+Status: done · since 2026-11-23T15:35Z · released in 0.2.5
 Target: dev
 Branch: batch/dev
 PR: #36
-Next: UAT by the human, then release 0.2.5 only on go
+Next: none
 Batch-branch: batch/dev
 Lock: free
 Tracker: -

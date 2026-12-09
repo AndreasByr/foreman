@@ -21,6 +21,8 @@ Update this file in the same commit as a rule change (target column) and wheneve
 | Dialog | K2, N2, S4 | |
 | Icon-button accessibility | K11, K4 | |
 | Inactive state | N1, S1 | |
+| Optimistic update | S10 | |
+| Loading indicator | S11 | |
 
 ## Deviations
 

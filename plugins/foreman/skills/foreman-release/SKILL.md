@@ -12,7 +12,7 @@ Answer in the preferred language (`.foreman.json` `context.language`, set by for
 ## Preconditions
 
 - Start only if the human explicitly asks in this conversation for a release, a merge to `main`/`prod` or a deploy. If in doubt, ask one yes/no question and nothing else. If a release is already running, start no second one.
-- **Release day:** releases to `prod` happen on the configured release day (`context.releaseDay`, default Friday), so the weekend is a buffer for follow-up errors. On the morning of that day the dispatcher reminds the human once if units are `release-ready`. On another day only if the human explicitly rates a fix as urgent.
+- **Release day:** releases to `prod` happen on the configured release day (`context.releaseDay`: one weekday name or a list of names, default Friday), so the weekend is a buffer for follow-up errors. On the morning of each listed day the dispatcher reminds the human once if units are `release-ready`. On another day only if the human explicitly rates a fix as urgent.
 - **Version number:** the human always decides it. Propose one with a reason (even for patch releases) and wait for the answer before the production step.
 - All units going into the release are `release-ready` in `STATE.md`: their UAT is approved (tracker checklist or comment, or `docs/uat/<unit>.md` with tracker `none`). If not, name which ones are not and stop.
 

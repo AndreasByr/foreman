@@ -46,7 +46,7 @@ Read `.foreman.json` in the repo (if the repo exists), the chat project's files 
 - one-sentence goal
 - repo (or "none yet"), stack, hosting
 - who tests and approves; test environment URL and test tenant or account; what is off limits (production data, other tenants)
-- release day, document language
+- release day(s), document language
 
 Offer to record the answers under `context` in `.foreman.json` (keys: `name`, `goal`, `stagingUrl`, `devUrl`, `testTenant`, `offLimits`, `language`, `timeZone`, `releaseDay`, `workRun`). Never store tokens or secrets there.
 

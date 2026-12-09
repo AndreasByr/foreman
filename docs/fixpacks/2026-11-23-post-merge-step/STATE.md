@@ -1,8 +1,8 @@
-Status: uat-ready · since 2026-11-23T10:20Z · review pass (round 2), waiting for UAT
+Status: done · since 2026-11-23T10:20Z · released in 0.2.5
 Target: dev
 Branch: claude/project-thread-3cdeih
 PR: #34 (merged into dev, e7d2154)
-Next: UAT by the human (docs/uat/2026-11-23-post-merge-step.md), release only on go
+Next: none
 Batch-branch: batch/dev
 Lock: free
 Tracker: -

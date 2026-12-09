@@ -22,6 +22,7 @@ except OSError as e:
 # Parse sections. Lines inside ``` fences are content only: a "### Upgrade"
 # or "## " line inside a fence neither opens a section nor an upgrade part.
 sections = []
+dup_headings = []
 current = None
 in_upgrade = False
 in_fence = False
@@ -37,10 +38,14 @@ for line in lines:
             current["upgrade"].append(line)
         continue
     if line.startswith("## "):
-        current = {"title": line[3:].strip(), "has_upgrade": False, "upgrade": []}
+        current = {"title": line[3:].strip(), "has_upgrade": False, "upgrade": [], "headings": []}
         sections.append(current)
         in_upgrade = False
     elif line.startswith("### "):
+        if current is not None:
+            if line.rstrip() in current["headings"]:
+                dup_headings.append((current["title"], line.strip()))
+            current["headings"].append(line.rstrip())
         in_upgrade = current is not None and line.rstrip() == "### Upgrade"
         if in_upgrade:
             current["has_upgrade"] = True
@@ -96,6 +101,23 @@ if unreleased and unreleased[0]["title"].startswith("Unreleased"):
     if not any(l.startswith("- Steps:") and re.search(r"dispatcher", l, re.I) and re.search(r"pull", l, re.I)
                for l in unreleased[0]["upgrade"]):
         problems.append("section 'Unreleased': the '- Steps:' bullet must contain 'dispatcher' and 'pull'")
+
+# 4d. Each "### ..." heading appears once per section (no second "### New" or "### Upgrade").
+for title, heading in dup_headings:
+    problems.append(f"section '{title}': heading '{heading}' appears more than once")
+
+# 4e. No sentence is repeated inside one upgrade part.
+for s in sections:
+    text = " ".join(l.strip() for l in s["upgrade"])
+    seen = set()
+    for sent in re.split(r"(?<=[.;])\s+", text):
+        key = sent.strip().lower()
+        if len(key) < 40:
+            continue
+        if key in seen:
+            problems.append(f"section '{s['title']}': upgrade part repeats a sentence: '{sent.strip()[:70]}...'")
+            break
+        seen.add(key)
 
 # 5. Report.
 if problems:

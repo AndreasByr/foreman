@@ -142,6 +142,8 @@ grep -qF 'standing' <<<"$MODELS" || fail "$REF: Models section lacks the word 's
 grep -qF '`model`' <<<"$BLOCK" || fail "$REF: block lacks '\`model\`' (set the model parameter when opening a thread)"
 grep -qF '<ids>' <<<"$BLOCK" || fail "$REF: block lacks the '<ids>' placeholder"
 grep -q 'claude-' <<<"$BLOCK" && fail "$REF: block hardcodes a 'claude-' model ID; use the <ids> placeholder"
+# 13. Design work: the Models section names the category `design`.
+grep -qF '`design`' <<<"$MODELS" || fail "$REF: Models section lacks the category 'design'"
 [ "$N" -ge 7 ] || fail "$REF: block version v$N is below v7"
 grep -qF 'models.ids' "$SKILL/SKILL.md" || fail "$SKILL/SKILL.md does not mention models.ids"
 grep -qF "own words" "$SKILL/SKILL.md" || fail "$SKILL/SKILL.md lacks 'own words' (platform limit text)"

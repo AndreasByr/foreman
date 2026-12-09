@@ -8,6 +8,7 @@ node template/scripts/test-state-mirror.mjs
 node template/scripts/test-check-state-touched.mjs
 node template/scripts/test-brief-check.mjs
 node template/scripts/test-ux-check.mjs
+node template/scripts/test-improvement-review-due.mjs
 node scripts/test-itsaplan-template.mjs
 node template/scripts/test-measure.mjs
 node template/scripts/test-autopilot-check.mjs
@@ -39,11 +40,18 @@ bash scripts/test-state-gate.sh
 bash scripts/test-update-docs.sh
 bash scripts/privacy-scan.sh
 bash scripts/test-plugin.sh
+bash scripts/test-ux-ui-skill.sh
 bash scripts/test-wiki-todo.sh
+bash scripts/test-self-install.sh
 python3 scripts/test-rules.py
 node scripts/test-measure-reads.mjs
 bash scripts/test-readme.sh
 bash scripts/test-rollout.sh
+node scripts/test-prompt-builder.mjs
+node scripts/test-check-main-links.mjs
+node scripts/check-main-links.mjs
+node scripts/test-state-lint.mjs
+node scripts/state-lint.mjs
 # read amount of a work run must not exceed the 0.2.1 baseline; skipped where the baseline commit is not in the clone (shallow)
 if git cat-file -e 9c51ceb^{commit} 2>/dev/null; then
   node scripts/measure-reads.mjs >/dev/null
