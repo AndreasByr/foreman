@@ -1,7 +1,7 @@
 Status: awaiting-merge · since 2026-12-09T11:05Z · review pass, final run green
 Target: dev
 Branch: claude/project-thread-an8bjh
-PR: -
+PR: #65
 Next: batch PR to dev, merge when CI is green
 Batch-branch: claude/project-thread-an8bjh
 Lock: free
