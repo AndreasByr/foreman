@@ -1,8 +1,8 @@
-Status: uat-ready · since 2026-12-08T13:15Z · PR #61 merged to dev, waiting for UAT
+Status: done · release 0.2.12 on main; UAT passed; tag set by the human
 Target: dev
 Branch: claude/project-thread-jrdo99
 PR: #61 (merged to dev)
-Next: UAT by the human, then release 0.2.12 on Monday 2026-12-14 only on go
+Next: tag 0.2.12 (human)
 Batch-branch: batch/dev
 Lock: free
 Tracker: -

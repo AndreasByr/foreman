@@ -1,8 +1,8 @@
-Status: uat-ready · since 2026-12-08T12:40Z · PR #59 merged to dev (4db24f5), scheduled task created
+Status: done · release 0.2.12 on main; UAT passed; tag set by the human
 Target: dev
 Branch: claude/project-thread-mn9tad
 PR: #59 (merged to dev 4db24f5)
-Next: human checks the first run; follow-ups 2026-12-22 and 2027-01-05
+Next: tag 0.2.12 (human)
 Batch-branch: batch/dev
 Lock: free
 Tracker: -
