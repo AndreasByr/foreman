@@ -69,7 +69,7 @@ Project defaults. Change a value here and add a log row; the rules and `ux-check
 | S7 | proposed | A field has a visible label; a placeholder never replaces it. |
 | S8 | proposed | Unsaved changes: tab switch, in-app navigation and context switch open a dialog "Unsaved changes" with "Cancel", "Save and leave", "Discard and leave". |
 | S9 | proposed | No extra save buttons in cards, sections or single fields of a save-bar view, and no hint like "Changes are saved immediately". |
-| S10 | confirmed | An optimistic update that fails rolls back and says so; where rolling back would lose input, the view offers Undo or Retry instead. |
+| S10 | confirmed | An optimistic update that fails rolls back and says so; where rolling back would lose input, the view offers Undo or "Try again" instead. |
 | S11 | proposed | A spinner or skeleton appears only after `loading_delay_ms` (200 ms) and then stays at least `loading_min_ms` (400 ms). |
 
 ## How to apply
@@ -97,7 +97,7 @@ Newest row last. Every rule appears in at least one row.
 | 2026-12-07 | Template v1, proposed: resting edge for inputs in dialogs | N4 |
 | 2026-12-08 | Confirmed by the owner: hide instead of grey out (with the allowed cases listed in N1, "add" at its limit is hidden, "publish" without content stays visible with a hint), one modal pattern, borderless popovers | N1–N3 |
 | 2026-12-07 | Template v1, proposed: states, labels, focus and unsaved-changes patterns | S1–S9 |
-| 2026-12-09 | Confirmed by the owner: a failed optimistic update rolls back visibly or offers Undo or Retry | S10 |
+| 2026-12-09 | Confirmed by the owner: a failed optimistic update rolls back visibly or offers Undo or "Try again" | S10 |
 | 2026-12-09 | Proposed: delay and minimum display time of loading indicators, values in Parameters | S11 |
 
 ## Maintenance
