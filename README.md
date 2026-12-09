@@ -97,6 +97,7 @@ Principles: [docs/PRINCIPLES.md](docs/PRINCIPLES.md). Lifecycle: [docs/WORKFLOW.
 | `foreman-fix` | bugs and fix packs (one run for many findings) |
 | `foreman-pretest` | a manual browser test from the chat |
 | `foreman-role-review` | UX, UI, bugs, pentest and accessibility review |
+| `foreman-ux-ui` | one base rule set for UX and UI details, as hints at planning, building and review |
 | `foreman-release` | release with monitoring until the deploy is green |
 | `foreman-orchestrator` | save tokens in chat by delegating big mechanical work |
 
