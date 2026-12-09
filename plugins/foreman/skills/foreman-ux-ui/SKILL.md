@@ -39,7 +39,7 @@ Source: the project's `docs/ux-rules.md`. If the project has none, use `referenc
 | U1–U9 | Amount and levels: one main task and one primary button per view, navigation and disclosure depth, tables, forms, widths, back keeps state |
 | K1–K11 | Consistency: list rows, edit dialog, delete, icon buttons, create, save, header, filters, naming, icon-button accessibility |
 | N1–N4 | No inactive buttons, one modal pattern, borderless popovers, input edge in dialogs |
-| S1–S9 | States, labels, focus, destructive actions, unsaved changes |
+| S1–S11 | States, labels, focus, destructive actions, unsaved changes, failed optimistic updates, loading timing |
 
 A `proposed` rule is raised as proposed. With `ux.enabled` in `.foreman.json`, measure with `node scripts/ux-check.mjs` as `docs/ux-check.md` describes.
 
@@ -76,7 +76,7 @@ The base set, one line per rule; recipes in `references/ui-details.md`. Token na
 | D25 | A spinner or skeleton appears after a delay (default 200 ms, span 150 to 300) and then stays a minimum time (default 400 ms, span 300 to 500). A loading button keeps its label and width. A skeleton has the shape of the content. |
 | D26 | Hover styles only under `@media (hover: hover)`; controls get `touch-action: manipulation`; inputs on mobile have at least 16 px font size, zoom is never locked. |
 
-Where rules meet: K4 sets the size of icon buttons, not D26. N1 decides whether a disabled state exists at all; D13 and D16 only style what N1 allows. N2 and N3 win over D6. N4 (proposed) is the project's answer to D5 inside dialogs. U1 and D10 agree: one primary action per view carries the accent.
+Where rules meet: K4 sets the size of icon buttons, not D26. N1 decides whether a disabled state exists at all; D13 and D16 only style what N1 allows. N2 and N3 win over D6. N4 (proposed) is the project's answer to D5 inside dialogs. S11 and its two parameters set the values of D25. U1 and D10 agree: one primary action per view carries the accent.
 
 ## Report
 
