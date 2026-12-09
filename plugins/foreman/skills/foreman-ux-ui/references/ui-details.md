@@ -1,6 +1,6 @@
 # UI details: recipes
 
-Recipes for Part B of the skill. Token names are placeholders; take names and values from `docs/design.md`. Numbers are the defaults of the rule table.
+Recipes for Part B of the skill. Token names are placeholders; take names and values from `docs/design.md`. Numbers named in the rule table are its defaults; every other number in a recipe is an example.
 
 ## D1 Nested radius
 
@@ -49,10 +49,10 @@ Chroma and hue come from the project's neutral. A large soft shadow may stay und
 
 ```css
 --accent-hover: oklch(from var(--accent) calc(l - 0.06) c h);
-background: linear-gradient(in oklch to right, var(--from), var(--to));
+background: linear-gradient(in oklab to right, var(--from), var(--to));
 ```
 
-Without relative color syntax compute the ramp at build time. Colors outside sRGB: declare the sRGB value first, the wide one inside `@media (color-gamut: p3)`. `in oklch` walks through the hues between the two ends; check that the middle fits the palette.
+The relative color recipe fits projects whose tokens are CSS custom properties; a project that keeps hex values computes the ramp at build time and writes hex. If the middle of a gradient turns grey, switch to `in oklch`. Colors outside sRGB: declare the sRGB value first, the wide one inside `@media (color-gamut: p3)`. `in oklch` walks through the hues between the two ends; check that the middle fits the palette.
 
 ## D11 Browser chrome
 
@@ -62,8 +62,12 @@ Without relative color syntax compute the ramp at build time. Colors outside sRG
 ```
 
 ```css
-:root { color-scheme: light dark; }
+:root { color-scheme: light dark; }   /* theme follows the system */
+.light { color-scheme: light; }
+.dark  { color-scheme: dark; }        /* theme set by a class */
 ```
+
+With a class-based theme switch, update the `theme-color` meta by script when the class changes.
 
 ## D14 to D18 Motion
 
@@ -71,23 +75,53 @@ Without relative color syntax compute the ramp at build time. Colors outside sRG
 .button { transition: scale 150ms ease-out, background-color 150ms ease-out; }
 @media (prefers-reduced-motion: no-preference) {
   .button:not(:disabled):active { scale: 0.96; }
-  .popover { transform-origin: var(--trigger-origin); }
-  .popover[data-state="open"]   { animation: enter 300ms ease-out; }
-  .popover[data-state="closed"] { animation: exit 150ms ease-out; }
+  .dialog[data-state="open"]   { animation: enter 300ms ease-out; }
+  .dialog[data-state="closed"] { animation: exit 150ms ease-out; }
 }
-@keyframes enter { from { opacity: 0; scale: 0.96; } }
-@keyframes exit  { to   { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .dialog[data-state="open"]   { animation: fade-in 150ms ease-out; }
+  .dialog[data-state="closed"] { animation: exit 150ms ease-out; }
+}
+.menu { transform-origin: var(--trigger-origin); transition: opacity 150ms ease-out; }
+@keyframes enter   { from { opacity: 0; scale: 0.96; } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes exit    { to   { opacity: 0; } }
 ```
 
 Enter and exit of an overlay run once, so keyframes are fine there; hover, pressed and toggled states use transitions. On a theme switch turn transitions off for one frame, otherwise every color animates at once.
 
-## D19, D20 Viewport
+## D19, D20 Viewport and safe areas
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+```
 
 ```css
 .app-shell  { min-height: 100vh; min-height: 100dvh; }
 .hero       { min-height: 100svh; }
-.bottom-bar { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+.bottom-bar { position: fixed; bottom: 0; padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
 ```
+
+What the same CSS does per browser:
+
+| Browser | Bottom inset |
+|---|---|
+| iOS Safari | Fixed value for the home indicator; zero without `viewport-fit=cover`. |
+| Chrome on Android (edge-to-edge, from version 135) | With `viewport-fit=cover` the page draws behind the gesture bar. The inset changes while the browser's bottom bar scrolls away, so padding that follows it re-lays out the bar on every step. |
+| Firefox on Android, older Chrome | Usually zero; the `max()` keeps the spacing token. |
+
+For a bottom bar that must not jump in Chrome on Android, pad with the largest inset and move the bar instead (after Chrome's edge-to-edge guide, developer.chrome.com/docs/css-ui/edge-to-edge):
+
+```css
+.bottom-bar {
+  /* browsers without the max variable fall back to the plain inset, so `bottom` stays 0 there */
+  --max-inset: env(safe-area-max-inset-bottom, env(safe-area-inset-bottom, 0px));
+  padding-bottom: max(16px, var(--max-inset));
+  bottom: calc(env(safe-area-inset-bottom, 0px) - var(--max-inset));
+}
+```
+
+Left and right insets matter in landscape (notch side). Test on a real iOS Safari and a real Chrome on Android; desktop device emulation reports zero insets.
 
 ## D21 Scroll edges
 
@@ -133,7 +167,7 @@ Show the indicator only if the request is still open after the delay; once shown
 | Several press scales in one project, scale on `:disabled` | D16 |
 | Entrance from `scale(0)` | D17 |
 | Movement without a reduced-motion guard | D18 |
-| `100vh` on full-height areas | D19 |
+| `100vh` without a `dvh` or `svh` declaration after it | D19 |
 | Fixed bottom bar without safe-area padding | D20 |
 | Scrollable overlay without `overscroll-behavior` | D21 |
 | Image without `width`/`height` or `aspect-ratio` | D22 |

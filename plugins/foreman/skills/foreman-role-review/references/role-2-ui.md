@@ -14,6 +14,6 @@
 7. **Responsive.** Does the layout break at narrow width? Mobile against the board where one exists.
 
 8. **Measured UX rules (only with `ux.enabled`).** Write the measurements file (`docs/ux-check.md`) per view and width, run `node scripts/ux-check.mjs measure <file>` and put each `HINT` line into the findings as "UX rule <id>". N4 is checked by eye.
-9. **UI details (hints).** Check the screens against Part B of the skill `foreman-ux-ui` (D1 to D26). Project rules and `docs/design.md` win; each break is a finding "Design" with the rule id and a recommendation.
+9. **UI details (hints).** Check the screens against Part B of the skill `foreman-ux-ui` (D1 to D26). Project rules and `docs/design.md` win; each break joins the page's "Design" item with the rule id and a recommendation.
 
 **Document.** Per deviation: screen/modal, the board, actual versus expected. All deviations of one page are **one** item "Design". No board for it: note a hint, invent nothing.
