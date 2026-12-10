@@ -38,3 +38,4 @@ None known.
 
 - 2026-12-10T19:02Z · plan · order stored, evidence folder name and baseline file name follow the human's wording and are configurable (`evidenceDir`, `baselineFile`)
 - 2026-12-10T19:30Z · F1 to F6 implemented, `node template/scripts/test-design-board-check.mjs` 13/13
+- 2026-12-10T20:25Z · final run `bash scripts/test-all.sh` exit 0 at df0e9c9; reviews round 1 and 2, rework done
