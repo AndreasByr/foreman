@@ -88,9 +88,9 @@ Numbers, not claims. Reasons behind each rule are in the sections above.
 
 | Work run | 0.2.1 | 0.2.x (UX hints) | Change |
 |---|---|---|---|
-| Milestone | 43,065 B | 43,060 B | -5 B |
-| Fix pack | 41,475 B | 41,358 B | -117 B |
-| Batch | 32,320 B | 32,320 B | 0 B |
+| Milestone | 43,065 B | 42,968 B | -97 B |
+| Fix pack | 41,475 B | 41,468 B | -7 B |
+| Batch | 32,320 B | 32,195 B | -125 B |
 
 The wiki skill adds 3,617 B, but only with the wiki switched on. Four rules (review gate, hand nothing on, evidence rule, version number) now have one owner each; the other skills point to it, and `scripts/test-rules.py` fails when one is repeated. The board check is kept in two places on purpose (slice in `foreman-milestone`, fix pack point in `foreman-fixpack`: a fix pack run does not load the milestone skill); the intervention cause line has its owner in `foreman-dispatch-run/references/intervention.md` and a one-line mention in milestone and fix pack. The same lint checks the key phrases of these copies (design-reference path, no boards by the Agent, the Cause token).
 
@@ -104,3 +104,5 @@ The wiki skill adds 3,617 B, but only with the wiki switched on. Four rules (rev
 - A work run started through the real Claude Code trigger, and the pretest in a real browser.
 - A work run with an agent other than Claude Code (`opencode`, `other`): the installer, `AGENTS.md` and the git guard are tested, a full run is not.
 - Linear together with the autopilot and the pretest as one running setup.
+
+**Boards drawn from memory break project rules; copy approved parts, check, document evidence.** A board that builds a badge or a line from memory can break the design file (a dot in a badge, a round element where only avatars may be round), and a board approval alone does not catch it. Since 0.2.13 the design-first step builds boards from approved parts, runs `scripts/design-board-check.mjs` (rules from `design.boardRules` in `.foreman.json`, old boards in a baseline file) and keeps one evidence row per new element in `docs/design-reference/belege/`; planning stops with `needs-input` ("Evidence missing for <board>") when a named board has none.

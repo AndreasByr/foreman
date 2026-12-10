@@ -36,3 +36,9 @@ jobs:
       - name: STATE.md changes with the work
         if: github.event_name == 'pull_request' && hashFiles('scripts/check-state-touched.mjs') != ''
         run: node scripts/check-state-touched.mjs --base "origin/$GITHUB_BASE_REF" --head HEAD --head-ref "$GITHUB_HEAD_REF"
+      - name: Board check tests
+        run: node scripts/test-design-board-check.mjs
+        if: hashFiles('scripts/test-design-board-check.mjs') != ''
+      - name: Design boards follow the rules and have evidence
+        run: node scripts/design-board-check.mjs
+        if: hashFiles('scripts/design-board-check.mjs') != ''

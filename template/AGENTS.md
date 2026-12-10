@@ -12,7 +12,7 @@ Skills live in `.claude/skills/<name>/SKILL.md`. OpenCode discovers that folder 
 6. **Orders:** milestone `.claude/skills/foreman-milestone`; fix pack `foreman-fixpack`; batch PR `foreman-batch`; release `foreman-deploy`; work run `foreman-dispatch-run`; pretest `foreman-pretest`.
 7. **Bugs:** analysis first (prove the cause, change nothing), then the fix. One concern per fix, minimal change.
 8. **Never touch production tenants or data.** Test only against test tenants.
-9. **No UI without an approved design board** (`docs/design-reference/`). Missing board: `needs-input`.
+9. **No UI without an approved board and its evidence file** (`docs/design-reference/`, `belege/`). Missing: `needs-input`.
 10. **Learnings go to `docs/learnings.md`,** not into skills or this file.
 
 Document order on conflict: `docs/requirements.md` > `docs/design.md` > roadmap > milestone brief > fix pack.
