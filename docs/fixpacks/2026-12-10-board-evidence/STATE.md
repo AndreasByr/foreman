@@ -1,8 +1,8 @@
-Status: awaiting-merge · since 2026-12-10T20:00Z · all points done, review pass after rework
+Status: uat-ready · since 2026-12-10T20:40Z · merged to dev (PR #67), UAT open
 Target: dev
 Branch: batch/dev
-PR: -
-Next: batch PR to dev, UAT by the human
+PR: #67 (merged to dev, 82675b1)
+Next: UAT by the human, then release with the next version
 Batch-branch: batch/dev
 Lock: free
 Tracker: -
