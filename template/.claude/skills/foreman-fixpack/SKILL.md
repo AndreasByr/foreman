@@ -21,7 +21,7 @@ Urgent: no
 Fix-pack: <YYYY-MM-DD>-<slug>
 ```
 
-Points follow, numbered `F1`, `F2`, ... Each is `Fix:` or `Analysis:` with problem, expected result, hints, `Board:` (name and "approved on <date>" or "no interface") and acceptance. Missing header, unclear target, or `Urgent: yes`: do not implement; report (urgent work never goes into a pack).
+Points follow, numbered `F1`, `F2`, ... Each is `Fix:` or `Analysis:` with problem, expected result, hints, `Board:` (name, "approved on <date>" and evidence file, or "no interface") and acceptance. Missing header, unclear target, or `Urgent: yes`: do not implement; report (urgent work never goes into a pack).
 
 ## Flow: the whole pack in one session
 
@@ -30,7 +30,7 @@ Points follow, numbered `F1`, `F2`, ... Each is `Fix:` or `Analysis:` with probl
 3. **Plan and create `STATE.md`** from `docs/fixpacks/_TEMPLATE/STATE.md`:
    - Read `docs/learnings.md` first.
    - Table per point: `#`, type (fix/analysis), title, status (open / in progress / done / blocked), check (test file or command), red → green (SHA), commit.
-   - Board check (planning): every point has a `Board:` line. A point with a new or changed interface needs an approved board file under `docs/design-reference/` on the batch branch; without it the point is `blocked` and the unit `needs-input`. Check each element against the board file, not only its name; if the order has a brief with a Coverage table, run `node scripts/brief-check.mjs <brief>` first. Collect all gaps in ONE question in this planning, naming each element without a board; the other points go on. The Agent creates no boards. `Board: no interface` is for pure text, spacing and bug corrections. (acceptance) A built element, tab, dialog or state without a frame on an approved board is a strong deviation (`needs-input`); "missing data" covers content only.
+   - Board check (planning): every point has a `Board:` line. A point with a new or changed interface needs an approved board file under `docs/design-reference/` on the batch branch; without it the point is `blocked` and the unit `needs-input`. Check each element against the board file, not only its name; every board needs its evidence file (`docs/design-reference/belege/`), else the point is `blocked` with "Evidence missing for <board>" (`needs-input`); run `node scripts/design-board-check.mjs`, findings count as gaps; if the order has a brief with a Coverage table, run `node scripts/brief-check.mjs <brief>` first. Collect all gaps in ONE question in this planning, naming each element without a board; the other points go on. The Agent creates no boards. `Board: no interface` is for pure text, spacing and bug corrections. (acceptance) A built element, tab, dialog or state without a frame on an approved board is a strong deviation (`needs-input`); "missing data" covers content only.
    - **Order:** analyses first. Points sharing a cause or files go one after another. Same cause: one commit naming both numbers, noted in `STATE.md`.
    - Record the start commit of the batch branch in `STATE.md`.
    - Commit `Fix pack <id>: plan`, push.

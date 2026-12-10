@@ -1,0 +1,40 @@
+Status: awaiting-merge · since 2026-12-10T20:00Z · all points done, review pass after rework
+Target: dev
+Branch: batch/dev
+PR: -
+Next: batch PR to dev, UAT by the human
+Batch-branch: batch/dev
+Lock: free
+Tracker: -
+Pretest-round: 0
+
+# Fix pack 2026-12-10-board-evidence
+
+Start commit: 1cd64ab
+
+## Points
+
+| # | Type | Title | Status | Check | Red → green (SHA) | Commit |
+|---|---|---|---|---|---|---|
+| F1 | fix | design-first steps 2 to 4 | done | `bash scripts/test-all.sh` | n/a (text) | pack commit |
+| F2 | fix | foreman-fix UI section | done | `bash scripts/test-all.sh` | n/a (text) | pack commit |
+| F3 | fix | foreman-ux-ui Board check | done | `bash scripts/test-ux-ui-skill.sh` | n/a (text) | pack commit |
+| F4 | fix | check script, test, CI step, rule 9 | done | `node template/scripts/test-design-board-check.mjs` | red: script missing; one failing run during build fixed in the same change | pack commit |
+| F5 | fix | planning gate in milestone, fixpack, dispatch-run | done | `node scripts/measure-reads.mjs`, `python3 scripts/test-rules.py` | n/a (text) | pack commit |
+| F6 | fix | learning note | done | `bash scripts/test-all.sh` | n/a (text) | pack commit |
+
+F1 to F3 and F5 to F6 are text changes; F4 is the code with its test. One commit for the pack, shared cause.
+
+## Review
+
+Round 1 (validation, subagent after wrapper exit 5): F1, F2, F3, F5, F6 pass; F4 needs-remediation (1 high, 5 medium, 7 low). Rework R1 fixed the high and all medium findings with tests.
+Round 2: needs-attention, 1 medium (`border: 0.5px`), fixed with a test. Open low findings are in the report.
+
+## Inherited red
+
+None known.
+
+## Log
+
+- 2026-12-10T19:02Z · plan · order stored, evidence folder name and baseline file name follow the human's wording and are configurable (`evidenceDir`, `baselineFile`)
+- 2026-12-10T19:30Z · F1 to F6 implemented, `node template/scripts/test-design-board-check.mjs` 13/13

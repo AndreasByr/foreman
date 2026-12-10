@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### New
+
+- **Boards need evidence, and a script checks them.** Boards are no longer drawn from memory. `foreman-brief` (`references/design-first.md`, steps 2 to 4) and `foreman-fix` now build a board only from approved boards and base components, write one evidence row per new element (element, source, script result, skill check, one-sentence reason) in `docs/design-reference/belege/<YYYY-MM-DD>-<topic>.md`, run the board check before the board is shown, name the result and the evidence file in the question to the human, and commit the evidence with the board. Without evidence there is no approval question. The template gets `scripts/design-board-check.mjs` plus `scripts/test-design-board-check.mjs`. The rules come from `design.boardRules` in `.foreman.json` (`roundAllowed`, `maxRadius`, `surfaceSelectors` with `surfaceBorder`, `accentToken` with `accentAllowed`, `badgeSelectors` with `badgeDot`, `since`, and the paths `boardsDir`, `evidenceDir`, `baselineFile`); a rule without a key is off, and without the block the script checks nothing; selector parts are whole class or tag names of the element itself. Old boards and their findings go into `docs/design-reference/board-check-bestand.json` (`--write-baseline`), every new finding is an error. The CI template runs the test and the check. `foreman-ux-ui` has a "Board check" section; project rules in `docs/design.md` win. `foreman-milestone`, `foreman-fixpack` and `foreman-dispatch-run` stop at planning with `needs-input` ("Evidence missing for <board>") when a named board has no evidence file. Rule 9 of the `CLAUDE.md` template names the evidence file.
+
+### Upgrade
+- Files: `./install.sh <project> --update` adds `scripts/design-board-check.mjs` and its test and replaces the skills `foreman-milestone`, `foreman-fixpack`, `foreman-dispatch-run`, the CI workflow and `AGENTS.md`/`CLAUDE.md` rule 9 where they are template-owned; read the dry-run list first.
+- Steps: update the plugin, add `design.boardRules` to `.foreman.json` (only the rules your `docs/design.md` has), run `node scripts/design-board-check.mjs --write-baseline` once to record old boards, then `node scripts/design-board-check.mjs` (exit 0). This version does not change the dispatcher, so no pull of the foreman checkout on the dispatcher machine is needed (dispatcher update not required).
+- Optional: change `evidenceDir` or `baselineFile` in `design.boardRules` if you want other names. `pass_env`, `webhook_format` and `mainAutoMerge` stay as before.
+
 ## 0.2.12 (2026-12-09)
 
 ### New
