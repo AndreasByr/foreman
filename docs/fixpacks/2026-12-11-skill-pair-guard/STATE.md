@@ -1,8 +1,8 @@
 Status: needs-input · since 2026-12-11T09:05Z · F2 done and reviewed, F1 waits for owner decision
 Target: dev
 Branch: claude/project-thread-6mwom8
-PR: -
-Next: open PR to dev with F2; F1 per decision card
+PR: #68 (merged to dev, 06f37ed)
+Next: owner decides F1 (decision card); UAT list for F2
 Batch-branch: claude/project-thread-6mwom8
 Lock: free
 Tracker: -
@@ -36,3 +36,4 @@ F1: the flag also stops threads and the coordinator from loading the three skill
 
 - 08:41Z · plan · order stored
 - 09:05Z · F2 done · wrapper exit 5, handed to subagent; `bash scripts/test-all.sh` exit 0 at dc63acd · dc63acd
+- 09:00Z · PR #68 merged to dev (06f37ed), CI green at d59143a
