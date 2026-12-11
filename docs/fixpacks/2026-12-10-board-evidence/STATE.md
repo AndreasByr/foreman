@@ -2,7 +2,7 @@ Status: uat-ready · since 2026-12-10T20:40Z · merged to dev (PR #67), UAT open
 Target: dev
 Branch: batch/dev
 PR: #67 (merged to dev, 82675b1)
-Next: UAT by the human, then release with the next version
+Next: real run of the board check in a project with boards (UAT 1), then release 0.2.13 on the next release day after the human's go
 Batch-branch: batch/dev
 Lock: free
 Tracker: -
@@ -39,3 +39,4 @@ None known.
 - 2026-12-10T19:02Z · plan · order stored, evidence folder name and baseline file name follow the human's wording and are configurable (`evidenceDir`, `baselineFile`)
 - 2026-12-10T19:30Z · F1 to F6 implemented, `node template/scripts/test-design-board-check.mjs` 13/13
 - 2026-12-10T20:25Z · final run `bash scripts/test-all.sh` exit 0 at df0e9c9; reviews round 1 and 2, rework done
+- 2026-12-11T07:40Z · UAT answers: run the check in a project with real boards before release; keep folder and baseline file names; German copy of the skill in the skills repo is a separate order; release 0.2.13 on Monday 2026-12-14 after the human's go
