@@ -1,8 +1,8 @@
-Status: uat-ready · since 2026-12-10T20:40Z · merged to dev (PR #67), UAT open
+Status: done · release 0.2.13 on main; UAT passed; tag set by the human
 Target: dev
 Branch: batch/dev
 PR: #67 (merged to dev, 82675b1)
-Next: real run of the board check in a project with boards (UAT 1), then release 0.2.13 on the next release day after the human's go
+Next: tag 0.2.13 (human)
 Batch-branch: batch/dev
 Lock: free
 Tracker: -

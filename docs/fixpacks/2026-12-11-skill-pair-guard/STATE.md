@@ -1,8 +1,8 @@
-Status: uat-ready · since 2026-12-11T09:25Z · F2 merged to dev, F1 dropped by owner decision
+Status: done · release 0.2.13 on main; UAT passed; tag set by the human
 Target: dev
 Branch: claude/project-thread-6mwom8
 PR: #68 (merged to dev, 06f37ed)
-Next: UAT of F2 (owner), goes into the next release as Unreleased
+Next: tag 0.2.13 (human)
 Batch-branch: claude/project-thread-6mwom8
 Lock: free
 Tracker: -
