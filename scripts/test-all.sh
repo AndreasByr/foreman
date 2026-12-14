@@ -8,6 +8,7 @@ node template/scripts/test-state-mirror.mjs
 node template/scripts/test-check-state-touched.mjs
 node template/scripts/test-brief-check.mjs
 node template/scripts/test-ux-check.mjs
+node template/scripts/test-design-board-check.mjs
 node template/scripts/test-improvement-review-due.mjs
 node scripts/test-itsaplan-template.mjs
 node template/scripts/test-measure.mjs
@@ -41,6 +42,7 @@ bash scripts/test-update-docs.sh
 bash scripts/privacy-scan.sh
 bash scripts/test-plugin.sh
 bash scripts/test-ux-ui-skill.sh
+bash scripts/test-skill-pairs.sh
 bash scripts/test-wiki-todo.sh
 bash scripts/test-self-install.sh
 python3 scripts/test-rules.py

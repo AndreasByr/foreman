@@ -78,6 +78,21 @@ The base set, one line per rule; recipes in `references/ui-details.md`. Token na
 
 Where rules meet: K4 sets the size of icon buttons, not D26. N1 decides whether a disabled state exists at all; D13 and D16 only style what N1 allows. N2 and N3 win over D6. N4 (proposed) is the project's answer to D5 inside dialogs. S11 and its two parameters set the values of D25. U1 and D10 agree: one primary action per view carries the accent.
 
+## Board check
+
+Before a new board is shown, `node scripts/design-board-check.mjs` checks it mechanically. It reads the rules from `design.boardRules` in `.foreman.json`; a rule without a key is off.
+
+| Rule | Finds |
+|---|---|
+| round | a round element (50 %, very large radius, `rounded-full`) outside `roundAllowed` |
+| radius | a corner radius above `maxRadius` |
+| surface-border | a border on a `surfaceSelectors` surface |
+| accent | the `accentToken` outside `accentAllowed` places |
+| badge-dot | a dot inside a badge (pseudo-element or child) |
+| evidence | a new board that no evidence file names, or an evidence row with an empty cell |
+
+Project rules in `docs/design.md` win over this table and over the defaults here. A finding is a question to the human, not a verdict; old boards stay in the baseline file. Never design a new element from memory: copy it from an approved board or base component and write one evidence row (`foreman-brief`, `references/design-first.md`).
+
 ## Report
 
 Group A before B, one row per cause with every place it occurs:
