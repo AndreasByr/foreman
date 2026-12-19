@@ -1,8 +1,8 @@
-Status: awaiting-merge · since 2026-12-19T11:00Z · F1 and F2 done, review R1 reworked
+Status: uat-ready · since 2026-12-19T11:05Z · PR #70 merged to dev; UAT with the human
 Target: dev
 Branch: claude/project-thread-9p5jxr
-PR: -
-Next: batch PR to dev, merge, UAT by the human
+PR: #70 (merged to dev, f47cd6e)
+Next: UAT by the human (steps 1 to 5 as recommended), release later
 Batch-branch: claude/project-thread-9p5jxr
 Lock: free
 Tracker: -
@@ -29,9 +29,10 @@ None known.
 
 ## Open question
 
-None.
+None. Answered 2026-12-19 ("wie empfohlen"): no warning line in the worker wrapper (`run_task.py`) for now; UAT steps 2 to 5 as proposed, including `gateway.aliases` limited to the subscription-backed aliases.
 
 ## Log
 
 - 10:20Z · F1 cause proven: `tools/delegate/run_task.py` `INFRA_ERROR` matches 401/unauthorized, `run_attempt` sets `infra`, the main loop then locks the provider and calls `claude_attempt(..., fb)` ("provider ... unusable -> fallback"); the only trace is one stdout line and `fallback after provider outage` in the result file. Heartbeat writers (`dispatcher/README.md` "Heartbeats") are `dispatcher`, `project:<name>`, `tracker-sync`: no gateway module, so `watch.mjs` has nothing to judge. Fix proposal: F2 (active probe per alias plus heartbeat). Wrapper warning is a separate concern, not in this pack.
 - 11:00Z · F2 done · wrapper exit 5, handed to subagent (haiku); review R1 rework; `bash scripts/test-all.sh` exit 0 at f2625e6, rerun after R1
+- 11:05Z · owner answered "wie empfohlen": wrapper warning not built; UAT as proposed
