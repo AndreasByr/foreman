@@ -38,6 +38,10 @@ How to opt in: install with `--chatgpt-via-gateway accepted-risk`. This also cop
 5. Create a virtual key limited to the five `task-*` aliases (command at the end of the example config). Only this key goes to workers, in the variable named by `[gateway] api_key_env` (default `FOREMAN_GATEWAY_KEY`), in the work run's environment. The master key never leaves the server.
 6. Fill `[gateway]` in `tools/delegate/config.toml` (`base_url`, `api_key_env`, `fallback_model`) and check: `python3 tools/delegate/run_task.py --dry-run --role execution_simple <task file>`.
 
+## Watching the gateway
+
+An expired login behind an alias does not stop the work: the wrapper falls back to Claude. To get a warning anyway, run `dispatcher/gateway-check.sh` hourly. It writes the heartbeat `gateway`, and the watcher alarms (see "Gateway check" in `dispatcher/README.md`).
+
 ## Rules
 
 - Prompts and answers contain your code: keep `turn_off_message_logging: true` and do not add a logging callback that stores them.

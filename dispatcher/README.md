@@ -125,6 +125,7 @@ A module that stops used to raise no alarm. A 14 hour standstill went unnoticed.
 
 - The dispatcher writes `dispatcher` and `project:<name>` for each enabled project. It does this on every run except `--dry-run`. A run that is skipped because another run holds the lock writes nothing, so a hung run turns stale.
 - `scripts/state-mirror.mjs` writes `tracker-sync` when `FOREMAN_STATUS_DIR` is set, or when the default status directory (`~/.local/share/foreman-dispatcher/status`) exists. It writes `error` when the mirror failed, crashed or was skipped for missing credentials. Its exit code does not change.
+- `dispatcher/gateway-check.mjs` writes `gateway` (see "Gateway check" below).
 - Any script: `node dispatcher/heartbeat.mjs beat <module> ok|error [note]`.
 
 **Watcher.** `dispatcher/watch.sh` runs every 15 minutes, from its own systemd timer or a cron line. It does not depend on the dispatcher. It judges every beat except its own (`watcher`). A beat is:
@@ -150,6 +151,8 @@ An alarm counts as delivered when at least one channel sent it. If none did, the
 A beat file of a removed or disabled project stays and keeps alarming. When you remove a project, delete `<workdir>/status/project_<name>.json`.
 
 The dispatcher checks the watcher beat on each run. If the watcher beat is stale or failed, the dispatcher sends a webhook message, at most once per `alarm.repeat_hours`. So the two watch each other. The watcher never judges itself.
+
+**Gateway check.** Only with a LiteLLM gateway (`gateway/README.md`). When an upstream login expires (for example the ChatGPT route), the work runs keep going on the Claude fallback and nobody notices. `dispatcher/gateway-check.sh` sends one 1-token request per `task-*` alias with the virtual key and writes the beat `gateway`: `ok`, or `error` with the alias, HTTP status and a short reason (also `error` when the check itself cannot run, for example a missing variable; exit 2). The watcher then alarms through the usual channels. Run it hourly from cron (line in `crontab.example`) or a systemd timer of your own. Settings: the `gateway` block in `config.json` (`base_url_env`, `key_env`, `aliases`, `timeout_seconds`; defaults `FOREMAN_GATEWAY_URL`, `FOREMAN_GATEWAY_KEY`, all five aliases, 30 s), passed with `--config`. Set `heartbeat.limits_minutes.gateway` (for example 150) so a check that stopped running also alarms. Use `aliases` to probe only the aliases that are backed by a subscription login. Each probe costs a few tokens, and on the ChatGPT route one request of your plan.
 
 **Status.** `dispatcher/status.sh`, or `node dispatcher/heartbeat.mjs status`, prints a table of all modules. It exits 1 when any module is not ok. To run it by name, add `alias foreman-status='~/foreman/dispatcher/status.sh'` to your shell profile.
 

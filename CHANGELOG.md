@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### New
+
+- **Warning when the gateway login expires.** New `dispatcher/gateway-check.sh` (hourly, cron line in `crontab.example`) sends one 1-token request per `task-*` alias and writes the heartbeat `gateway`. The existing watcher alarms on `error` (alias, HTTP status, short reason) or when the check stops running (`heartbeat.limits_minutes.gateway`). Before, an expired upstream login such as the ChatGPT route was hidden by the Claude fallback. Optional `gateway` block in the dispatcher `config.json`; nothing changes without the cron line.
+
+### Upgrade
+- Files: dispatcher update required: `dispatcher/gateway-check.sh`, `dispatcher/gateway-check.mjs`, updated `dispatcher/README.md`, `config.example.json`, `crontab.example`. No project files change.
+- Steps: pull the foreman checkout on the dispatcher machine, add the cron line from `crontab.example` and `heartbeat.limits_minutes.gateway` in `config.json`. Only for projects with a LiteLLM gateway.
+- Optional: the `gateway` block in `config.json` (`aliases`, `timeout_seconds`, variable names). `pass_env`, `webhook_format` and `mainAutoMerge` stay as before.
+
 ## 0.2.13 (2026-12-14)
 
 ### New
