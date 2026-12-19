@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -141,6 +141,30 @@ t("cli: real HTTP round trip against a local server", async () => {
     assert.equal(seen[0].url, "/v1/chat/completions");
     assert.equal(seen[0].auth, `Bearer ${KEY}`);
     assert.equal(JSON.parse(readFileSync(join(d, "gateway.json"), "utf8")).result, "ok");
+  } finally { server.close(); rmSync(d, { recursive: true, force: true }); }
+});
+
+t("cli: FOREMAN_DISPATCHER_CONFIG is read like the watcher does (aliases, base_url_env)", async () => {
+  const d = tmp();
+  const seen = [];
+  const server = createServer((req, res) => {
+    let b = "";
+    req.on("data", (c) => (b += c));
+    req.on("end", () => { seen.push(JSON.parse(b).model); res.writeHead(200); res.end("{}"); });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  try {
+    const cfg = join(d, "config.json");
+    writeFileSync(cfg, JSON.stringify({ gateway: { base_url_env: "MY_GW_URL", aliases: ["task-normal"] } }));
+    const env = { PATH: process.env.PATH, HOME: d, FOREMAN_DISPATCHER_CONFIG: cfg, MY_GW_URL: `http://127.0.0.1:${server.address().port}`, FOREMAN_GATEWAY_KEY: KEY, FOREMAN_STATUS_DIR: d };
+    const r = await new Promise((resolve) => {
+      const p = spawn("node", [GC], { env });
+      let err = "";
+      p.stderr.on("data", (c) => (err += c));
+      p.on("close", (status) => resolve({ status, stderr: err }));
+    });
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(seen, ["task-normal"]);
   } finally { server.close(); rmSync(d, { recursive: true, force: true }); }
 });
 

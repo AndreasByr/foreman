@@ -1,8 +1,8 @@
-Status: fixpack · since 2026-12-19T10:20Z · analysis done, F2 in progress
+Status: awaiting-merge · since 2026-12-19T11:00Z · F1 and F2 done, review R1 reworked
 Target: dev
 Branch: claude/project-thread-9p5jxr
 PR: -
-Next: F2 implement gateway-check.mjs, docs, test-all
+Next: batch PR to dev, merge, UAT by the human
 Batch-branch: claude/project-thread-9p5jxr
 Lock: free
 Tracker: -
@@ -17,11 +17,11 @@ Start commit: 5fe1f57
 | # | Type | Title | Status | Check | Red → green (SHA) | Commit |
 |---|---|---|---|---|---|---|
 | F1 | analysis | why an expired gateway login stays silent | done | see Log | - | - |
-| F2 | fix | gateway check with heartbeat `gateway` | in progress | `node dispatcher/tests/test-gateway-check.mjs` | - | - |
+| F2 | fix | gateway check with heartbeat `gateway` | done | `node dispatcher/tests/test-gateway-check.mjs` | red f723ac0 (9 failed, stub) → green f2625e6 (9 passed) | f2625e6, R1 below |
 
 ## Review
 
-Not yet.
+Round 1 (validation, subagent after wrapper exit 5): F2 needs-attention. Medium: CLI ignored `FOREMAN_DISPATCHER_CONFIG` and `config.json`, so the `gateway` block and a custom workdir were lost. Reworked as R1 (test red → green, 10 tests). Low: key redaction below 6 characters is skipped (accepted, virtual keys are longer); beat max age 120 vs config 150 (config wins, documented). Round 2 not run: the fix is one function with its own test.
 
 ## Inherited red
 
@@ -34,3 +34,4 @@ None.
 ## Log
 
 - 10:20Z · F1 cause proven: `tools/delegate/run_task.py` `INFRA_ERROR` matches 401/unauthorized, `run_attempt` sets `infra`, the main loop then locks the provider and calls `claude_attempt(..., fb)` ("provider ... unusable -> fallback"); the only trace is one stdout line and `fallback after provider outage` in the result file. Heartbeat writers (`dispatcher/README.md` "Heartbeats") are `dispatcher`, `project:<name>`, `tracker-sync`: no gateway module, so `watch.mjs` has nothing to judge. Fix proposal: F2 (active probe per alias plus heartbeat). Wrapper warning is a separate concern, not in this pack.
+- 11:00Z · F2 done · wrapper exit 5, handed to subagent (haiku); review R1 rework; `bash scripts/test-all.sh` exit 0 at f2625e6, rerun after R1

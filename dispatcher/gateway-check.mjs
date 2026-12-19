@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // foreman gateway check: sends one tiny chat request per task alias to the LLM gateway and
 // writes the result as the heartbeat "gateway" (ok or error, max age 120 min).
-//   node dispatcher/gateway-check.mjs [--config <file>]
+//   node dispatcher/gateway-check.mjs [--config <file>]   (default: FOREMAN_DISPATCHER_CONFIG, then dispatcher/config.json when present)
 // Exit codes: 0 all aliases answered 2xx, 1 gateway problem, 2 check cannot run.
-import { readFileSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { statusDir, writeBeat } from "./heartbeat.mjs";
 
@@ -111,10 +112,11 @@ if (direct) {
   let config = {};
   let bad = null;
   const i = argv.indexOf("--config");
-  if (i !== -1) {
-    const file = argv[i + 1];
-    if (!file) bad = "--config needs a file";
-    else {
+  if (i !== -1 && !argv[i + 1]) bad = "--config needs a file";
+  else {
+    // same order as the watcher: --config, FOREMAN_DISPATCHER_CONFIG, dispatcher/config.json (optional here)
+    const file = i !== -1 ? argv[i + 1] : process.env.FOREMAN_DISPATCHER_CONFIG || join(dirname(fileURLToPath(import.meta.url)), "config.json");
+    if (i !== -1 || process.env.FOREMAN_DISPATCHER_CONFIG || existsSync(file)) {
       try { config = JSON.parse(readFileSync(file, "utf8")); } catch (e) { bad = `cannot read config ${file}: ${e.message}`; }
     }
   }
