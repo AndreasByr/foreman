@@ -23,6 +23,7 @@ bash scripts/test-docs-rules.sh
 node dispatcher/tests/test-dispatch.mjs
 node dispatcher/tests/test-heartbeat.mjs
 node dispatcher/tests/test-watch.mjs
+node dispatcher/tests/test-gateway-check.mjs
 python3 scripts/test-setup-catalog.py
 python3 scripts/test-workspace.py
 python3 scripts/test-setup-summary.py

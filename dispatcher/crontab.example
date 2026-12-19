@@ -2,3 +2,5 @@
 */10 * * * * $HOME/foreman/dispatcher/dispatch.sh >> $HOME/.local/share/foreman-dispatcher/dispatch.log 2>&1
 # Watcher: every 15 minutes, independent of the dispatcher. Judges the heartbeats and sends the alarms.
 */15 * * * * $HOME/foreman/dispatcher/watch.sh >> $HOME/.local/share/foreman-dispatcher/watch.log 2>&1
+# Gateway check (only with a LiteLLM gateway): hourly, one tiny request per task alias. Writes the heartbeat "gateway"; the watcher alarms when a login has expired.
+0 * * * * $HOME/foreman/dispatcher/gateway-check.sh >> $HOME/.local/share/foreman-dispatcher/gateway-check.log 2>&1

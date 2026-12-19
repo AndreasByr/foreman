@@ -6,8 +6,14 @@
   "foreman_repo": "AndreasByr/foreman",
   "update_notice": true,
   "heartbeat": {
-    "limits_minutes": { "dispatcher": 30, "watcher": 45 },
+    "limits_minutes": { "dispatcher": 30, "watcher": 45, "gateway": 150 },
     "default_limit_minutes": null
+  },
+  "gateway": {
+    "base_url_env": "FOREMAN_GATEWAY_URL",
+    "key_env": "FOREMAN_GATEWAY_KEY",
+    "aliases": ["task-simple", "task-research", "task-normal", "task-complex", "task-testing"],
+    "timeout_seconds": 30
   },
   "alarm": {
     "channels": ["webhook"],
