@@ -1,8 +1,8 @@
-Status: awaiting-merge · since 2026-12-22T10:05Z · review closed
+Status: uat-ready · since 2026-12-22T10:15Z · PR #71 merged to dev; UAT with the human
 Target: dev
 Branch: claude/project-thread-o5saz1
-PR: #71
-Next: PR to dev, CI, merge; then UAT by the human
+PR: #71 (merged to dev, 4407431)
+Next: UAT by the human (docs/uat/2026-12-22-worker-usage-limits.md), release later
 Batch-branch: claude/project-thread-o5saz1
 Lock: free
 Tracker: -
@@ -38,3 +38,4 @@ None.
 - 09:17Z · plan · order stored; owner chose this pack on the decision card
 - 10:05Z · F1 to F3 done by subagents after wrapper exit 5 (execution class, sonnet); R2 by the session (one test line, wording)
 - 10:05Z · lean start measured by the session with a local fake API: first request 102,261 bytes full, 25,031 bytes lean, empty user profile
+- 10:15Z · CI green, PR #71 merged to dev (4407431)
