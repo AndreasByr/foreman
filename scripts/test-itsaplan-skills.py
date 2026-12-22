@@ -70,7 +70,6 @@ TRACKERS_DOC = ROOT / "docs" / "trackers.md"
 MODULES_DOC = ROOT / "docs" / "MODULES.md"
 README = ROOT / "README.md"
 CHANGELOG = ROOT / "CHANGELOG.md"
-CHANGELOG_LINES = 150
 TEST_ALL = ROOT / "scripts" / "test-all.sh"
 TEST_ALL_LINE = "python3 scripts/test-itsaplan-skills.py"
 
@@ -255,10 +254,9 @@ def check_changelog(failures):
     text = read_text(CHANGELOG, failures)
     if text is None:
         return
-    head = "\n".join(text.splitlines()[:CHANGELOG_LINES]).lower()
-    for word in ["itsaplan", "template"]:
-        if word not in head:
-            failures.append(f"CHANGELOG.md: no '{word}' within the first {CHANGELOG_LINES} lines")
+    # The whole file, not the first lines: a fixed window broke with every new entry.
+    if TEMPLATE_FILE not in text:
+        failures.append(f"CHANGELOG.md: no entry names '{TEMPLATE_FILE}'")
 
 
 def check_test_all(failures):

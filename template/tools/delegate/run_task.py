@@ -11,6 +11,8 @@ Front matter (all keys optional except role):
     files: [src/**, tests/**]   # scope: changed files outside these globs are reported as findings
 
 A role may set `timeout` (seconds); `[defaults] timeout_seconds` is the default.
+`max_turns`, `max_budget_usd` and `effort` are optional in `[defaults]` and per role (the role wins).
+`[claude] lean` (default true) starts workers without skills, foreign MCP servers and unused tools.
 
 Exit codes: 0 done, 1 all steps failed (the session takes over), 2 call/config error,
             3 prerequisite missing (claude CLI, API key without fallback),
@@ -37,6 +39,13 @@ VALID_PROVIDERS = ("claude", "ollama", "gateway")
 DEFAULT_MAX_CALLS = 12
 LIMIT_KEYS = {"requests_per_minute": int, "requests_per_hour": int, "pause_seconds": float, "max_pause_seconds": float}
 LOCK_AFTER_FAILURES = 3
+EFFORT_LEVELS = ("low", "medium", "high", "xhigh", "max")
+# JSON `subtype` of a worker that hit a limit -> (word in the cause, config key).
+LIMIT_SUBTYPES = {"error_max_turns": ("turn", "max_turns"), "error_max_budget_usd": ("budget", "max_budget_usd")}
+# Usage line fields -> keys in `modelUsage` and in `usage` of the JSON result.
+TOKEN_FIELDS = (("input", "inputTokens", "input_tokens"), ("output", "outputTokens", "output_tokens"),
+                ("cache_read", "cacheReadInputTokens", "cache_read_input_tokens"),
+                ("cache_write", "cacheCreationInputTokens", "cache_creation_input_tokens"))
 # Providers that talk to an Anthropic-compatible endpoint with their own key (settings: [defaults] for ollama, [gateway]).
 ENDPOINT_PROVIDERS = ("ollama", "gateway")
 DEFAULT_CLAUDE_AUTH_ENV = ["CLAUDE_CODE_OAUTH_TOKEN"]  # subscription token (`claude setup-token`); never an API key
@@ -46,6 +55,8 @@ GATEWAY_KEY_ENV = "FOREMAN_GATEWAY_KEY"  # gateway key variable when no api_key_
 # clean HOME and no token gets "Not logged in". Then every further Claude attempt fails the same way (exit 5).
 CLAUDE_LOGIN_ERROR = re.compile(r"not logged in|please run /login|authentication error|invalid (?:x-)?api[ _-]?key|"
                                 r"oauth token (?:has )?expired|credit balance is too low", re.I)
+# Never in any worker environment: bare mode ignores the subscription login; an inherited turn limit would override ours.
+NEVER_IN_WORKER_ENV = ("CLAUDE_CODE_SIMPLE", "CLAUDE_CODE_MAX_TURNS")
 # Keys that never reach a Claude worker, even with the inherited login.
 NEVER_TO_CLAUDE_WORKER = re.compile(r"^(?:ANTHROPIC_API_KEY|OLLAMA_API_KEY|FOREMAN_GATEWAY_\w+|LLM_GATEWAY_\w+|ITSAPLAN_\w+|LINEAR_\w+|"
                                     r"GITHUB_TOKEN|GH_TOKEN|DISCORD_\w*TOKEN\w*|\w*_FIRE_TOKEN)$")
@@ -219,6 +230,26 @@ def is_positive_number(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0
 
 
+def limit_of(cfg, role, key):
+    """Role setting, else [defaults]; None = no limit."""
+    return cfg["roles"][role].get(key, cfg["defaults"].get(key))
+
+
+def validate_run_limits(where, table):
+    errs = []
+    if "max_turns" in table:
+        v = table["max_turns"]
+        if not isinstance(v, int) or isinstance(v, bool) or v <= 0:
+            errs.append(f"{where} max_turns must be a positive integer, got {v!r}")
+    if "max_budget_usd" in table:
+        v = table["max_budget_usd"]
+        if not is_positive_number(v) or v == float("inf"):
+            errs.append(f"{where} max_budget_usd must be a positive number, got {v!r}")
+    if "effort" in table and table["effort"] not in EFFORT_LEVELS:
+        errs.append(f"{where} effort must be one of {', '.join(EFFORT_LEVELS)}, got {table['effort']!r}")
+    return errs
+
+
 def validate_config(cfg, name="config"):
     """Return a list of problems; empty means valid."""
     errs = []
@@ -250,7 +281,11 @@ def validate_config(cfg, name="config"):
         errs.append('[defaults] claude_login must be "inherit" or "isolated"')
     if "ANTHROPIC_API_KEY" in d.get("claude_auth_env", []):
         errs.append("[defaults] claude_auth_env must not contain ANTHROPIC_API_KEY (subscription only, no API billing)")
+    errs += validate_run_limits("[defaults]", d)
+    if not isinstance(cfg["claude"].get("lean", True), bool):
+        errs.append(f"[claude] lean must be true or false, got {cfg['claude']['lean']!r}")
     for role, r in cfg["roles"].items():
+        errs += validate_run_limits(f"roles.{role}", r)
         who = r.get("who")
         if who not in VALID_WHO:
             errs.append(f"roles.{role}.who must be one of {VALID_WHO}")
@@ -612,6 +647,53 @@ class RunLimits:
         self.fails[provider] = 0
 
 
+# ---------- usage ----------
+
+def _count(v):
+    """A token or turn count, or None for anything else (bool, text, negative, NaN, absurdly large)."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v < 1e15 or v != int(v):
+        return None
+    return int(v)
+
+
+def parse_usage(j):
+    """Usage of one JSON result. `modelUsage` (all models, subagents included) wins over `usage`.
+    A field without data stays None, never 0; without any token data the whole usage is None.
+    A table with only zeros (e.g. a failed login) is no token data."""
+    if not isinstance(j, dict):
+        return None
+    models, plain = j.get("modelUsage"), j.get("usage")
+    for tables, column in (((models.values() if isinstance(models, dict) else ()), 1), ((plain,), 2)):
+        tokens = {}
+        for field in TOKEN_FIELDS:
+            found = [n for n in (_count(t.get(field[column])) for t in tables if isinstance(t, dict)) if n is not None]
+            tokens[field[0]] = sum(found) if found else None
+        if any(tokens.values()):
+            break
+    else:
+        return None
+    cost = j.get("total_cost_usd")
+    valid_cost = isinstance(cost, (int, float)) and not isinstance(cost, bool) and 0 <= cost < 1e9
+    return {**tokens, "cost_usd": float(cost) if valid_cost else None, "turns": _count(j.get("num_turns"))}
+
+
+def usage_line(u):
+    if not u:
+        return "Usage: n/a"
+    show = lambda k: "n/a" if u[k] is None else f"{u[k]:.4f}" if k == "cost_usd" else str(u[k])
+    return "Usage: " + " ".join(f"{k}={show(k)}" for k in (*(f[0] for f in TOKEN_FIELDS), "cost_usd", "turns"))
+
+
+def claude_version(env):
+    """Output of `claude --version`; empty when it cannot be read."""
+    try:
+        p = subprocess.run(["claude", "--version"], env=env, capture_output=True, text=True,
+                           stdin=subprocess.DEVNULL, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    return p.stdout.strip()[:200] if p.returncode == 0 else ""
+
+
 # ---------- one attempt ----------
 
 def run_attempt(role, cfg, body, meta, workdir, fallback=None, skip_rel=()):
@@ -652,6 +734,8 @@ def run_attempt(role, cfg, body, meta, workdir, fallback=None, skip_rel=()):
     v_env = verify_env(meta.get("verify", ""))
     env.update(extra_env(cfg))
     env.update(v_env)
+    for k in NEVER_IN_WORKER_ENV:
+        env.pop(k, None)
     if not readonly:
         names = sorted(set(v_env) | set(extra_env(cfg)))
         if names:
@@ -666,8 +750,23 @@ def run_attempt(role, cfg, body, meta, workdir, fallback=None, skip_rel=()):
             k = m.get("api_key_env")
             if k and k in os.environ and nm in servers:
                 env[k] = os.environ[k]
+        for k in NEVER_IN_WORKER_ENV:
+            env.pop(k, None)
+    lean = []
+    if c.get("lean", True):  # variadic flags: each one is followed by another flag
+        tools = dict.fromkeys(t.split("(", 1)[0].strip() for t in allowed if not t.startswith("mcp__"))
+        lean = ["--strict-mcp-config", "--disable-slash-commands", "--tools", ",".join(tools)]
+    limits = []
+    if limit_of(cfg, role, "max_turns") is not None:
+        limits += ["--max-turns", str(limit_of(cfg, role, "max_turns"))]
+    if provider == "claude":  # list prices and effort levels are meaningless for other providers
+        if limit_of(cfg, role, "max_budget_usd") is not None:
+            limits += ["--max-budget-usd", str(limit_of(cfg, role, "max_budget_usd"))]
+        if limit_of(cfg, role, "effort") is not None:
+            limits += ["--effort", limit_of(cfg, role, "effort")]
+            env.pop("CLAUDE_CODE_EFFORT_LEVEL", None)  # it would override the flag
     cmd = ["claude", "-p", preamble + body, "--model", model, "--output-format", "json",
-           "--permission-mode", c.get("permission_mode", "acceptEdits"), *mcp,
+           "--permission-mode", c.get("permission_mode", "acceptEdits"), *lean, *limits, *mcp,
            "--allowedTools", *allowed, "--disallowedTools", *disallowed]
     t0 = time.time()
     try:
@@ -678,19 +777,28 @@ def run_attempt(role, cfg, body, meta, workdir, fallback=None, skip_rel=()):
         out, err, rc = "", f"timeout after {r.get('timeout', d['timeout_seconds']):g}s", 124
     finally:
         shutil.rmtree(state, ignore_errors=True)
-    result, is_error, denials = out, rc != 0, []
+    result, is_error, denials, usage, reached = out, rc != 0, [], None, None
     try:
         j = json.loads(out)
-        result, is_error = j.get("result", ""), bool(j.get("is_error")) or rc != 0
+    except (json.JSONDecodeError, TypeError, ValueError):
+        j = None
+    if isinstance(j, dict):
+        reached = LIMIT_SUBTYPES.get(str(j.get("subtype")))
+        result, is_error = str(j.get("result") or ""), bool(j.get("is_error")) or rc != 0 or bool(reached)
         denials = [f"{x.get('tool_name', '?')}: {(x.get('tool_input') or {}).get('command') or json.dumps(x.get('tool_input'))}"
                    for x in j.get("permission_denials") or [] if isinstance(x, dict)]
-    except (json.JSONDecodeError, TypeError):
-        pass
-    infra = provider in ENDPOINT_PROVIDERS and is_error and (rc == 124 or bool(INFRA_ERROR.search(f"{result}\n{err}")))
-    login = provider == "claude" and is_error and bool(CLAUDE_LOGIN_ERROR.search(f"{result}\n{err}"))
+        usage = parse_usage(j)
+        if usage and provider != "claude":
+            usage["cost_usd"] = None  # Claude list prices do not apply
+    infra = (provider in ENDPOINT_PROVIDERS and is_error and not reached
+             and (rc == 124 or bool(INFRA_ERROR.search(f"{result}\n{err}"))))
+    login = provider == "claude" and is_error and not reached and bool(CLAUDE_LOGIN_ERROR.search(f"{result}\n{err}"))
     ok, verify_log, cause = not is_error, "", ""
-    if login:
-        cause = "Claude worker not logged in (no session login and no CLAUDE_CODE_OAUTH_TOKEN), see stderr"
+    if reached:
+        value = limit_of(cfg, role, reached[1])
+        cause = f"{reached[0]} limit reached" + ("" if value is None else f" ({reached[1]}={value})")
+    elif login:
+        cause = "Claude worker not logged in (no session login and no CLAUDE_CODE_OAUTH_TOKEN), see stderr (bare mode does not use the subscription login)"
     elif rc == 124:
         cause = f"timeout after {r.get('timeout', d['timeout_seconds']):g}s"
     elif infra:
@@ -706,11 +814,16 @@ def run_attempt(role, cfg, body, meta, workdir, fallback=None, skip_rel=()):
             cause = f"verify red (exit {v.returncode}), worker instance itself without error"
     m = lambda s: mask_secrets(s, secrets)
     return {"role": role, "model": f"{provider}/{model}", "ok": ok, "rc": rc, "infra": infra, "login": login, "cause": cause,
+            "limit": bool(reached), "usage": usage,
             "denials": [m(x)[:300] for x in denials], "fallback": bool(fallback), "seconds": round(time.time() - t0),
             "result": m(result).strip(), "stderr": m(err).strip()[-1500:], "verify": m(verify_log).strip()}
 
 
 # ---------- main ----------
+
+def quote_headings(text):
+    """Worker-controlled text for the written files: a line that scripts/lib/measure.mjs would read is quoted with "> "."""
+    return "\n".join("> " + l if l.startswith(("## Attempt ", "Usage: ")) else l for l in str(text).splitlines())
 
 def resolve(cfg, role, no_escalate):
     chain = [role] + ([] if no_escalate else cfg["escalation"].get(role, []))
@@ -719,11 +832,16 @@ def resolve(cfg, role, no_escalate):
 
 def describe(cfg, chain):
     lines = []
+    lean = "on" if cfg["claude"].get("lean", True) else "off"
     for r in chain:
         fb = fallback_of(cfg, r)
         lines.append(f"  {r}: provider={provider_of(cfg, r)} model={model_of(cfg, r)}"
                      f"{' readonly' if cfg['roles'][r].get('readonly') else ''}"
-                     f"{' fallback=' + fb if fb else ''}")
+                     f"{' fallback=' + fb if fb else ''}"
+                     f" lean={lean}"
+                     + "".join(f" {k}={'-' if limit_of(cfg, r, k) is None else limit_of(cfg, r, k)}"
+                               for k in ("max_turns", "max_budget_usd", "effort"))
+                     + (" (budget and effort: Claude fallback only)" if provider_of(cfg, r) in ENDPOINT_PROVIDERS else ""))
     return lines
 
 
@@ -824,6 +942,7 @@ def main(argv=None):
         attempts.append(res)
         print(f"   {'OK' if res['ok'] else 'FAILED'} ({res['seconds']}s, rc={res['rc']})"
               + (f" - cause: {res['cause']}" if not res["ok"] and res["cause"] else ""))
+        print(f"   {usage_line(res['usage'])}", flush=True)
         if not res["ok"]:
             failed_models.add(res["model"])
         return res
@@ -836,7 +955,7 @@ def main(argv=None):
         res = attempt(r, body_r, fallback)
         if res["ok"]:
             limits.success("claude")
-        elif not res["login"] and not res["verify"] and INFRA_ERROR.search(f"{res['result']}\n{res['stderr']}"):
+        elif not res["login"] and not res["limit"] and not res["verify"] and INFRA_ERROR.search(f"{res['result']}\n{res['stderr']}"):
             pause = limits.failure("claude", res["cause"])
             if pause is not None:
                 if more:
@@ -901,7 +1020,7 @@ def main(argv=None):
                 claude_login_failed = True
             if res["ok"]:
                 break
-            prev = (res["verify"] or res["result"] or res["stderr"])[-1500:]
+            prev = (res["verify"] or res["result"] or res["stderr"] or res["cause"])[-1500:]
     except CallLimitReached:
         call_limit = f"call limit reached ({limits.calls} calls)"
 
@@ -917,7 +1036,7 @@ def main(argv=None):
     status = "DONE" if ok else (f"FAILED - {call_limit}" if call_limit else "FAILED - the session takes over")
     lines = [f"# Result: {task_path.name}", "", f"Status: **{status}**", ""]
     if findings:
-        lines += ["## Findings", ""] + [f"- {f}" for f in findings] + [""]
+        lines += ["## Findings", ""] + [quote_headings(f"- {f}") for f in findings] + [""]
     limit_lines = ["## Limits and locks", "", f"Calls: {limits.calls} of {limits.max_calls}",
                    *[f"- {pv}: locked for this run: {why}" for pv, why in limits.locks.items()],
                    *[f"- {pv}: paused {sec:g}s before retry" for pv, sec in limits.pauses], ""]
@@ -928,18 +1047,20 @@ def main(argv=None):
         tag = ", fallback after provider outage" if x["fallback"] else ""
         short = x["result"] if len(x["result"]) <= 1500 else x["result"][:1500] + f"\n... (full report: {report.name})"
         lines += [f"## Attempt {i}: {x['role']} ({x['model']}{tag}) - {'ok' if x['ok'] else 'failed'}, {x['seconds']}s", "",
-                  *([f"Cause: {x['cause']}", ""] if x["cause"] and not x["ok"] else []),
-                  "Answer:", "", short or "(empty)", ""]
+                  usage_line(x["usage"]), "",
+                  *([quote_headings(f"Cause: {x['cause']}"), ""] if x["cause"] and not x["ok"] else []),
+                  "Answer:", "", quote_headings(short) or "(empty)", ""]
         if x["denials"]:
-            lines += ["Denied tool calls (permission check):", ""] + [f"- `{q}`" for q in x["denials"]] + [""]
+            lines += ["Denied tool calls (permission check):", ""] + [quote_headings(f"- `{q}`") for q in x["denials"]] + [""]
         if x["verify"]:
-            lines += ["Acceptance check (verify):", "", "```", x["verify"], "```", ""]
+            lines += ["Acceptance check (verify):", "", "```", quote_headings(x["verify"]), "```", ""]
         if x["stderr"] and not x["ok"]:
-            lines += ["stderr (end):", "", "```", x["stderr"], "```", ""]
+            lines += ["stderr (end):", "", "```", quote_headings(x["stderr"]), "```", ""]
     out.write_text("\n".join(lines))
     rep = [f"# Full worker report: {task_path.name}", ""] + limit_lines
     for i, x in enumerate(attempts, 1):
-        rep += [f"## Attempt {i}: {x['role']} ({x['model']})", "", x["result"] or "(empty)", ""]
+        rep += [f"## Attempt {i}: {x['role']} ({x['model']})", "", usage_line(x["usage"]), "",
+                quote_headings(x["result"]) or "(empty)", ""]
     report.write_text("\n".join(rep))
     print(f"result: {out}\nreport: {report}")
     for f in findings:
@@ -950,6 +1071,9 @@ def main(argv=None):
     if not ok and claude_login_failed:
         print("Claude workers are not logged in -> hand this task file to a subagent of the session "
               "(model per role), see foreman-delegation, exit code 5.", file=sys.stderr)
+        version = mask_secrets(claude_version(verify_environment(cfg)), secret_values(cfg))
+        print("Another possible cause: bare mode does not use the subscription login (claude --version: "
+              f"{version or 'not readable'}).", file=sys.stderr)
         return 5
     if not ok:
         print("All steps failed -> the session takes over the task.", file=sys.stderr)
