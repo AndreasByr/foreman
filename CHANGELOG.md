@@ -5,10 +5,13 @@
 ### New
 
 - **Warning when the gateway login expires.** New `dispatcher/gateway-check.sh` (hourly, cron line in `crontab.example`) sends one 1-token request per `task-*` alias and writes the heartbeat `gateway`. The existing watcher alarms on `error` (alias, HTTP status, short reason) or when the check stops running (`heartbeat.limits_minutes.gateway`). Before, an expired upstream login such as the ChatGPT route was hidden by the Claude fallback. Optional `gateway` block in the dispatcher `config.json`; nothing changes without the cron line.
+- **Worker usage is measured, and workers start lean with a turn limit.** The delegation wrapper now writes one `Usage:` line per attempt (tokens, cache, estimated cost at list price, turns) into the result and report file, and `node scripts/measure.mjs` sums them per role and model in `docs/metrics.md`; attempts without data are counted separately, never as zero. Workers start without skills, without MCP servers outside `[mcp.*]` and with only the built-in tools named in `allowed_tools` (`[claude] lean`, default on); in a test against a fake API the request of a worker shrank from about 53 KB to 19 KB. New optional settings in `[defaults]` and per role: `max_turns` (shipped with 100), `max_budget_usd` and `effort`; a reached limit is named as the cause. Bare mode of Claude Code does not use the subscription login, so `CLAUDE_CODE_SIMPLE` never reaches a worker and exit code 5 names it as a possible cause.
 
 ### Upgrade
-- Files: dispatcher update required: `dispatcher/gateway-check.sh`, `dispatcher/gateway-check.mjs`, updated `dispatcher/README.md`, `config.example.json`, `crontab.example`. No project files change.
+- Files: dispatcher update required: `dispatcher/gateway-check.sh`, `dispatcher/gateway-check.mjs`, updated `dispatcher/README.md`, `config.example.json`, `crontab.example`. The gateway check changes no project files.
 - Steps: pull the foreman checkout on the dispatcher machine, add the cron line from `crontab.example` and `heartbeat.limits_minutes.gateway` in `config.json`. Only for projects with a LiteLLM gateway.
+- Files: `./install.sh <project> --update` replaces `tools/delegate/run_task.py`, its test and README, and `scripts/lib/measure.mjs`; read the dry-run list first.
+- Steps: if your workers used servers from `.mcp.json`, skills, or tools allowed only in the project settings, move the servers to `[mcp.*]` and the tools to `allowed_tools` in `tools/delegate/config.toml`, or set `[claude] lean = false`. Add `max_turns = 100` to `[defaults]` if your `config.toml` is kept.
 - Optional: the `gateway` block in `config.json` (`aliases`, `timeout_seconds`, variable names). `pass_env`, `webhook_format` and `mainAutoMerge` stay as before.
 
 ## 0.2.13 (2026-12-14)

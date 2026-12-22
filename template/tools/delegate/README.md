@@ -93,6 +93,8 @@ subagents when the worker reports them per model. The cost is an estimate at lis
 With `[claude] lean = true` (default) a worker starts without skills and slash commands, loads only the MCP servers from
 `[mcp.*]`, and has only the built-in tools named in `allowed_tools`. Project settings such as hooks still load.
 `lean = false` starts workers with everything the session has configured.
+A project whose workers used servers from `.mcp.json`, skills, or tools allowed only in project settings moves the servers
+to `[mcp.*]` and the tools to `allowed_tools`, or sets `lean = false`.
 
 ## Turn, budget and effort limits
 

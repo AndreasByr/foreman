@@ -22,7 +22,7 @@ Limits: optional [limits] / [limits.<provider>] settings cap calls per run and p
 pause and retry on 429-style failures, and lock a provider for the rest of the run after 3 failures in a row.
 Reaching max_calls_per_run stops the whole run with exit code 1.
 """
-import argparse, fnmatch, hashlib, json, math, os, re, shlex, shutil, subprocess, sys, tempfile, time, tomllib
+import argparse, fnmatch, hashlib, json, os, re, shlex, shutil, subprocess, sys, tempfile, time, tomllib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -55,6 +55,8 @@ GATEWAY_KEY_ENV = "FOREMAN_GATEWAY_KEY"  # gateway key variable when no api_key_
 # clean HOME and no token gets "Not logged in". Then every further Claude attempt fails the same way (exit 5).
 CLAUDE_LOGIN_ERROR = re.compile(r"not logged in|please run /login|authentication error|invalid (?:x-)?api[ _-]?key|"
                                 r"oauth token (?:has )?expired|credit balance is too low", re.I)
+# Never in any worker environment: bare mode ignores the subscription login; an inherited turn limit would override ours.
+NEVER_IN_WORKER_ENV = ("CLAUDE_CODE_SIMPLE", "CLAUDE_CODE_MAX_TURNS")
 # Keys that never reach a Claude worker, even with the inherited login.
 NEVER_TO_CLAUDE_WORKER = re.compile(r"^(?:ANTHROPIC_API_KEY|OLLAMA_API_KEY|FOREMAN_GATEWAY_\w+|LLM_GATEWAY_\w+|ITSAPLAN_\w+|LINEAR_\w+|"
                                     r"GITHUB_TOKEN|GH_TOKEN|DISCORD_\w*TOKEN\w*|\w*_FIRE_TOKEN)$")
@@ -656,7 +658,8 @@ def _count(v):
 
 def parse_usage(j):
     """Usage of one JSON result. `modelUsage` (all models, subagents included) wins over `usage`.
-    A field without data stays None, never 0; without any token data the whole usage is None."""
+    A field without data stays None, never 0; without any token data the whole usage is None.
+    A table with only zeros (e.g. a failed login) is no token data."""
     if not isinstance(j, dict):
         return None
     models, plain = j.get("modelUsage"), j.get("usage")
@@ -665,7 +668,7 @@ def parse_usage(j):
         for field in TOKEN_FIELDS:
             found = [n for n in (_count(t.get(field[column])) for t in tables if isinstance(t, dict)) if n is not None]
             tokens[field[0]] = sum(found) if found else None
-        if any(v is not None for v in tokens.values()):
+        if any(tokens.values()):
             break
     else:
         return None
@@ -731,7 +734,8 @@ def run_attempt(role, cfg, body, meta, workdir, fallback=None, skip_rel=()):
     v_env = verify_env(meta.get("verify", ""))
     env.update(extra_env(cfg))
     env.update(v_env)
-    env.pop("CLAUDE_CODE_SIMPLE", None)  # bare mode ignores the subscription login
+    for k in NEVER_IN_WORKER_ENV:
+        env.pop(k, None)
     if not readonly:
         names = sorted(set(v_env) | set(extra_env(cfg)))
         if names:
@@ -746,7 +750,8 @@ def run_attempt(role, cfg, body, meta, workdir, fallback=None, skip_rel=()):
             k = m.get("api_key_env")
             if k and k in os.environ and nm in servers:
                 env[k] = os.environ[k]
-        env.pop("CLAUDE_CODE_SIMPLE", None)
+        for k in NEVER_IN_WORKER_ENV:
+            env.pop(k, None)
     lean = []
     if c.get("lean", True):  # variadic flags: each one is followed by another flag
         tools = dict.fromkeys(t.split("(", 1)[0].strip() for t in allowed if not t.startswith("mcp__"))
@@ -790,7 +795,8 @@ def run_attempt(role, cfg, body, meta, workdir, fallback=None, skip_rel=()):
     login = provider == "claude" and is_error and not reached and bool(CLAUDE_LOGIN_ERROR.search(f"{result}\n{err}"))
     ok, verify_log, cause = not is_error, "", ""
     if reached:
-        cause = f"{reached[0]} limit reached ({reached[1]}={limit_of(cfg, role, reached[1])})"
+        value = limit_of(cfg, role, reached[1])
+        cause = f"{reached[0]} limit reached" + ("" if value is None else f" ({reached[1]}={value})")
     elif login:
         cause = "Claude worker not logged in (no session login and no CLAUDE_CODE_OAUTH_TOKEN), see stderr (bare mode does not use the subscription login)"
     elif rc == 124:
@@ -814,6 +820,10 @@ def run_attempt(role, cfg, body, meta, workdir, fallback=None, skip_rel=()):
 
 
 # ---------- main ----------
+
+def quote_headings(text):
+    """Worker-controlled text for the written files: a line that scripts/lib/measure.mjs would read is quoted with "> "."""
+    return "\n".join("> " + l if l.startswith(("## Attempt ", "Usage: ")) else l for l in str(text).splitlines())
 
 def resolve(cfg, role, no_escalate):
     chain = [role] + ([] if no_escalate else cfg["escalation"].get(role, []))
@@ -1026,7 +1036,7 @@ def main(argv=None):
     status = "DONE" if ok else (f"FAILED - {call_limit}" if call_limit else "FAILED - the session takes over")
     lines = [f"# Result: {task_path.name}", "", f"Status: **{status}**", ""]
     if findings:
-        lines += ["## Findings", ""] + [f"- {f}" for f in findings] + [""]
+        lines += ["## Findings", ""] + [quote_headings(f"- {f}") for f in findings] + [""]
     limit_lines = ["## Limits and locks", "", f"Calls: {limits.calls} of {limits.max_calls}",
                    *[f"- {pv}: locked for this run: {why}" for pv, why in limits.locks.items()],
                    *[f"- {pv}: paused {sec:g}s before retry" for pv, sec in limits.pauses], ""]
@@ -1038,19 +1048,19 @@ def main(argv=None):
         short = x["result"] if len(x["result"]) <= 1500 else x["result"][:1500] + f"\n... (full report: {report.name})"
         lines += [f"## Attempt {i}: {x['role']} ({x['model']}{tag}) - {'ok' if x['ok'] else 'failed'}, {x['seconds']}s", "",
                   usage_line(x["usage"]), "",
-                  *([f"Cause: {x['cause']}", ""] if x["cause"] and not x["ok"] else []),
-                  "Answer:", "", short or "(empty)", ""]
+                  *([quote_headings(f"Cause: {x['cause']}"), ""] if x["cause"] and not x["ok"] else []),
+                  "Answer:", "", quote_headings(short) or "(empty)", ""]
         if x["denials"]:
-            lines += ["Denied tool calls (permission check):", ""] + [f"- `{q}`" for q in x["denials"]] + [""]
+            lines += ["Denied tool calls (permission check):", ""] + [quote_headings(f"- `{q}`") for q in x["denials"]] + [""]
         if x["verify"]:
-            lines += ["Acceptance check (verify):", "", "```", x["verify"], "```", ""]
+            lines += ["Acceptance check (verify):", "", "```", quote_headings(x["verify"]), "```", ""]
         if x["stderr"] and not x["ok"]:
-            lines += ["stderr (end):", "", "```", x["stderr"], "```", ""]
+            lines += ["stderr (end):", "", "```", quote_headings(x["stderr"]), "```", ""]
     out.write_text("\n".join(lines))
     rep = [f"# Full worker report: {task_path.name}", ""] + limit_lines
     for i, x in enumerate(attempts, 1):
         rep += [f"## Attempt {i}: {x['role']} ({x['model']})", "", usage_line(x["usage"]), "",
-                x["result"] or "(empty)", ""]
+                quote_headings(x["result"]) or "(empty)", ""]
     report.write_text("\n".join(rep))
     print(f"result: {out}\nreport: {report}")
     for f in findings:
