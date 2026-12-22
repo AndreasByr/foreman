@@ -12,6 +12,9 @@ const ATTEMPT = /^## Attempt \d+: (\S+) \((.+?)\) - (ok|failed)/;
 // A worker answer inside a result file could contain a fake heading, so only these forms count.
 const ROLE_FORM = /^[a-z_]+$/;
 const MODEL_FORM = /^[A-Za-z0-9._:-]+\/[A-Za-z0-9._:/-]+$/;
+// Only the line directly after an attempt heading counts (blank lines between are fine).
+const USAGE = /^Usage: input=(\d{1,15}|n\/a) output=(\d{1,15}|n\/a) cache_read=(\d{1,15}|n\/a) cache_write=(\d{1,15}|n\/a) cost_usd=(\d{1,9}\.\d{4}|n\/a) turns=(\d{1,15}|n\/a)$/;
+const USAGE_KEYS = ["input", "output", "cacheRead", "cacheWrite", "costUsd", "turns"];
 // Result file names are shown in gaps only when they are plain; otherwise a generic text is used.
 const PLAIN_NAME = /^[A-Za-z0-9._-]{1,80}$/;
 
@@ -92,6 +95,32 @@ function sortKeys(obj) {
   return Object.fromEntries(Object.keys(obj).sort().map((k) => [k, obj[k]]));
 }
 
+/** Adds one usage line to its role/model group; a value that is n/a is not added. */
+function addUsage(group, m) {
+  group.measured++;
+  USAGE_KEYS.forEach((key, i) => {
+    if (m[i + 1] === "n/a") group.missing.add(key);
+    else group[key] = (group[key] ?? 0) + Number(m[i + 1]);
+  });
+}
+
+/** Sorted role -> model -> sums. Partly missing values are reported in `gaps`; cost of other providers is never there. */
+function usageTable(groups, gaps) {
+  const out = {};
+  for (const role of Object.keys(groups).sort()) {
+    out[role] = {};
+    for (const model of Object.keys(groups[role]).sort()) {
+      const { missing, ...sums } = groups[role][model];
+      const partial = (key) => missing.has(key) && sums[key] !== null;
+      if (USAGE_KEYS.slice(0, 4).some(partial)) gaps.push(`${role} ${model}: token counts missing for some attempts, sum incomplete`);
+      if (partial("costUsd")) gaps.push(`${role} ${model}: cost missing for some attempts, sum incomplete`);
+      if (sums.costUsd !== null) sums.costUsd = Math.round(sums.costUsd * 10000) / 10000;
+      out[role][model] = sums;
+    }
+  }
+  return out;
+}
+
 /**
  * Collect measurements for the period [since, until] (inclusive, UTC).
  * Throws only for an invalid since/until ("invalid date ...") or since > until ("since is after until").
@@ -151,6 +180,8 @@ export function collect(opts = {}) {
   let attempts = 0;
   let fallbacks = 0;
   const models = {};
+  const usage = {};
+  let attemptsWithoutUsage = 0;
   if (!existsSync(resultsDir)) gaps.push(`worker result files not found (${shownDir(root, resultsDir)})`);
   else {
     const files = listDir(resultsDir).filter((d) => d.isFile() && d.name.endsWith(".result.md")).map((d) => d.name).sort();
@@ -163,8 +194,9 @@ export function collect(opts = {}) {
       const text = readText(file);
       let count = 0;
       let ignored = 0;
-      for (const line of text === null ? [] : text.split(/\r?\n/)) {
-        const m = line.match(ATTEMPT);
+      const lines = text === null ? [] : text.split(/\r?\n/);
+      for (let i = 0; i < lines.length; i++) {
+        const m = lines[i].match(ATTEMPT);
         if (!m) continue;
         const fallback = m[2].endsWith(tag);
         const model = fallback ? m[2].slice(0, -tag.length) : m[2];
@@ -174,6 +206,12 @@ export function collect(opts = {}) {
         if (fallback) fallbacks++;
         const role = (models[m[1]] ??= {});
         role[model] = (role[model] ?? 0) + 1;
+        let next = i + 1;
+        while (next < lines.length && !lines[next].trim()) next++;
+        const u = lines[next]?.match(USAGE);
+        if (!u || u.slice(1, 5).every((v) => v === "n/a")) { attemptsWithoutUsage++; continue; }
+        const byModel = (usage[m[1]] ??= {});
+        addUsage((byModel[model] ??= { ...Object.fromEntries(USAGE_KEYS.map((k) => [k, null])), measured: 0, missing: new Set() }), u);
       }
       const shown = PLAIN_NAME.test(name) ? name : "a result file";
       if (ignored) gaps.push(`${shown}: attempt heading with unexpected form ignored`);
@@ -183,6 +221,7 @@ export function collect(opts = {}) {
 
   const modelsByRole = {};
   for (const r of Object.keys(models).sort()) modelsByRole[r] = sortKeys(models[r]);
+  const usageByRole = usageTable(usage, gaps);
   return {
     period: { since: new Date(since).toISOString(), until: new Date(until).toISOString() },
     units,
@@ -191,6 +230,8 @@ export function collect(opts = {}) {
     attempts,
     fallbacks,
     modelsByRole,
+    usageByRole,
+    attemptsWithoutUsage,
     gaps,
   };
 }
@@ -243,6 +284,18 @@ export function render(data, { generatedAt } = {}) {
     for (const [role, models] of Object.entries(data.modelsByRole)) {
       for (const [model, n] of Object.entries(models)) out.push(`| ${role} | ${model} | ${n} |`);
     }
+  }
+
+  if (data.attempts) {
+    out.push("", "## Verbrauch je Rolle");
+    const rows = Object.entries(data.usageByRole).flatMap(([role, models]) => Object.entries(models).map(([model, u]) =>
+      `| ${role} | ${model} | ${u.measured} | ${u.input ?? "n/a"} | ${u.output ?? "n/a"} | ${u.cacheRead ?? "n/a"} | ${u.cacheWrite ?? "n/a"} | ${u.costUsd === null ? "n/a" : u.costUsd.toFixed(4)} |`));
+    if (!rows.length) out.push("Keine Verbrauchsdaten vorhanden.");
+    else {
+      out.push("| Rolle | Modell | Gemessene Versuche | Input | Output | Cache gelesen | Cache geschrieben | Kosten USD (geschätzt, Listenpreis) |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |", ...rows);
+    }
+    out.push("", `Ohne Verbrauchsdaten: ${data.attemptsWithoutUsage}`);
   }
 
   out.push("", "## Lücken");

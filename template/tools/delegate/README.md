@@ -80,6 +80,27 @@ A provider is locked after 3 failures in a row. The lock lasts only for the rest
 The ledger (`ledger_file`, default `tasks/.limits.json`) records only the call times per provider.
 Per-role timeout: a role can set `timeout = <seconds>` in its `[roles.<name>]` block; without it the global `timeout_seconds` from `[defaults]` applies. An attempt that runs out reports the cause `timeout after <N>s`. A value of 0 or below is rejected with exit 2.
 
+## Usage
+
+Every attempt, also a failed one, has one line under its heading in the result and report file and on stdout:
+`Usage: input=<n> output=<n> cache_read=<n> cache_write=<n> cost_usd=<0.0000|n/a> turns=<n|n/a>`.
+A value the worker did not report is `n/a`; without any token data the line is `Usage: n/a`. Token counts include
+subagents when the worker reports them per model. The cost is an estimate at list price, not a bill, and is `n/a` for
+`ollama` and `gateway`. `node scripts/measure.mjs` sums the lines per role and model.
+
+## Lean start
+
+With `[claude] lean = true` (default) a worker starts without skills and slash commands, loads only the MCP servers from
+`[mcp.*]`, and has only the built-in tools named in `allowed_tools`. Project settings such as hooks still load.
+`lean = false` starts workers with everything the session has configured.
+
+## Turn, budget and effort limits
+
+`max_turns` (positive integer), `max_budget_usd` (positive number) and `effort` (`low`, `medium`, `high`, `xhigh`, `max`)
+are optional in `[defaults]` and per role; the role wins, unset means no flag. `max_budget_usd` and `effort` apply only to
+Claude attempts, fallbacks included. A set `effort` removes `CLAUDE_CODE_EFFORT_LEVEL` from the worker environment.
+An attempt that reaches a limit fails with `turn limit reached` or `budget limit reached` and escalates like any failed task.
+
 ## Claude login of workers
 
 Claude workers reuse the login of the running session (`claude_login = "inherit"`, the default). This is required in Claude Code cloud sessions and routines: the login belongs to the session, so a worker with a clean `HOME` and no token fails with "Not logged in". Keys of other providers, trackers and tokens (`ANTHROPIC_API_KEY`, `OLLAMA_API_KEY`, `FOREMAN_GATEWAY_KEY`, `FOREMAN_GATEWAY_URL`, `ITSAPLAN_*`, `LINEAR_*`, `GITHUB_TOKEN`, `*_FIRE_TOKEN`, Discord tokens) are stripped either way.
@@ -89,3 +110,7 @@ The gateway variables never reach Claude workers.
 `claude_login = "isolated"` gives workers a clean `HOME`; then only `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`) logs them in. `ANTHROPIC_API_KEY` is rejected: subscription only.
 
 If a Claude worker still cannot log in, the wrapper stops all further Claude attempts and exits with code 5. The session then gives the same task file to one of its own subagents (model of the role), which runs on the session's login.
+
+Bare mode (`claude --bare`) does not use the subscription login. The wrapper never passes `--bare` and removes
+`CLAUDE_CODE_SIMPLE` from every worker environment. The exit 5 message shows the output of `claude --version`, because a
+newer Claude Code version may change the default.
