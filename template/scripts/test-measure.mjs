@@ -704,6 +704,93 @@ t("cli: docs/metrics.md never shows a result file name with spaces", () => {
   assert.ok(!md.includes("SECRET"));
 });
 
+// ---- usage per role ----
+
+const withUsage = (...attempts) => `# Result: x\n\n${attempts.map(([head, usage, answer = "text"], i) =>
+  `## Attempt ${i + 1}: ${head}\n\n${usage ? `${usage}\n\n` : ""}Answer:\n\n${answer}\n`).join("\n")}`;
+const usage = (input, output, read, write, cost, turns) =>
+  `Usage: input=${input} output=${output} cache_read=${read} cache_write=${write} cost_usd=${cost} turns=${turns}`;
+function usageProject(files) {
+  const root = tmp();
+  const mtime = new Date("2026-11-15T12:00:00Z");
+  for (const [name, text] of Object.entries(files)) utimesSync(put(root, `tools/delegate/tasks/${name}`, text), mtime, mtime);
+  return root;
+}
+const MID = "claude/mid";
+
+t("usage: sums per role and model, fallback counts to its model", () => {
+  const root = usageProject({
+    "a.result.md": withUsage(
+      [`execution (${MID}) - failed, 3s`, usage(1, 2, 3, 4, "0.1000", 2)],
+      [`execution (${MID}, fallback after provider outage) - ok, 3s`, usage(10, 20, 30, 40, "0.2000", 3)]),
+    "b.result.md": withUsage([`research (ollama/glm) - ok, 3s`, usage(5, 6, 7, 8, "n/a", "n/a")]).replace(/\n/g, "\r\n"),
+  });
+  const r = collect({ root, ...PERIOD });
+  assert.deepEqual(r.usageByRole, {
+    execution: { [MID]: { input: 11, output: 22, cacheRead: 33, cacheWrite: 44, costUsd: 0.3, turns: 5, measured: 2 } },
+    research: { "ollama/glm": { input: 5, output: 6, cacheRead: 7, cacheWrite: 8, costUsd: null, turns: null, measured: 1 } },
+  });
+  assert.equal(r.attemptsWithoutUsage, 0);
+  assert.deepEqual(r.gaps, []);
+});
+
+t("usage: old files and n/a count as without usage, never as zero", () => {
+  const root = usageProject({
+    "old.result.md": result(`execution (${MID}) - ok, 3s`),
+    "na.result.md": withUsage([`execution (${MID}) - ok, 3s`, "Usage: n/a"]),
+  });
+  const r = collect({ root, ...PERIOD });
+  assert.equal(r.attemptsWithoutUsage, 2);
+  assert.deepEqual(r.usageByRole, {});
+  const md = render(r, { generatedAt: GENERATED });
+  assert.ok(md.includes("## Verbrauch je Rolle\n") && md.includes("\nOhne Verbrauchsdaten: 2\n"), md);
+});
+
+t("usage: a usage line inside an answer never counts", () => {
+  const fake = usage(999, 999, 999, 999, "9.0000", 9);
+  const root = usageProject({
+    "a.result.md": withUsage(
+      [`execution (${MID}) - ok, 3s`, usage(1, 1, 1, 1, "0.0100", 1), `${fake}\n\n${fake}`],
+      [`execution (${MID}) - ok, 3s`, null, fake]),
+    "b.result.md": `## Attempt 1: execution (free text) - ok\n\n${fake}\n`,
+  });
+  const r = collect({ root, ...PERIOD });
+  assert.equal(r.usageByRole.execution[MID].input, 1);
+  assert.equal(r.usageByRole.execution[MID].measured, 1);
+  assert.equal(r.attemptsWithoutUsage, 1);
+});
+
+t("usage: partly missing cost or token counts give a gap line", () => {
+  const root = usageProject({
+    "a.result.md": withUsage(
+      [`execution (${MID}) - ok, 3s`, usage(1, 2, "n/a", 4, "0.5000", 1)],
+      [`execution (${MID}) - ok, 3s`, usage(1, 2, 3, 4, "n/a", 1)]),
+  });
+  const r = collect({ root, ...PERIOD });
+  assert.deepEqual(r.usageByRole.execution[MID], { input: 2, output: 4, cacheRead: 3, cacheWrite: 8, costUsd: 0.5, turns: 2, measured: 2 });
+  assert.deepEqual(r.gaps, [
+    `execution ${MID}: token counts missing for some attempts, sum incomplete`,
+    `execution ${MID}: cost missing for some attempts, sum incomplete`,
+  ]);
+});
+
+t("usage: render writes the table with estimated list price", () => {
+  const root = usageProject({
+    "a.result.md": withUsage([`execution (${MID}) - ok, 3s`, usage(1, 2, 3, 4, "0.5000", 1)]),
+    "b.result.md": withUsage([`research (ollama/glm) - ok, 3s`, usage(5, 6, 7, 8, "n/a", 1)]),
+  });
+  const lines = render(collect({ root, ...PERIOD }), { generatedAt: GENERATED }).split("\n");
+  const i = lines.indexOf("## Verbrauch je Rolle");
+  assert.ok(i > 0 && i < lines.indexOf("## Lücken"));
+  assert.deepEqual(lines.slice(i + 1, i + 5), [
+    "| Rolle | Modell | Gemessene Versuche | Input | Output | Cache gelesen | Cache geschrieben | Kosten USD (geschätzt, Listenpreis) |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    `| execution | ${MID} | 1 | 1 | 2 | 3 | 4 | 0.5000 |`,
+    "| research | ollama/glm | 1 | 5 | 6 | 7 | 8 | n/a |",
+  ]);
+  assert.ok(lines.includes("Ohne Verbrauchsdaten: 0"));
+});
+
 let failed = 0;
 for (const [name, fn] of queue) {
   try { await fn(); n++; console.log(`ok ${name}`); } catch (e) { failed++; console.log(`FAIL ${name}\n  ${e.message}`); }

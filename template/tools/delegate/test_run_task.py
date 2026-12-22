@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Plain tests, no pytest: python3 test_run_task.py"""
-import importlib.util, os, subprocess, sys, tempfile, time, traceback
+import importlib.util, json, os, subprocess, sys, tempfile, time, traceback
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -177,10 +177,12 @@ def test_claude_worker_not_logged_in_exit_5():
     with tempfile.TemporaryDirectory() as t:
         t = Path(t)
         args = setup(t, "---\nrole: execution\n---\nx\n")
-        env = _fake_claude(t, 'echo "count" >> "$(dirname "$0")/calls"; echo "Not logged in · Please run /login" >&2; exit 1\n')
+        env = _fake_claude(t, 'if [ "$1" = "--version" ]; then echo "9.9.9 (fake)"; exit 0; fi; '
+                              'echo "count" >> "$(dirname "$0")/calls"; echo "Not logged in · Please run /login" >&2; exit 1\n')
         p = subprocess.run([sys.executable, str(HERE / "run_task.py"), *args], capture_output=True, text=True, cwd=t, env=env)
         assert p.returncode == 5, (p.returncode, p.stdout, p.stderr)
         assert "subagent" in p.stderr, p.stderr
+        assert "bare mode" in p.stderr and "subscription login" in p.stderr and "9.9.9 (fake)" in p.stderr, p.stderr
         assert (t / "bin" / "calls").read_text().count("count") == 1, "no second Claude attempt after a login failure"
         assert "not logged in" in (t / "t.result.md").read_text().lower()
 
@@ -889,6 +891,207 @@ def test_worker_prompt_reaches_the_worker_with_the_rules():
             sent = (t / "bin" / "prompt.txt").read_text()
             for needle in ("existence and permissions", ".claude/"):
                 assert needle in sent, (role, needle, sent)
+
+
+# ---------------------------------------------------------------- usage, lean start, limits
+
+USAGE_FULL = {
+    "result": "done", "is_error": False, "total_cost_usd": 0.12345, "num_turns": 7,
+    "usage": {"input_tokens": 1, "output_tokens": 1, "cache_read_input_tokens": 1, "cache_creation_input_tokens": 1},
+    "modelUsage": {"a": {"inputTokens": 10, "outputTokens": 20, "cacheReadInputTokens": 30, "cacheCreationInputTokens": 40},
+                   "b": {"inputTokens": 1, "outputTokens": 2, "cacheReadInputTokens": 3, "cacheCreationInputTokens": 4}},
+}
+FULL_LINE = "Usage: input=11 output=22 cache_read=33 cache_write=44 cost_usd=0.1235 turns=7"
+
+
+def _json_script(payload, rc=0):
+    return ('d="$(dirname "$0")"\nfor a in "$@"; do printf \'%s\\0\' "$a"; done > "$d/args"\nenv > "$d/env.txt"\n'
+            f"cat <<'JSON'\n{json.dumps(payload)}\nJSON\nexit {rc}\n")
+
+
+def _args(t):
+    return (t / "bin" / "args").read_text().split("\0")[:-1]
+
+
+def _after(args, flag):
+    return args[args.index(flag) + 1]
+
+
+def _one(t, payload, role="execution", cfg=CONFIG, rc=0, env_extra=None):
+    (t / "config.toml").write_text(cfg)
+    (t / "t.md").write_text(f"---\nrole: {role}\n---\nx\n")
+    env = _fake_claude(t, _json_script(payload, rc))
+    env.pop("ANTHROPIC_BASE_URL", None)
+    env.update(env_extra or {})
+    return subprocess.run([sys.executable, str(HERE / "run_task.py"), "t.md", "--config", "config.toml", "--no-escalate"],
+                          capture_output=True, text=True, cwd=t, env=env)
+
+
+def _usage_lines(path):
+    return [l for l in path.read_text().splitlines() if l.startswith("Usage:")]
+
+
+def _with(defaults="", role_lines="", claude_lines=""):
+    cfg = CONFIG.replace("timeout_seconds = 60\n", "timeout_seconds = 60\n" + defaults, 1)
+    cfg = cfg.replace('model = "claude/mid-z"\n', 'model = "claude/mid-z"\n' + role_lines, 1)
+    return cfg.replace("[claude]\n", "[claude]\n" + claude_lines, 1)
+
+
+def test_usage_line_for_ok_and_failed_attempts():
+    for payload, rc in ((USAGE_FULL, 0), ({**USAGE_FULL, "is_error": True}, 1)):
+        with tempfile.TemporaryDirectory() as t:
+            t = Path(t)
+            p = _one(t, payload, rc=rc)
+            assert p.returncode == rc, (p.stdout, p.stderr)
+            for name in ("t.result.md", "t.report.md"):
+                lines = (t / name).read_text().splitlines()
+                assert _usage_lines(t / name) == [FULL_LINE], (name, lines)
+                i = next(n for n, l in enumerate(lines) if l.startswith("## Attempt 1:"))
+                assert lines[i + 1:i + 3] == ["", FULL_LINE], (name, lines)
+            out = [l.strip() for l in p.stdout.splitlines()]
+            i = next(n for n, l in enumerate(out) if l.startswith(("OK (", "FAILED (")))
+            assert out[i + 1] == FULL_LINE, p.stdout
+
+
+def test_usage_fallback_and_missing_data():
+    u = {"input_tokens": 5, "output_tokens": 6, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 8}
+    got = rt.parse_usage({"usage": u, "total_cost_usd": -1, "num_turns": True})
+    assert rt.usage_line(got) == "Usage: input=5 output=6 cache_read=0 cache_write=8 cost_usd=n/a turns=n/a", got
+    bad = {"input_tokens": "5", "output_tokens": -1, "cache_read_input_tokens": float("nan"),
+           "cache_creation_input_tokens": True}
+    for j in ({}, {"usage": bad}, {"usage": None, "modelUsage": []}, {"modelUsage": {"a": None}},
+              {"total_cost_usd": 1.0, "num_turns": 2}, [], 3, None):
+        assert rt.parse_usage(j) is None, j
+    assert rt.usage_line(None) == "Usage: n/a"
+    partial = rt.parse_usage({"modelUsage": {"a": {"inputTokens": "x"}}, "usage": {"input_tokens": 3, "output_tokens": 4}})
+    assert rt.usage_line(partial) == "Usage: input=3 output=4 cache_read=n/a cache_write=n/a cost_usd=n/a turns=n/a", partial
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        p = _one(t, {"result": None, "is_error": False})
+        assert p.returncode == 0, (p.stdout, p.stderr)
+        assert _usage_lines(t / "t.result.md") == ["Usage: n/a"]
+
+
+def test_usage_cost_is_na_for_endpoint_providers():
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        p = _gw_run(t, GATEWAY_CONFIG + _gw_limits(t), _json_script(USAGE_FULL))
+        assert p.returncode == 0, (p.stdout, p.stderr)
+        assert _usage_lines(t / "t.result.md") == [FULL_LINE.replace("0.1235", "n/a")]
+
+
+def test_lean_start_flags():
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        cfg = CONFIG.replace('allowed_tools = ["Read"]', 'allowed_tools = ["Read", "Bash(node *)", "Bash(ls *)", "mcp__docs"]')
+        cfg += '[mcp.docs]\nurl = "https://example.com/mcp"\n'
+        p = _one(t, USAGE_FULL, cfg=cfg)
+        assert p.returncode == 0, (p.stdout, p.stderr)
+        a = _args(t)
+        assert "--strict-mcp-config" in a and "--disable-slash-commands" in a, a
+        assert _after(a, "--tools") == "Read,Bash", a
+        assert a[a.index("--tools") + 2].startswith("--"), a
+        assert "docs" in _after(a, "--mcp-config") and "mcp__docs" in a, a
+        assert "--bare" not in a
+        for flag in ("--max-turns", "--max-budget-usd", "--effort"):
+            assert flag not in a, a
+        p = _one(t, USAGE_FULL, cfg=cfg.replace("[claude]\n", "[claude]\nlean = false\n"))
+        assert p.returncode == 0, (p.stdout, p.stderr)
+        a = _args(t)
+        for flag in ("--strict-mcp-config", "--disable-slash-commands", "--tools", "--bare"):
+            assert flag not in a, a
+
+
+def test_limit_flags_role_wins_and_effort_env():
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        cfg = _with('max_turns = 100\nmax_budget_usd = 2.5\neffort = "low"\n', 'max_turns = 3\neffort = "high"\n')
+        p = _one(t, USAGE_FULL, cfg=cfg, env_extra={"CLAUDE_CODE_EFFORT_LEVEL": "max"})
+        assert p.returncode == 0, (p.stdout, p.stderr)
+        a = _args(t)
+        assert (_after(a, "--max-turns"), _after(a, "--max-budget-usd"), _after(a, "--effort")) == ("3", "2.5", "high"), a
+        assert "CLAUDE_CODE_EFFORT_LEVEL" not in (t / "bin" / "env.txt").read_text()
+        p = _one(t, USAGE_FULL, env_extra={"CLAUDE_CODE_EFFORT_LEVEL": "max"})
+        assert "CLAUDE_CODE_EFFORT_LEVEL=max" in (t / "bin" / "env.txt").read_text()
+
+
+def test_limit_flags_on_endpoint_provider():
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        cfg = GATEWAY_CONFIG.replace("timeout_seconds = 60\n",
+                                     'timeout_seconds = 60\nmax_turns = 9\nmax_budget_usd = 1\neffort = "low"\n')
+        p = _gw_run(t, cfg + _gw_limits(t), _json_script(USAGE_FULL))
+        assert p.returncode == 0, (p.stdout, p.stderr)
+        a = _args(t)
+        assert _after(a, "--max-turns") == "9" and "--max-budget-usd" not in a and "--effort" not in a, a
+        p = _gw_run(t, cfg + _gw_limits(t), 'if [ -n "$ANTHROPIC_BASE_URL" ]; then echo "429" >&2; exit 1; fi\n'
+                    + _json_script(USAGE_FULL))
+        a = _args(t)
+        assert _after(a, "--max-budget-usd") == "1" and _after(a, "--effort") == "low", a
+
+
+def test_limit_config_validation():
+    bad = {"max_turns": ['0', '-1', '1.5', 'true', '"3"'], "max_budget_usd": ['0', '-2', 'true', '"1"', 'nan', 'inf'],
+           "effort": ['"huge"', '1', '""']}
+    for key, values in bad.items():
+        for v in values:
+            for cfg in (_with(defaults=f"{key} = {v}\n"), _with(role_lines=f"{key} = {v}\n")):
+                errs = rt.validate_config(_limits_cfg(base=cfg))
+                assert any(key in e for e in errs), (key, v, errs)
+    assert rt.validate_config(_limits_cfg(base=_with('max_turns = 5\nmax_budget_usd = 0.5\neffort = "xhigh"\n'))) == []
+    assert any("lean" in e for e in rt.validate_config(_limits_cfg(base=_with(claude_lines='lean = "no"\n'))))
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        (t / "config.toml").write_text(_with(defaults="max_turns = 0\n"))
+        (t / "t.md").write_text("---\nrole: execution\n---\nx\n")
+        p = run(["t.md", "--config", "config.toml", "--dry-run"], t)
+        assert p.returncode == 2 and "max_turns" in p.stderr, p
+
+
+def test_dry_run_shows_lean_and_limits():
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        (t / "config.toml").write_text(_with("max_turns = 100\n", 'effort = "high"\nmax_budget_usd = 3\n'))
+        (t / "t.md").write_text("---\nrole: execution_simple\n---\nx\n")
+        p = run(["t.md", "--config", "config.toml", "--dry-run"], t)
+        assert p.returncode == 0, p
+        step = {l.split(":")[0].strip(): l for l in p.stdout.splitlines() if l.startswith("  ")}
+        for needle in ("lean=on", "max_turns=100", "max_budget_usd=3", "effort=high"):
+            assert needle in step["execution"], p.stdout
+        assert "max_turns=100" in step["execution_simple"] and "effort=-" in step["execution_simple"], p.stdout
+
+
+def test_reached_limit_is_the_cause_and_not_a_provider_failure():
+    for subtype, key, value, word in (("error_max_turns", "max_turns", "3", "turn"),
+                                      ("error_max_budget_usd", "max_budget_usd", "0.5", "budget")):
+        with tempfile.TemporaryDirectory() as t:
+            t = Path(t)
+            (t / "config.toml").write_text(_with(f"{key} = {value}\n") + f'\n[limits]\nledger_file = "{t}/l.json"\n')
+            (t / "t.md").write_text("---\nrole: execution_simple\nverify: true\n---\nx\n")
+            # endpoint attempt and escalation both hit the limit; the text looks like a provider error on purpose
+            payload = {"subtype": subtype, "is_error": False, "result": "429 rate limit"}
+            env = _fake_claude(t, _json_script(payload, 1))
+            env.pop("ANTHROPIC_BASE_URL", None)
+            env["TEST_OLLAMA_KEY"] = "ollama-key-123456"
+            p = subprocess.run([sys.executable, str(HERE / "run_task.py"), "t.md", "--config", "config.toml"],
+                               capture_output=True, text=True, cwd=t, env=env)
+            assert p.returncode == 1, (p.stdout, p.stderr)
+            res = (t / "t.result.md").read_text()
+            assert res.count(f"Cause: {word} limit reached ({key}={value})") == 2, res
+            assert "## Attempt 2: execution (" in res, res
+            assert "paused" not in res and "locked" not in res and "fallback" not in res, res
+
+
+def test_bare_mode_never_reaches_a_worker():
+    for login in ("inherit", "isolated"):
+        with tempfile.TemporaryDirectory() as t:
+            t = Path(t)
+            cfg = _with(f'claude_login = "{login}"\n')
+            cfg += '[env]\npass = ["CLAUDE_CODE_SIMPLE"]\n[env.set]\nOTHER = "1"\n'
+            p = _one(t, USAGE_FULL, cfg=cfg, env_extra={"CLAUDE_CODE_SIMPLE": "1"})
+            assert p.returncode == 0, (p.stdout, p.stderr)
+            assert "CLAUDE_CODE_SIMPLE" not in (t / "bin" / "env.txt").read_text()
+            assert "--bare" not in _args(t)
 
 
 if __name__ == "__main__":
