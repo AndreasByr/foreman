@@ -1,7 +1,7 @@
 Status: awaiting-merge · since 2026-12-22T10:05Z · review closed
 Target: dev
 Branch: claude/project-thread-o5saz1
-PR: -
+PR: #71
 Next: PR to dev, CI, merge; then UAT by the human
 Batch-branch: claude/project-thread-o5saz1
 Lock: free
