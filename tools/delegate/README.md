@@ -114,5 +114,5 @@ The gateway variables never reach Claude workers.
 If a Claude worker still cannot log in, the wrapper stops all further Claude attempts and exits with code 5. The session then gives the same task file to one of its own subagents (model of the role), which runs on the session's login.
 
 Bare mode (`claude --bare`) does not use the subscription login. The wrapper never passes `--bare` and removes
-`CLAUDE_CODE_SIMPLE` from every worker environment. The exit 5 message shows the output of `claude --version`, because a
+`CLAUDE_CODE_SIMPLE` and an inherited `CLAUDE_CODE_MAX_TURNS` from every worker environment. The exit 5 message shows the output of `claude --version`, because a
 newer Claude Code version may change the default.
