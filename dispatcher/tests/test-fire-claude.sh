@@ -53,12 +53,12 @@ echo "ok a: template passes bash -n"
 # b: happy path, API key must not reach claude
 new_case
 export ANTHROPIC_API_KEY=sk-should-not-pass
-run_fire "do the thing" FOREMAN_PROJECT_DIR="$T/project" FOREMAN_CLAUDE_MODEL=claude-sonnet-5-5
+run_fire "do the thing" FOREMAN_PROJECT_DIR="$T/project" FOREMAN_CLAUDE_MODEL=claude-sonnet-5-6
 unset ANTHROPIC_API_KEY
 [ "$RC" -eq 0 ] || { cat "$T/err.txt" >&2; fail "b: exit $RC"; }
 [ -f "$T/args.txt" ] || fail "b: claude not called"
 grep -qx -- '-p' "$T/args.txt" || fail "b: -p missing from claude args"
-[ "$(arg_after --model)" = claude-sonnet-5-5 ] || fail "b: --model not followed by claude-sonnet-5-5"
+[ "$(arg_after --model)" = claude-sonnet-5-6 ] || fail "b: --model not followed by claude-sonnet-5-6"
 grep -q 'do the thing' "$T/stdin.txt" || fail "b: order not on claude stdin"
 [ "$(cat "$T/env.txt")" = "ANTHROPIC_API_KEY=unset" ] || fail "b: ANTHROPIC_API_KEY reached claude: $(cat "$T/env.txt")"
 [ "$(cat "$T/cwd.txt")" = "$(cd "$T/project" && pwd)" ] || fail "b: claude cwd is $(cat "$T/cwd.txt"), not the project dir"
@@ -80,33 +80,33 @@ echo "ok c: unset, empty, placeholder and alias models are refused before claude
 
 # d: empty order
 new_case
-run_fire "" FOREMAN_PROJECT_DIR="$T/project" FOREMAN_CLAUDE_MODEL=claude-sonnet-5-5
+run_fire "" FOREMAN_PROJECT_DIR="$T/project" FOREMAN_CLAUDE_MODEL=claude-sonnet-5-6
 [ "$RC" -ne 0 ] || fail "d: empty stdin accepted"
 expect_no_claude "d: empty stdin"
 echo "ok d: empty order is refused and claude is not called"
 
 # e: project dir missing or not a directory
 new_case
-run_fire "do the thing" FOREMAN_CLAUDE_MODEL=claude-sonnet-5-5
+run_fire "do the thing" FOREMAN_CLAUDE_MODEL=claude-sonnet-5-6
 [ "$RC" -ne 0 ] || fail "e: unset FOREMAN_PROJECT_DIR accepted"
 expect_no_claude "e: unset project dir"
 new_case
-run_fire "do the thing" FOREMAN_PROJECT_DIR="$T/does-not-exist" FOREMAN_CLAUDE_MODEL=claude-sonnet-5-5
+run_fire "do the thing" FOREMAN_PROJECT_DIR="$T/does-not-exist" FOREMAN_CLAUDE_MODEL=claude-sonnet-5-6
 [ "$RC" -ne 0 ] || fail "e: missing project dir accepted"
 expect_no_claude "e: missing project dir"
 new_case
 touch "$T/a-file"
-run_fire "do the thing" FOREMAN_PROJECT_DIR="$T/a-file" FOREMAN_CLAUDE_MODEL=claude-sonnet-5-5
+run_fire "do the thing" FOREMAN_PROJECT_DIR="$T/a-file" FOREMAN_CLAUDE_MODEL=claude-sonnet-5-6
 [ "$RC" -ne 0 ] || fail "e: project dir that is a file accepted"
 expect_no_claude "e: project dir is a file"
 echo "ok e: missing or non-directory project dir is refused and claude is not called"
 
 # f: dry run prints the plan, starts nothing, and does not print the order
 new_case
-run_fire "do the thing" FOREMAN_PROJECT_DIR="$T/project" FOREMAN_CLAUDE_MODEL=claude-sonnet-5-5 FOREMAN_FIRE_DRY=1
+run_fire "do the thing" FOREMAN_PROJECT_DIR="$T/project" FOREMAN_CLAUDE_MODEL=claude-sonnet-5-6 FOREMAN_FIRE_DRY=1
 [ "$RC" -eq 0 ] || { cat "$T/err.txt" >&2; fail "f: dry run exit $RC"; }
 grep -q 'would run claude' "$T/out.txt" || fail "f: dry run line missing"
-grep -q 'claude-sonnet-5-5' "$T/out.txt" || fail "f: dry run line does not name the model"
+grep -q 'claude-sonnet-5-6' "$T/out.txt" || fail "f: dry run line does not name the model"
 expect_no_claude "f: dry run"
 ! grep -q 'do the thing' "$T/out.txt" "$T/err.txt" || fail "f: dry run printed the order"
 echo "ok f: FOREMAN_FIRE_DRY=1 says what would run, starts nothing, prints no order text"

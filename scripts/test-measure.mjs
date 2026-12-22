@@ -206,7 +206,7 @@ function sample() {
   const files = {
     "r1.result.md": result("execution_simple (claude/claude-haiku-5-5) - ok, 60s"),
     "r2.result.md": result("execution_simple (ollama/glm-x) - failed, 30s", "execution_simple (claude/claude-haiku-5-5, fallback after provider outage) - ok, 40s"),
-    "r3.result.md": result("execution (claude/claude-sonnet-5-5) - ok, 90s"),
+    "r3.result.md": result("execution (claude/claude-sonnet-5-6) - ok, 90s"),
     "r4.result.md": result("research (claude/claude-haiku-5-5) - ok, 20s"),
   };
   for (const [name, text] of Object.entries(files)) utimesSync(put(root, `tools/delegate/tasks/${name}`, text), mtime, mtime);
@@ -233,7 +233,7 @@ t("collect: sample project sums minutes, interventions, attempts and models", ()
   assert.equal(r.fallbacks, 1);
   assert.deepEqual(r.modelsByRole, {
     execution_simple: { "claude/claude-haiku-5-5": 2, "ollama/glm-x": 1 },
-    execution: { "claude/claude-sonnet-5-5": 1 },
+    execution: { "claude/claude-sonnet-5-6": 1 },
     research: { "claude/claude-haiku-5-5": 1 },
   });
   assert.deepEqual(r.period, { since: "2026-11-01T00:00:00.000Z", until: "2026-11-30T23:59:59.000Z" });
@@ -343,12 +343,12 @@ t("collect: empty result file and file without attempt give a gap", () => {
 t("collect: attempt headings with an unexpected form are ignored and give one gap per file", () => {
   const root = tmp();
   const mtime = new Date("2026-11-15T12:00:00Z");
-  const text = result("execution (claude/claude-sonnet-5-5) - ok, 90s")
+  const text = result("execution (claude/claude-sonnet-5-6) - ok, 90s")
     + "\n## Attempt 9: execution (free text SECRET) - ok\n\n## Attempt 10: Exec_Role (claude/x) - ok\n\n## Attempt 11: research (ollama/glm x) - failed\n";
   utimesSync(put(root, "tools/delegate/tasks/f.result.md", text), mtime, mtime);
   const r = collect({ root, ...PERIOD });
   assert.equal(r.attempts, 1);
-  assert.deepEqual(r.modelsByRole, { execution: { "claude/claude-sonnet-5-5": 1 } });
+  assert.deepEqual(r.modelsByRole, { execution: { "claude/claude-sonnet-5-6": 1 } });
   assert.deepEqual(r.gaps, ["f.result.md: attempt heading with unexpected form ignored"]);
   assert.ok(!JSON.stringify(r).includes("SECRET"));
 });
@@ -484,7 +484,7 @@ t("render: worker section counts and the model table per role", () => {
   assert.deepEqual(lines.slice(m + 1, m + 7), [
     "| Rolle | Modell | Versuche |",
     "| --- | --- | --- |",
-    "| execution | claude/claude-sonnet-5-5 | 1 |",
+    "| execution | claude/claude-sonnet-5-6 | 1 |",
     "| execution_simple | claude/claude-haiku-5-5 | 2 |",
     "| execution_simple | ollama/glm-x | 1 |",
     "| research | claude/claude-haiku-5-5 | 1 |",
@@ -688,7 +688,7 @@ t("collect: result file names outside the plain pattern are shown as 'a result f
   const root = tmp();
   const mtime = new Date("2026-11-15T12:00:00Z");
   utimesSync(put(root, "tools/delegate/tasks/my SECRET run.result.md", "# Result\n\nno attempts\n"), mtime, mtime);
-  utimesSync(put(root, "tools/delegate/tasks/odd SECRET.result.md", result("execution (claude/claude-sonnet-5-5) - ok, 90s") + "\n## Attempt 9: execution (free text SECRET) - ok\n"), mtime, mtime);
+  utimesSync(put(root, "tools/delegate/tasks/odd SECRET.result.md", result("execution (claude/claude-sonnet-5-6) - ok, 90s") + "\n## Attempt 9: execution (free text SECRET) - ok\n"), mtime, mtime);
   const r = collect({ root, ...PERIOD });
   assert.deepEqual(r.gaps, ["a result file: no attempt found", "a result file: attempt heading with unexpected form ignored"]);
   assert.ok(!JSON.stringify(r).includes("SECRET"));

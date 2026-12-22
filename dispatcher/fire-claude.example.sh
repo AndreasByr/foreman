@@ -25,7 +25,7 @@ set -euo pipefail
 
 # Project settings. Edit these defaults on the server copy; an env var set by pass_env wins.
 : "${FOREMAN_PROJECT_DIR:=}"        # required: existing directory of the project checkout
-: "${FOREMAN_CLAUDE_MODEL:=}"       # required: EXACT model ID, e.g. claude-sonnet-5-5 (no aliases)
+: "${FOREMAN_CLAUDE_MODEL:=}"       # required: EXACT model ID, e.g. claude-sonnet-5-6 (no aliases)
 # Word splitting of FOREMAN_CLAUDE_FLAGS is intended: put several flags in one string, separated by spaces.
 # The value is split at spaces, quotes inside it are NOT interpreted, so use flags without spaces inside a value.
 : "${FOREMAN_CLAUDE_FLAGS:=--permission-mode acceptEdits}"
@@ -37,9 +37,9 @@ fail() { echo "fire-claude: $*" >&2; exit 2; }
 
 case "$FOREMAN_CLAUDE_MODEL" in
   "")
-    fail "FOREMAN_CLAUDE_MODEL is not set. Set an exact model ID such as claude-sonnet-5-5." ;;
+    fail "FOREMAN_CLAUDE_MODEL is not set. Set an exact model ID such as claude-sonnet-5-6." ;;
   "<exact-model-id>"|opus|sonnet|haiku|opusplan|default|best)
-    fail "FOREMAN_CLAUDE_MODEL='$FOREMAN_CLAUDE_MODEL' is a placeholder or alias. Use an exact model ID such as claude-sonnet-5-5." ;;
+    fail "FOREMAN_CLAUDE_MODEL='$FOREMAN_CLAUDE_MODEL' is a placeholder or alias. Use an exact model ID such as claude-sonnet-5-6." ;;
 esac
 
 [ -n "$FOREMAN_PROJECT_DIR" ] || fail "FOREMAN_PROJECT_DIR is not set."

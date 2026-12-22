@@ -32,8 +32,8 @@
     "coordinator": "standard",
     "effort": "medium",
     "ids": {
-      "strong": "claude-opus-5-5",
-      "standard": "claude-sonnet-5-5",
+      "strong": "claude-opus-5-6",
+      "standard": "claude-sonnet-5-6",
       "cheap": "claude-haiku-5-5"
     },
     "threads": {
