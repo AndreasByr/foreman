@@ -131,6 +131,14 @@ def test_gateway_provider():
     os.environ["TEST_GATEWAY_KEY"] = "gw-virtual-key-1234567890"
     assert "gw-virtual-key-1234567890" in rt.secret_values(cfg)
     del os.environ["TEST_GATEWAY_KEY"]
+    # the gateway's extra header comes from ANTHROPIC_CUSTOM_HEADERS (or [gateway] headers_env) and is masked in logs
+    assert rt.endpoint_cfg(cfg, "gateway")["headers_env"] == "ANTHROPIC_CUSTOM_HEADERS"
+    os.environ["ANTHROPIC_CUSTOM_HEADERS"] = "X-Test-Gate: hdr-secret-value-123456"
+    try:
+        assert "X-Test-Gate: hdr-secret-value-123456" in rt.secret_values(cfg)
+        assert "ANTHROPIC_CUSTOM_HEADERS" not in rt.secret_names(cfg)
+    finally:
+        del os.environ["ANTHROPIC_CUSTOM_HEADERS"]
 
 
 def test_masking():
