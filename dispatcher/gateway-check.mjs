@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// foreman gateway check: sends one tiny chat request per task alias to the LLM gateway and
+// foreman gateway check: sends one tiny Messages request per task alias to the LLM gateway and
 // writes the result as the heartbeat "gateway" (ok or error, max age 120 min).
 //   node dispatcher/gateway-check.mjs [--config <file>]   (default: FOREMAN_DISPATCHER_CONFIG, then dispatcher/config.json when present)
 // Exit codes: 0 all aliases answered 2xx, 1 gateway problem, 2 check cannot run.
@@ -16,6 +16,7 @@ const NOTE_MAX = 300;
 const MESSAGE_MAX = 80;
 
 const KEY_DEFAULT = "FOREMAN_GATEWAY_KEY";
+const HEADERS_DEFAULT = "FOREMAN_GATEWAY_HEADERS";
 const URL_DEFAULT = "FOREMAN_GATEWAY_URL";
 
 /** Reads the gateway settings from config.gateway and the environment. Throws a clear error when they are missing or invalid. */
@@ -27,17 +28,30 @@ export function resolveSettings(config = {}, env = process.env) {
   if (!rawUrl) throw new Error(`${urlVar} is not set`);
   if (!env[keyVar]) throw new Error(`${keyVar} is not set`);
   if (!/^https?:\/\//i.test(rawUrl)) throw new Error(`${urlVar} must start with http:// or https://`);
+  const headersVar = gw.headers_env || HEADERS_DEFAULT;
+  const rawHeaders = env[headersVar] || "";
+  if (gw.headers_env && !rawHeaders.trim()) throw new Error(`${headersVar} is not set`);
+  const headers = {};
+  for (const line of rawHeaders.split("\n")) {
+    if (!line.trim()) continue;
+    const colon = line.indexOf(":");
+    const name = line.slice(0, colon).trim().toLowerCase();
+    if (colon < 1 || !name || Object.hasOwn(headers, name) || ["authorization", "anthropic-version", "content-type"].includes(name)) {
+      throw new Error(`invalid header in ${headersVar}; expected a unique Name: value`);
+    }
+    headers[name] = line.slice(colon + 1).trim();
+  }
   const aliases = Array.isArray(gw.aliases) && gw.aliases.length ? gw.aliases : DEFAULT_ALIASES;
   const seconds = typeof gw.timeout_seconds === "number" && gw.timeout_seconds > 0 ? gw.timeout_seconds : 30;
   return {
     baseUrl: rawUrl.replace(/\/+$/, ""),
     key: env[keyVar],
+    headers,
     aliases: [...aliases],
     timeoutMs: seconds * 1000,
   };
 }
 
-const redactKey = (text, key) => (key && key.length >= 6 ? String(text).split(key).join("***") : String(text));
 const oneLine = (text) => String(text).replace(/\s+/g, " ").trim();
 
 /** Takes error.message from a JSON body if there is one, else the raw text. */
@@ -51,15 +65,18 @@ function bodyMessage(text) {
 }
 
 /** Sends one request per alias. Returns { ok, failures: [{alias,status,message}], note }. */
-export async function checkGateway({ baseUrl, key, aliases = DEFAULT_ALIASES, timeoutMs = 30000, fetch: fetchImpl = globalThis.fetch } = {}) {
+export async function checkGateway({ baseUrl, key, headers = {}, aliases = DEFAULT_ALIASES, timeoutMs = 30000, fetch: fetchImpl = globalThis.fetch } = {}) {
+  const secrets = [key, ...Object.values(headers)].filter(Boolean).sort((a, b) => b.length - a.length);
+  const redact = (text) => secrets.reduce((s, value) => s.split(value).join("***"), String(text));
   const failures = [];
   for (const alias of aliases) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const res = await fetchImpl(`${baseUrl}/v1/chat/completions`, {
+      const res = await fetchImpl(`${baseUrl}/v1/messages`, {
         method: "POST",
-        headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+        redirect: "manual",
+        headers: { ...headers, authorization: `Bearer ${key}`, "anthropic-version": "2023-06-01", "content-type": "application/json" },
         body: JSON.stringify({ model: alias, max_tokens: 1, messages: [{ role: "user", content: "ping" }] }),
         signal: controller.signal,
       });
@@ -67,14 +84,14 @@ export async function checkGateway({ baseUrl, key, aliases = DEFAULT_ALIASES, ti
         let text = "";
         try { text = await res.text(); } catch { /* no body */ }
         const picked = bodyMessage(text);
-        const message = oneLine(redactKey(picked.text, key)).slice(0, picked.limit);
+        const message = oneLine(redact(picked.text)).slice(0, picked.limit);
         failures.push({ alias, status: res.status, message: message || "no reason given" });
       }
     } catch (e) {
       const reason = controller.signal.aborted
         ? `timeout after ${Math.round(timeoutMs / 1000)} s`
-        : `unreachable: ${e?.cause?.code || e?.code || oneLine(redactKey(e?.message ?? e, key))}`;
-      failures.push({ alias, status: null, message: oneLine(redactKey(reason, key)).slice(0, MESSAGE_MAX) });
+        : `unreachable: ${e?.cause?.code || e?.code || e?.message || e}`;
+      failures.push({ alias, status: null, message: oneLine(redact(reason)).slice(0, MESSAGE_MAX) });
     } finally {
       clearTimeout(timer);
     }
@@ -83,7 +100,7 @@ export async function checkGateway({ baseUrl, key, aliases = DEFAULT_ALIASES, ti
   let note = ok
     ? `all ${aliases.length} aliases answered`
     : `gateway check failed: ${failures.map((f) => `${f.alias} ${f.status ?? ""} ${f.message}`.replace(/ {2,}/g, " ").trim()).join("; ")}`;
-  note = oneLine(redactKey(note, key));
+  note = oneLine(redact(note));
   if (note.length > NOTE_MAX) note = `${note.slice(0, NOTE_MAX - 3)}...`;
   return { ok, failures, note };
 }

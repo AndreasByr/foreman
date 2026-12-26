@@ -38,7 +38,7 @@ allowed_tools = ["Read"]
 def _base_env():
     """Outer environment without the gateway variables, so tests do not depend on the outer shell."""
     env = dict(os.environ)
-    for k in ("ANTHROPIC_BASE_URL", "FOREMAN_GATEWAY_URL"):
+    for k in ("ANTHROPIC_BASE_URL", "FOREMAN_GATEWAY_URL", "FOREMAN_GATEWAY_HEADERS", "ANTHROPIC_CUSTOM_HEADERS"):
         env.pop(k, None)
     return env
 
@@ -120,6 +120,7 @@ def test_gateway_provider():
         assert p.returncode == 0, p
         assert "provider: gateway" in p.stdout and "model: task-simple" in p.stdout, p.stdout
         assert "fallback=claude/small-x" in p.stdout and "api key TEST_GATEWAY_KEY (gateway): missing" in p.stdout, p.stdout
+        assert "FOREMAN_GATEWAY_HEADERS" not in p.stdout
         # missing base_url is a config error
         (t / "config.toml").write_text(GATEWAY_CONFIG.replace('base_url = "https://gw.example"\n', ""))
         p = run(["t.md", "--config", "config.toml", "--dry-run"], t)
@@ -454,6 +455,90 @@ def _gw_run(t, cfg_text, script, task="---\nrole: execution_simple\n---\nx\n", e
 def _gw_limits(t, extra=""):
     return (f'\n[limits]\nledger_file = "{t}/ledger.json"\n{extra}'
             '[limits.gateway]\npause_seconds = 0.01\nmax_pause_seconds = 0.05\n')
+
+
+def test_dry_run_reports_required_gateway_headers():
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        args = setup(t, "---\nrole: execution_simple\n---\nx\n")
+        (t / "config.toml").write_text(GATEWAY_CONFIG.replace('[gateway]', '[gateway]\nheaders_env = "MY_HEADERS"'))
+        for value, status in (("  ", "missing"), ("X-Test: demo", "set")):
+            env = {**_base_env(), "MY_HEADERS": value}
+            p = subprocess.run([sys.executable, str(HERE / "run_task.py"), *args, "--dry-run"],
+                               capture_output=True, text=True, cwd=t, env=env)
+            assert p.returncode == 0 and f"headers MY_HEADERS (gateway): {status}" in p.stdout, p.stdout
+            assert "demo" not in p.stdout + p.stderr
+
+
+def test_gateway_headers_forwarded_and_masked():
+    for table, setting, name in (("gateway", "", "FOREMAN_GATEWAY_HEADERS"), ("gateway", "headers_env", "MY_HEADERS"),
+                                 ("defaults", "gateway_headers_env", "MY_HEADERS")):
+        with tempfile.TemporaryDirectory() as t:
+            t = Path(t)
+            args = setup(t, "---\nrole: execution_simple\n---\nx\n")
+            cfg = GATEWAY_CONFIG.replace(f"[{table}]", f'[{table}]\n{setting} = "{name}"') if setting else GATEWAY_CONFIG
+            (t / "config.toml").write_text(cfg)
+            headers = "X-Test: demo:one\nX-Other: demo2"
+            env = _fake_claude(t, f'test "$ANTHROPIC_CUSTOM_HEADERS" = "{headers}" || exit 1\n'
+                                  'echo \'{"result":"received demo:one demo2"}\'\n')
+            env.update({"TEST_GATEWAY_KEY": "test-key", name: headers})
+            p = subprocess.run([sys.executable, str(HERE / "run_task.py"), *args, "--no-escalate"],
+                               capture_output=True, text=True, cwd=t, env=env)
+            assert p.returncode == 0, table
+            for output in (p.stdout, p.stderr, (t / "t.result.md").read_text(), (t / "t.report.md").read_text()):
+                assert "demo" not in output
+            assert "received *** ***" in (t / "t.report.md").read_text()
+
+
+def test_gateway_headers_masked_in_verify_precheck():
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        args = setup(t, "---\nrole: execution\nverify: echo demo:one; exit 127\n---\nx\n")
+        env = {**_base_env(), "FOREMAN_GATEWAY_HEADERS": "X-Test: demo:one\nX-Other: demo2"}
+        p = subprocess.run([sys.executable, str(HERE / "run_task.py"), *args], capture_output=True, text=True, cwd=t, env=env)
+        assert p.returncode == 4 and "demo:one" not in p.stderr + p.stdout
+
+
+def test_gateway_headers_missing_fallback_and_no_fallback():
+    cfg = GATEWAY_CONFIG.replace('[gateway]', '[gateway]\nheaders_env = "FOREMAN_GATEWAY_HEADERS"')
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        p = _gw_run(t, cfg, _gw_script())
+        assert p.returncode == 0 and "FOREMAN_GATEWAY_HEADERS not set" in p.stdout
+        assert not (t / "bin" / "gw_calls").exists() and _lines(t / "bin" / "claude_calls") == 1
+        p = _gw_run(t, cfg.replace('fallback_model = "claude/small-x"\n', ''), _gw_script())
+        assert p.returncode == 3 and "FOREMAN_GATEWAY_HEADERS" in p.stderr
+
+
+def test_gateway_headers_never_in_claude_or_verify():
+    for login in ("inherit", "isolated"):
+        with tempfile.TemporaryDirectory() as t:
+            t = Path(t)
+            names = ["MY_HEADERS", "FOREMAN_GATEWAY_HEADERS", "GATEWAY_ROUTE", "ANTHROPIC_CUSTOM_HEADERS"]
+            check = 'test -z "' + ''.join('${' + k + '+set}' for k in names) + '" || exit 127'
+            args = setup(t, f"---\nrole: execution\nverify: {check}\n---\nx\n")
+            cfg = GATEWAY_CONFIG.replace('[defaults]', f'[defaults]\nclaude_login = "{login}"')
+            cfg = cfg.replace('[gateway]', '[gateway]\nheaders_env = "MY_HEADERS"')
+            (t / "config.toml").write_text(cfg + f'\n[env]\npass = {json.dumps(names)}\n')
+            env = _fake_claude(t, check + '\necho \'{"result":"ok"}\'\n')
+            env.update(dict.fromkeys(names, "X-Test: demo"))
+            p = subprocess.run([sys.executable, str(HERE / "run_task.py"), *args], capture_output=True, text=True, cwd=t, env=env)
+            assert p.returncode == 0, login
+
+
+def test_gateway_env_never_in_ollama():
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        args = setup(t, "---\nrole: execution_simple\n---\nx\n")
+        (t / "config.toml").write_text(CONFIG + '\n[gateway]\nheaders_env = "MY_HEADERS"\n'
+                                       '[env]\npass = ["MY_HEADERS", "FOREMAN_GATEWAY_KEY"]\n')
+        env = _fake_claude(t, 'test "$ANTHROPIC_AUTH_TOKEN" = "ollama-key" || exit 1\n'
+                              'test -z "${MY_HEADERS+set}${FOREMAN_GATEWAY_KEY+set}" || exit 1\n'
+                              'echo \'{"result":"ok"}\'\n')
+        env.update(TEST_OLLAMA_KEY="ollama-key", MY_HEADERS="X-Test: demo", FOREMAN_GATEWAY_KEY="gateway-key")
+        p = subprocess.run([sys.executable, str(HERE / "run_task.py"), *args, "--no-escalate"],
+                           capture_output=True, text=True, cwd=t, env=env)
+        assert p.returncode == 0, (p.stdout, p.stderr)
 
 
 def test_limits_gateway_429_retries_then_fallback():

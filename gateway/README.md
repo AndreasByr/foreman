@@ -35,8 +35,9 @@ How to opt in: install with `--chatgpt-via-gateway accepted-risk`. This also cop
 2. Copy `litellm.config.example.yaml`, replace the placeholders with exact model IDs, set `OLLAMA_API_KEY` and `LITELLM_MASTER_KEY` in the proxy's environment.
 3. Put the proxy behind HTTPS. Do not expose the admin UI.
 4. Sign in the `chatgpt/` provider once (only with the ChatGPT route; device login, subscription account). The token stays on the proxy.
-5. Create a virtual key limited to the five `task-*` aliases (command at the end of the example config). Only this key goes to workers, in the variable named by `[gateway] api_key_env` (default `FOREMAN_GATEWAY_KEY`), in the work run's environment. The master key never leaves the server.
-6. Fill `[gateway]` in `tools/delegate/config.toml` (`base_url`, `api_key_env`, `fallback_model`) and check: `python3 tools/delegate/run_task.py --dry-run --role execution_simple <task file>`.
+5. Create a virtual key limited to the five `task-*` aliases (command at the end of the example config). Set it in the work run's environment under the name in `[gateway] api_key_env` (default `FOREMAN_GATEWAY_KEY`). The master key never leaves the server.
+6. From outside, only `POST /v1/messages` and its token counter `POST /v1/messages/count_tokens` are reachable. `/v1/chat/completions` and `/v1/models` return 403. Every outside request needs both the virtual key and a secret extra header. Set `FOREMAN_GATEWAY_HEADERS` in the work run and dispatcher environments, one `Name: value` per line. Keep the values out of the config files.
+7. Fill `[gateway]` in `tools/delegate/config.toml` (`base_url`, `api_key_env`, `headers_env`, `fallback_model`) and check: `python3 tools/delegate/run_task.py --dry-run --role execution_simple <task file>`.
 
 ## Watching the gateway
 

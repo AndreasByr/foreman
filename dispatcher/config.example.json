@@ -12,6 +12,7 @@
   "gateway": {
     "base_url_env": "FOREMAN_GATEWAY_URL",
     "key_env": "FOREMAN_GATEWAY_KEY",
+    "headers_env": "FOREMAN_GATEWAY_HEADERS",
     "aliases": ["task-simple", "task-research", "task-normal", "task-complex", "task-testing"],
     "timeout_seconds": 30
   },

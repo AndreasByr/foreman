@@ -37,17 +37,57 @@ t("settings: env names from config, defaults, aliases override, clear errors", (
 
 t("check: one tiny request per alias with the virtual key, all ok", async () => {
   const calls = [];
-  const fetch = async (url, init) => { calls.push({ url, init }); return reply(200, { choices: [] }); };
+  const fetch = async (url, init) => { calls.push({ url, init }); return reply(200, {}); };
   const r = await checkGateway({ baseUrl: "https://gw.example", key: KEY, aliases: ["task-simple", "task-normal"], timeoutMs: 1000, fetch });
   assert.equal(r.ok, true);
   assert.deepEqual(r.failures, []);
   assert.equal(calls.length, 2);
-  assert.equal(calls[0].url, "https://gw.example/v1/chat/completions");
-  assert.equal(calls[0].init.method, "POST");
-  assert.equal(calls[0].init.headers.authorization, `Bearer ${KEY}`);
-  const body = JSON.parse(calls[1].init.body);
-  assert.equal(body.model, "task-normal");
-  assert.equal(body.max_tokens, 1);
+  for (const [i, { url, init }] of calls.entries()) {
+    assert.equal(url, "https://gw.example/v1/messages");
+    assert.equal(init.method, "POST");
+    assert.equal(init.headers.authorization, `Bearer ${KEY}`);
+    assert.equal(init.headers["anthropic-version"], "2023-06-01");
+    assert.equal(init.headers["content-type"], "application/json");
+    assert.deepEqual(JSON.parse(init.body), { model: ["task-simple", "task-normal"][i], max_tokens: 1, messages: [{ role: "user", content: "ping" }] });
+  }
+});
+
+t("check: a redirect fails without following it to a login page", async () => {
+  const fetch = async (url, init) => init.redirect === "manual" ? reply(302, "") : reply(200, "login");
+  const r = await checkGateway({ baseUrl: "https://gw.example", key: KEY, headers: { "x-test": "demo" }, aliases: ["a"], fetch });
+  assert.equal(r.ok, false);
+  assert.equal(r.failures[0].status, 302);
+});
+
+t("check: custom headers are redacted from HTTP and network errors", async () => {
+  const settings = resolveSettings({ gateway: { headers_env: "MY_HEADERS", aliases: ["a", "b"] } }, {
+    FOREMAN_GATEWAY_URL: "https://gw.example", FOREMAN_GATEWAY_KEY: KEY, MY_HEADERS: "X-Test: demo:one\r\nX-Other: demo2\n",
+  });
+  let calls = 0;
+  const fetch = async () => {
+    const text = "denied demo:one demo2";
+    if (++calls === 1) return reply(403, { error: { message: text } });
+    throw new Error(text);
+  };
+  const r = await checkGateway({ ...settings, fetch });
+  assert.equal(r.failures.length, 2);
+  assert.ok(!JSON.stringify(r).includes("demo"));
+  for (const f of r.failures) assert.match(f.message, /denied \*\*\* \*\*\*/);
+});
+
+t("run: invalid or explicitly required missing headers fail without echoing input", async () => {
+  const d = tmp();
+  try {
+    const config = { gateway: { headers_env: "MY_HEADERS" } };
+    for (const MY_HEADERS of [undefined, "  ", "X-Test: demo1\ndemo-invalid"]) {
+      const env = { FOREMAN_STATUS_DIR: d, FOREMAN_GATEWAY_URL: "https://gw.example", FOREMAN_GATEWAY_KEY: KEY, MY_HEADERS };
+      const logs = [];
+      const code = await run({ config, env, fetch: async () => reply(200, {}), log: (msg) => logs.push(msg) });
+      assert.equal(code, 2);
+      assert.equal(readBeats(d)[0].result, "error");
+      assert.ok(!JSON.stringify([logs, readBeats(d)]).includes("demo"));
+    }
+  } finally { rmSync(d, { recursive: true, force: true }); }
 });
 
 t("check: an expired login (401) names alias, status and reason; the key never shows", async () => {
@@ -121,7 +161,7 @@ t("cli: real HTTP round trip against a local server", async () => {
     let b = "";
     req.on("data", (c) => (b += c));
     req.on("end", () => {
-      seen.push({ url: req.url, auth: req.headers.authorization, model: JSON.parse(b).model });
+      seen.push({ url: req.url, headers: req.headers, model: JSON.parse(b).model });
       res.writeHead(200, { "content-type": "application/json" });
       res.end("{}");
     });
@@ -130,6 +170,7 @@ t("cli: real HTTP round trip against a local server", async () => {
   try {
     const url = `http://127.0.0.1:${server.address().port}`;
     const env = { PATH: process.env.PATH, HOME: d, FOREMAN_GATEWAY_URL: url, FOREMAN_GATEWAY_KEY: KEY, FOREMAN_STATUS_DIR: d };
+    env.FOREMAN_GATEWAY_HEADERS = "X-Test: demo:one\nX-Other: demo2";
     const r = await new Promise((resolve) => {
       const p = spawn("node", [GC], { env });
       let err = "";
@@ -138,8 +179,12 @@ t("cli: real HTTP round trip against a local server", async () => {
     });
     assert.equal(r.status, 0, r.stderr);
     assert.equal(seen.length, DEFAULT_ALIASES.length);
-    assert.equal(seen[0].url, "/v1/chat/completions");
-    assert.equal(seen[0].auth, `Bearer ${KEY}`);
+    for (const req of seen) {
+      assert.equal(req.url, "/v1/messages");
+      assert.equal(req.headers.authorization, `Bearer ${KEY}`);
+      assert.equal(req.headers["x-test"], "demo:one");
+      assert.equal(req.headers["x-other"], "demo2");
+    }
     assert.equal(JSON.parse(readFileSync(join(d, "gateway.json"), "utf8")).result, "ok");
   } finally { server.close(); rmSync(d, { recursive: true, force: true }); }
 });
