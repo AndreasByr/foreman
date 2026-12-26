@@ -2,7 +2,7 @@ Status: fixpack · since 2026-12-26T20:00Z · F1 coded, PR open
 Target: dev
 Branch: claude/project-thread-wor3hd
 PR: -
-Next: human sets the gateway variables for the session, then a live test of one short request
+Next: the human reviews PR #72 (not merged by the session)
 Batch-branch: claude/project-thread-wor3hd
 Lock: free
 Tracker: -
@@ -20,8 +20,9 @@ Start commit: main
 
 ## Review
 
-Not reviewed yet. Live test against the gateway is not done: the header and key were not readable in the session.
+Live test done in a fresh session: curl to /v1/messages with model task-normal returned 200 and `OK`; `claude -p --model task-normal` with the three values set for that one call returned `OK` (exit 0). Python tests: 45 passed.
 
 ## Log
 
 - 2026-12-26T20:00Z · F1 coded in tools/delegate and template copy · tests green
+- 2026-12-26T20:30Z · Correction: header default renamed to `FOREMAN_GATEWAY_HEADERS` (never an `ANTHROPIC_*` name, so the main session stays on its normal login); `GATEWAY_*` names are blocked from Claude workers and work through `base_url_env`, `api_key_env`, `headers_env`. Live test green, tests green
