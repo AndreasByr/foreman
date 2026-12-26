@@ -108,7 +108,7 @@ def check_example(tmp):
         "Notification: discord-webhook",
         "Tracker: itsaplan (https://itsaplan.example.com)",
         "Gateway: running, https://gateway.example.com",
-        "Gateway key variable: FOREMAN_GATEWAY_KEY",
+        "Gateway key variable: GATEWAY_AUTH_TOKEN",
         "ChatGPT via gateway: accepted-risk",
         "Agent: claude-code",
         "GitHub: yes",
@@ -129,7 +129,7 @@ def check_example(tmp):
     )
     check(
         "example: Gateway key variable line directly follows the Gateway line",
-        follows(lines, "Gateway: running, https://gateway.example.com", "Gateway key variable: FOREMAN_GATEWAY_KEY"),
+        follows(lines, "Gateway: running, https://gateway.example.com", "Gateway key variable: GATEWAY_AUTH_TOKEN"),
     )
     check(
         "example: Agent line directly follows the ChatGPT via gateway line",

@@ -56,7 +56,7 @@ timeout), the wrapper repeats the role with `fallback_model`. A failed task (red
 ## Gateway backend
 
 `gateway/<alias>` sends the worker through your LiteLLM proxy (module `gateway`). Settings live in the `[gateway]` table:
-`base_url` (or `base_url_env`, the name of the variable that holds the address; default `FOREMAN_GATEWAY_URL`), `api_key_env` (the name of the variable that holds a virtual key), `headers_env` (the name of the variable with an extra gateway header as `Name: Value`; default `FOREMAN_GATEWAY_HEADERS`, passed on only if set; the wrapper sets `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN` and `ANTHROPIC_CUSTOM_HEADERS` for the one worker process only, never export them globally) and `fallback_model`. The aliases are
+`base_url` (or `base_url_env`, the name of the variable that holds the address; default `GATEWAY_BASE_URL`), `api_key_env` (the name of the variable that holds a virtual key), `headers_env` (the name of the variable with an extra gateway header as `Name: Value`; default `GATEWAY_HEADERS`, passed on only if set; the wrapper sets `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN` and `ANTHROPIC_CUSTOM_HEADERS` for the one worker process only, never export them globally) and `fallback_model`. The aliases are
 `task-simple`, `task-research`, `task-normal`, `task-complex` and `task-testing`. The key reaches only the worker that uses
 the gateway. If the proxy is unreachable, the key is missing or a plan limit is exhausted, the wrapper repeats the role with
 `fallback_model`, a `claude/<id>` model run through `claude -p` with your Claude subscription. No Anthropic API key is used.
@@ -82,7 +82,7 @@ Per-role timeout: a role can set `timeout = <seconds>` in its `[roles.<name>]` b
 
 ## Claude login of workers
 
-Claude workers reuse the login of the running session (`claude_login = "inherit"`, the default). This is required in Claude Code cloud sessions and routines: the login belongs to the session, so a worker with a clean `HOME` and no token fails with "Not logged in". Keys of other providers, trackers and tokens (`ANTHROPIC_API_KEY`, `OLLAMA_API_KEY`, `FOREMAN_GATEWAY_KEY`, `FOREMAN_GATEWAY_URL`, `ITSAPLAN_*`, `LINEAR_*`, `GITHUB_TOKEN`, `*_FIRE_TOKEN`, Discord tokens) are stripped either way.
+Claude workers reuse the login of the running session (`claude_login = "inherit"`, the default). This is required in Claude Code cloud sessions and routines: the login belongs to the session, so a worker with a clean `HOME` and no token fails with "Not logged in". Keys of other providers, trackers and tokens (`ANTHROPIC_API_KEY`, `OLLAMA_API_KEY`, `GATEWAY_AUTH_TOKEN`, `GATEWAY_BASE_URL`, `ITSAPLAN_*`, `LINEAR_*`, `GITHUB_TOKEN`, `*_FIRE_TOKEN`, Discord tokens) are stripped either way.
 
 The gateway variables never reach Claude workers.
 

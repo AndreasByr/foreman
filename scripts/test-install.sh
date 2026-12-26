@@ -433,7 +433,7 @@ cmp -s "$T/fj.before" "$T/w/.foreman.json" || fail ".foreman.json changed on sec
 # 11. gateway preset: --gateway-url, --fallback-model, --chatgpt-via-gateway; stub gateway on 127.0.0.1
 # The fake key is assembled at runtime so no key-like literal sits in this file.
 GW_KEY_HEAD="sk-test"; GW_KEY_TAIL="value0123456789abcdef"
-export FOREMAN_GATEWAY_KEY="$GW_KEY_HEAD$GW_KEY_TAIL"
+export GATEWAY_AUTH_TOKEN="$GW_KEY_HEAD$GW_KEY_TAIL"
 free_port() { python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1]); s.close()'; }
 wait_port() {
   for _ in $(seq 100); do
@@ -488,7 +488,7 @@ d = tomllib.load(open(sys.argv[1], "rb"))
 gw = d.get("gateway")
 assert isinstance(gw, dict), "no active [gateway] table"
 assert gw.get("base_url") == sys.argv[2], gw
-assert gw.get("api_key_env") == "FOREMAN_GATEWAY_KEY", gw
+assert gw.get("api_key_env") == "GATEWAY_AUTH_TOKEN", gw
 assert gw.get("fallback_model") == "claude/test-model", gw
 assert d["meta"]["active"] == "gateway", d["meta"]
 roles = d["roles"]
@@ -499,7 +499,7 @@ for r in ("planning", "validation"):
     assert roles[r]["model"].startswith("claude/"), (r, roles[r])
 PY
 ! grep -vE '^[[:space:]]*#' "$G1" | grep -qE 'task-(normal|complex|testing)' || fail "ChatGPT target active without consent"
-grep -rqF -- "$FOREMAN_GATEWAY_KEY" "$T/g1" && fail "gateway key value written into the target" || true
+grep -rqF -- "$GATEWAY_AUTH_TOKEN" "$T/g1" && fail "gateway key value written into the target" || true
 
 # case 2: same with ChatGPT consent: execution goes to task-normal, task-complex stays off
 mkdir "$T/g2" && git -C "$T/g2" init -q
@@ -549,7 +549,7 @@ import json, sys
 src, dst, url, choice = sys.argv[1:5]
 d = json.load(open(src))
 d["gateway"]["url"] = url
-d["gateway"]["keyEnv"] = "FOREMAN_GATEWAY_KEY"
+d["gateway"]["keyEnv"] = "GATEWAY_AUTH_TOKEN"
 d["chatgptViaGateway"] = choice
 json.dump(d, open(dst, "w"), indent=2)
 PY
@@ -596,7 +596,7 @@ for bad in 'https://gw.example.com/a"b' 'https://gw.example.com/a\q' 'https://gw
   [ ! -e "$d/.foreman.json" ] || fail "R1 '$bad': wrote .foreman.json"
 done
 mkdir "$T/r1-script" && cp "$TPL_CFG" "$T/r1-script/config.toml" && cp "$TPL_CFG" "$T/r1-script/orig.toml"
-rc=0; python3 "$HERE/scripts/gateway-preset.py" "$T/r1-script/config.toml" --url 'https://gw.example.com/a"b' --key-env FOREMAN_GATEWAY_KEY --fallback-model claude/x >/dev/null 2>&1 || rc=$?
+rc=0; python3 "$HERE/scripts/gateway-preset.py" "$T/r1-script/config.toml" --url 'https://gw.example.com/a"b' --key-env GATEWAY_AUTH_TOKEN --fallback-model claude/x >/dev/null 2>&1 || rc=$?
 [ "$rc" = 2 ] || fail "R1 script: exit $rc, expected 2"
 cmp -s "$T/r1-script/config.toml" "$T/r1-script/orig.toml" || fail "R1 script changed the config on a bad URL"
 mkdir "$T/r1-ok" && git -C "$T/r1-ok" init -q
@@ -662,7 +662,7 @@ grep -q 'means the config resolves' "$HERE/plugins/foreman/skills/foreman-setup/
 # R6: dry-run red path, direct script call
 cp -r "$HERE/template/tools/delegate" "$T/r6"
 echo 'this is not toml' >> "$T/r6/config.toml"
-rc=0; out=$(python3 "$HERE/scripts/gateway-preset.py" "$T/r6/config.toml" --url "$GW_URL" --key-env FOREMAN_GATEWAY_KEY --fallback-model claude/test-model 2>&1) || rc=$?
+rc=0; out=$(python3 "$HERE/scripts/gateway-preset.py" "$T/r6/config.toml" --url "$GW_URL" --key-env GATEWAY_AUTH_TOKEN --fallback-model claude/test-model 2>&1) || rc=$?
 [ "$rc" = 0 ] || fail "R6: exit $rc, expected 0: $out"
 echo "$out" | grep -q 'gateway dry-run: FAILED' || fail "R6: no 'gateway dry-run: FAILED': $out"
 grep -qE "$LIVE_NO" "$T/r6/config.toml" || fail "R6: marker is not 'no'"
@@ -671,7 +671,7 @@ grep -qE "$LIVE_NO" "$T/r6/config.toml" || fail "R6: marker is not 'no'"
 cp -r "$HERE/template/tools/delegate" "$T/r7"
 sed -i 's/^\[roles\.research\]$/[roles.research]  # mine/' "$T/r7/config.toml"
 grep -q '^\[roles\.research\]  # mine$' "$T/r7/config.toml" || fail "R7: setup: header not edited"
-python3 "$HERE/scripts/gateway-preset.py" "$T/r7/config.toml" --url "$GW_URL" --key-env FOREMAN_GATEWAY_KEY --fallback-model claude/test-model >/dev/null 2>&1 || fail "R7: preset failed"
+python3 "$HERE/scripts/gateway-preset.py" "$T/r7/config.toml" --url "$GW_URL" --key-env GATEWAY_AUTH_TOKEN --fallback-model claude/test-model >/dev/null 2>&1 || fail "R7: preset failed"
 python3 - "$T/r7/config.toml" <<'PY' || fail "R7: config wrong (see above)"
 import re, sys, tomllib
 raw = open(sys.argv[1], encoding="utf-8").read()
@@ -741,7 +741,7 @@ echo "$out" | grep 'config.toml kept' | grep -q -- '--chatgpt' && fail "R11b: ke
 help_out=$("$HERE/install.sh" --help) || fail "R11: --help failed"
 [ "$(printf '%s\n' "$help_out" | head -n 1)" = "foreman installer: copies the repo-side workflow into a target repo." ] || fail "R11: --help first line wrong"
 printf '%s\n' "$help_out" | grep -q 'set -euo pipefail' && fail "R11: --help prints 'set -euo pipefail'" || true
-printf '%s\n' "$help_out" | tail -n 1 | grep -q 'FOREMAN_GATEWAY_KEY' || fail "R11: --help does not end with the last header line: $(printf '%s\n' "$help_out" | tail -n 1)"
+printf '%s\n' "$help_out" | tail -n 1 | grep -q 'GATEWAY_AUTH_TOKEN' || fail "R11: --help does not end with the last header line: $(printf '%s\n' "$help_out" | tail -n 1)"
 
 mkdir "$T/r11c" && git -C "$T/r11c" init -q
 inst "$T/r11c" --project w --workspace "$T/ws-ok.json" >/dev/null 2>&1 || fail "R11c: first install failed"

@@ -38,7 +38,8 @@ allowed_tools = ["Read"]
 def _base_env():
     """Outer environment without the gateway variables, so tests do not depend on the outer shell."""
     env = dict(os.environ)
-    for k in ("ANTHROPIC_BASE_URL", "FOREMAN_GATEWAY_URL"):
+    for k in ("ANTHROPIC_BASE_URL", "FOREMAN_GATEWAY_URL", "GATEWAY_BASE_URL", "GATEWAY_AUTH_TOKEN", "GATEWAY_HEADERS",
+              "FOREMAN_GATEWAY_KEY", "FOREMAN_GATEWAY_HEADERS"):
         env.pop(k, None)
     return env
 
@@ -132,14 +133,28 @@ def test_gateway_provider():
     assert "gw-virtual-key-1234567890" in rt.secret_values(cfg)
     del os.environ["TEST_GATEWAY_KEY"]
     assert rt.NEVER_TO_CLAUDE_WORKER.match("GATEWAY_AUTH_TOKEN") and rt.NEVER_TO_CLAUDE_WORKER.match("GATEWAY_HEADERS")
-    # the gateway's extra header comes from FOREMAN_GATEWAY_HEADERS (or [gateway] headers_env) and is masked in logs
-    assert rt.endpoint_cfg(cfg, "gateway")["headers_env"] == "FOREMAN_GATEWAY_HEADERS"
-    os.environ["FOREMAN_GATEWAY_HEADERS"] = "X-Test-Gate: hdr-secret-value-123456"
+    # the gateway's extra header comes from GATEWAY_HEADERS (or [gateway] headers_env) and is masked in logs
+    for k in ("GATEWAY_HEADERS", "FOREMAN_GATEWAY_HEADERS", "GATEWAY_AUTH_TOKEN", "FOREMAN_GATEWAY_KEY"):
+        os.environ.pop(k, None)
+    assert rt.endpoint_cfg(cfg, "gateway")["headers_env"] == "GATEWAY_HEADERS"
+    os.environ["GATEWAY_HEADERS"] = "X-Test-Gate: hdr-secret-value-123456"
     try:
         assert "X-Test-Gate: hdr-secret-value-123456" in rt.secret_values(cfg)
-        assert "FOREMAN_GATEWAY_HEADERS" not in rt.secret_names(cfg)
+        assert "GATEWAY_HEADERS" not in rt.secret_names(cfg)
     finally:
-        del os.environ["FOREMAN_GATEWAY_HEADERS"]
+        del os.environ["GATEWAY_HEADERS"]
+    # old installations: the FOREMAN_ names are read when the new default is unset
+    os.environ["FOREMAN_GATEWAY_HEADERS"] = "X-Old: old-hdr-value-123456"
+    os.environ["FOREMAN_GATEWAY_KEY"] = "old-key-value-1234567890"
+    try:
+        assert rt.endpoint_cfg(cfg, "gateway")["headers_env"] == "FOREMAN_GATEWAY_HEADERS"
+        assert rt.endpoint_cfg(rt.tomllib.loads(GATEWAY_CONFIG.replace('api_key_env = "TEST_GATEWAY_KEY"\n', "")), "gateway")["api_key_env"] == "FOREMAN_GATEWAY_KEY"
+        assert "X-Old: old-hdr-value-123456" in rt.secret_values(cfg)
+        os.environ["GATEWAY_HEADERS"] = "X-New: new"  # the new name wins when both are set
+        assert rt.endpoint_cfg(cfg, "gateway")["headers_env"] == "GATEWAY_HEADERS"
+    finally:
+        for k in ("GATEWAY_HEADERS", "FOREMAN_GATEWAY_HEADERS", "FOREMAN_GATEWAY_KEY"):
+            os.environ.pop(k, None)
 
 
 def test_masking():
@@ -241,7 +256,7 @@ def test_gateway_base_url_from_env():
         dry = ["t.md", "--config", "config.toml", "--dry-run"]
         (t / "config.toml").write_text(cfg_no_url)
         # (a) variable supplies the gateway URL
-        env = {**_base_env(), "FOREMAN_GATEWAY_URL": "https://gw.example"}
+        env = {**_base_env(), "GATEWAY_BASE_URL": "https://gw.example"}
         p = subprocess.run([sys.executable, str(HERE / "run_task.py"), *dry], capture_output=True, text=True, cwd=t, env=env)
         assert p.returncode == 0 and "provider: gateway" in p.stdout, p
         # (b) no variable, no base_url: config error
@@ -250,18 +265,18 @@ def test_gateway_base_url_from_env():
         assert p.returncode == 2 and "[gateway] base_url" in p.stderr, p
         # config base_url wins over the variable
         (t / "config.toml").write_text(GATEWAY_CONFIG.replace("https://gw.example", "https://from-config.example"))
-        env = {**_base_env(), "FOREMAN_GATEWAY_URL": "https://from-env.example"}
+        env = {**_base_env(), "GATEWAY_BASE_URL": "https://from-env.example"}
         p = subprocess.run([sys.executable, str(HERE / "run_task.py"), *dry], capture_output=True, text=True, cwd=t, env=env)
         assert p.returncode == 0, p
 
 
 def test_gateway_base_url_env_name():
-    """[gateway] base_url_env names the variable that holds the URL (instead of FOREMAN_GATEWAY_URL)."""
+    """[gateway] base_url_env names the variable that holds the URL (instead of GATEWAY_BASE_URL)."""
     cfg = rt.tomllib.loads(GATEWAY_CONFIG.replace('base_url = "https://gw.example"\n', 'base_url_env = "MY_GW_URL"\n'))
-    old = {k: os.environ.get(k) for k in ("MY_GW_URL", "FOREMAN_GATEWAY_URL")}
+    old = {k: os.environ.get(k) for k in ("MY_GW_URL", "GATEWAY_BASE_URL")}
     try:
         os.environ["MY_GW_URL"] = "https://named.example"
-        os.environ["FOREMAN_GATEWAY_URL"] = "https://default.example"
+        os.environ["GATEWAY_BASE_URL"] = "https://default.example"
         assert rt.endpoint_cfg(cfg, "gateway")["base_url"] == "https://named.example"
         del os.environ["MY_GW_URL"]
         assert rt.endpoint_cfg(cfg, "gateway")["base_url"] == ""
@@ -279,7 +294,7 @@ def test_gateway_url_env_name_is_kept_from_workers():
 
 def test_gateway_key_default_name():
     cfg = rt.tomllib.loads(GATEWAY_CONFIG.replace('api_key_env = "TEST_GATEWAY_KEY"\n', ""))
-    assert rt.endpoint_cfg(cfg, "gateway")["api_key_env"] == "FOREMAN_GATEWAY_KEY"
+    assert rt.endpoint_cfg(cfg, "gateway")["api_key_env"] == "GATEWAY_AUTH_TOKEN"
 
 
 def test_config_rejects_api_key_and_bad_login_mode():

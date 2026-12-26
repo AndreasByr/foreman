@@ -26,3 +26,4 @@ Live test done in a fresh session: curl to /v1/messages with model task-normal r
 
 - 2026-12-26T20:00Z · F1 coded in tools/delegate and template copy · tests green
 - 2026-12-26T20:30Z · Correction: header default renamed to `FOREMAN_GATEWAY_HEADERS` (never an `ANTHROPIC_*` name, so the main session stays on its normal login); `GATEWAY_*` names are blocked from Claude workers and work through `base_url_env`, `api_key_env`, `headers_env`. Live test green, tests green
+- 2026-12-26T21:00Z · Defaults are now `GATEWAY_BASE_URL`, `GATEWAY_AUTH_TOKEN`, `GATEWAY_HEADERS` (wrapper, installer, template, docs); old `FOREMAN_GATEWAY_*` names are read when the new one is unset. Real run through run_task.py (role research on gateway/task-normal): exit 0, one call, no fallback. Python tests 45, install/setup tests green
