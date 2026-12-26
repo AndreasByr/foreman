@@ -38,7 +38,7 @@
   "gateway": {
     "running": "yes",
     "url": "https://gateway.example.com",
-    "keyEnv": "FOREMAN_GATEWAY_KEY"
+    "keyEnv": "GATEWAY_AUTH_TOKEN"
   },
   "chatgptViaGateway": "accepted-risk",
   "agent": "claude-code",

@@ -35,7 +35,7 @@ KEYWORDS = {
     "C4": ["Ollama", "ChatGPT", "API trigger", "Max", "Pro", "Team", "API", "tier"],
     "C5": ["Discord", "Slack"],
     "C6": ["itsaplan", "Linear"],
-    "C7": ["gateway", "URL", "variable", "FOREMAN_GATEWAY_KEY"],
+    "C7": ["gateway", "URL", "variable", "GATEWAY_AUTH_TOKEN"],
     "C8": ["GitHub", "agent"],
     "C9": [
         "chatgptViaGateway",

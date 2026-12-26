@@ -49,8 +49,18 @@ TOKEN_FIELDS = (("input", "inputTokens", "input_tokens"), ("output", "outputToke
 # Providers that talk to an Anthropic-compatible endpoint with their own key (settings: [defaults] for ollama, [gateway]).
 ENDPOINT_PROVIDERS = ("ollama", "gateway")
 DEFAULT_CLAUDE_AUTH_ENV = ["CLAUDE_CODE_OAUTH_TOKEN"]  # subscription token (`claude setup-token`); never an API key
-GATEWAY_URL_ENV = "FOREMAN_GATEWAY_URL"  # gateway base URL when [gateway] / [defaults] set none
-GATEWAY_KEY_ENV = "FOREMAN_GATEWAY_KEY"  # gateway key variable when no api_key_env is configured
+GATEWAY_URL_ENV = "GATEWAY_BASE_URL"  # gateway base URL when [gateway] / [defaults] set none
+GATEWAY_KEY_ENV = "GATEWAY_AUTH_TOKEN"  # gateway key variable when no api_key_env is configured
+GATEWAY_HEADERS_ENV = "GATEWAY_HEADERS"  # variable with the gateway's extra header, "Name: Value"; set on the worker call only, never global
+# Old names of existing installations: used only when the new default variable is not set.
+GATEWAY_OLD_ENV = {"GATEWAY_BASE_URL": "FOREMAN_GATEWAY_URL", "GATEWAY_AUTH_TOKEN": "FOREMAN_GATEWAY_KEY",
+                   "GATEWAY_HEADERS": "FOREMAN_GATEWAY_HEADERS"}
+
+
+def env_or_old(name):
+    """Name of the variable to read: `name`, or its old FOREMAN_ name when only that one is set."""
+    old = GATEWAY_OLD_ENV.get(name)
+    return old if old and not os.environ.get(name) and os.environ.get(old) else name
 # A Claude worker that cannot log in. In a Claude Code cloud session the login belongs to the session; a worker with a
 # clean HOME and no token gets "Not logged in". Then every further Claude attempt fails the same way (exit 5).
 CLAUDE_LOGIN_ERROR = re.compile(r"not logged in|please run /login|authentication error|invalid (?:x-)?api[ _-]?key|"
@@ -58,7 +68,7 @@ CLAUDE_LOGIN_ERROR = re.compile(r"not logged in|please run /login|authentication
 # Never in any worker environment: bare mode ignores the subscription login; an inherited turn limit would override ours.
 NEVER_IN_WORKER_ENV = ("CLAUDE_CODE_SIMPLE", "CLAUDE_CODE_MAX_TURNS")
 # Keys that never reach a Claude worker, even with the inherited login.
-NEVER_TO_CLAUDE_WORKER = re.compile(r"^(?:ANTHROPIC_API_KEY|OLLAMA_API_KEY|FOREMAN_GATEWAY_\w+|LLM_GATEWAY_\w+|ITSAPLAN_\w+|LINEAR_\w+|"
+NEVER_TO_CLAUDE_WORKER = re.compile(r"^(?:ANTHROPIC_API_KEY|OLLAMA_API_KEY|FOREMAN_GATEWAY_\w+|GATEWAY_\w+|LLM_GATEWAY_\w+|ITSAPLAN_\w+|LINEAR_\w+|"
                                     r"GITHUB_TOKEN|GH_TOKEN|DISCORD_\w*TOKEN\w*|\w*_FIRE_TOKEN)$")
 
 # Provider outage patterns (auth, limit, server, network); only checked when an ollama or gateway instance failed.
@@ -210,8 +220,9 @@ def endpoint_cfg(cfg, provider):
     if provider == "gateway":
         g = cfg.get("gateway", {})
         return {"base_url": g.get("base_url") or d.get("gateway_base_url")
-                or os.environ.get(g.get("base_url_env") or GATEWAY_URL_ENV) or "",
-                "api_key_env": g.get("api_key_env") or d.get("gateway_api_key_env") or GATEWAY_KEY_ENV,
+                or os.environ.get(g.get("base_url_env") or env_or_old(GATEWAY_URL_ENV)) or "",
+                "api_key_env": g.get("api_key_env") or d.get("gateway_api_key_env") or env_or_old(GATEWAY_KEY_ENV),
+                "headers_env": g.get("headers_env") or env_or_old(GATEWAY_HEADERS_ENV),
                 "fallback_model": g.get("fallback_model", "")}
     return {"base_url": d.get("base_url", ""), "api_key_env": d.get("api_key_env", ""),
             "fallback_model": d.get("fallback_model", "")}
@@ -402,7 +413,8 @@ def secret_names(cfg):
 
 
 def secret_values(cfg):
-    return [os.environ[n] for n in secret_names(cfg) if os.environ.get(n)]
+    names = secret_names(cfg) | {endpoint_cfg(cfg, "gateway")["headers_env"], GATEWAY_HEADERS_ENV, GATEWAY_OLD_ENV[GATEWAY_HEADERS_ENV]}  # header value is secret, but not stripped from Claude workers
+    return [os.environ[n] for n in names if os.environ.get(n)]
 
 
 def build_mcp(cfg, readonly):
@@ -729,6 +741,9 @@ def run_attempt(role, cfg, body, meta, workdir, fallback=None, skip_rel=()):
             "ANTHROPIC_DEFAULT_HAIKU_MODEL": model,
             "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "CLAUDE_CODE_MAX_RETRIES": "2",
         })
+        hdr = os.environ.get(ep.get("headers_env", ""), "") if provider == "gateway" else ""
+        if hdr:  # Claude Code sends this header on every request to the gateway
+            env["ANTHROPIC_CUSTOM_HEADERS"] = hdr
     elif not inherit:  # only the variable(s) named in the config reach a Claude worker
         env.update({k: os.environ[k] for k in claude_auth_names(cfg) if k in os.environ})
     v_env = verify_env(meta.get("verify", ""))

@@ -34,7 +34,7 @@
 # --main-auto-merge yes|no sets autopilot.mainAutoMerge.
 # The three autopilot options need module autopilot. In an existing .foreman.json only the given keys are replaced
 # (context.timeZone, autopilot.<key>); everything else is kept, and the old file is copied to .foreman.json.before-foreman (an existing backup is never overwritten).
-# The key value is never read or printed: the preset stores only the variable name (default FOREMAN_GATEWAY_KEY).
+# The key value is never read or printed: the preset stores only the variable name (default GATEWAY_AUTH_TOKEN).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -257,7 +257,7 @@ if [ "$gw_on" = yes ]; then
   [ -n "$fallback_model" ] || gw_fail "--gateway-url needs --fallback-model <claude/id>"
   gw_reason="$(gw_check_url "$gateway_url")" || gw_fail "$gw_reason"
   [ "$scope" != docs ] || { echo "gateway: the preset needs --scope repo or autopilot (tools/delegate is not installed with scope docs)" >&2; exit 2; }
-  gw_key_env="${ws_gw_key:-FOREMAN_GATEWAY_KEY}"
+  gw_key_env="${ws_gw_key:-GATEWAY_AUTH_TOKEN}"
   [[ "$gw_key_env" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || gw_fail "gateway keyEnv must be a variable name (letters, digits, underscore)"
   [ -n "$chatgpt_via_gateway" ] || chatgpt_via_gateway="$ws_gw_chatgpt"
   [ "$chatgpt_via_gateway" = accepted-risk ] || chatgpt_via_gateway=""

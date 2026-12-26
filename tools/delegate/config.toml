@@ -103,9 +103,10 @@ model = "claude/<small-model-id>"
 # Workers get a virtual key that only reaches the task-* aliases. When the gateway is down or a limit is exhausted,
 # the wrapper repeats the role through `claude -p` with your Claude subscription (fallback_model).
 # [gateway]
-# base_url       = "https://gateway.example.com"       # Anthropic-compatible /v1/messages endpoint of the proxy; empty = FOREMAN_GATEWAY_URL
-# base_url_env   = "FOREMAN_GATEWAY_URL"              # optional: NAME of another variable that holds the address (used when base_url is empty)
-# api_key_env    = "FOREMAN_GATEWAY_KEY"               # NAME of the variable; value is a virtual key limited to task-*
+# base_url       = "https://gateway.example.com"       # Anthropic-compatible /v1/messages endpoint of the proxy; empty = GATEWAY_BASE_URL
+# base_url_env   = "GATEWAY_BASE_URL"              # optional: NAME of another variable that holds the address (used when base_url is empty)
+# api_key_env    = "GATEWAY_AUTH_TOKEN"               # NAME of the variable; value is a virtual key limited to task-*
+# headers_env    = "GATEWAY_HEADERS"                   # NAME of the variable with the gateway's extra header "Name: Value" (optional). Old FOREMAN_GATEWAY_* names are read when the new one is unset. Never export ANTHROPIC_* globally
 # fallback_model = "claude/<small-model-id>"
 # chatgpt_via_gateway = "accepted-risk"          # only with informed consent; see gateway/README.md (risk notice). Without it a chatgpt/ model is rejected
 #

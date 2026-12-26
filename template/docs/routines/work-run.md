@@ -14,7 +14,7 @@ Needs module `autopilot`. This file is for Claude Code routines. For another age
    - Connectors: none needed. The tracker is reached by scripts and environment variables.
    - Environment: network access "Trusted" or narrower (it must reach the git host, package registries, the tracker, the dev and staging hosts for the pretest and, with module delegate, the worker host). Environment variables (names only here):
      - tracker: `ITSAPLAN_URL`, `ITSAPLAN_API_KEY`, `ITSAPLAN_WEB_URL` (tracker-itsaplan) or `LINEAR_API_KEY` (tracker-linear)
-     - workers: `OLLAMA_API_KEY` or `FOREMAN_GATEWAY_KEY` (module delegate), `CLAUDE_CODE_OAUTH_TOKEN` for Claude workers on your subscription
+     - workers: `OLLAMA_API_KEY` or `GATEWAY_AUTH_TOKEN` (module delegate), `CLAUDE_CODE_OAUTH_TOKEN` for Claude workers on your subscription
      - pretest (module pretest): the variables named in `.foreman.json` `pretest.login` (`secretEnv`, `roles`)
      - never an Anthropic API key
 3. Paste the prompt below.
