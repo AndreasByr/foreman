@@ -60,6 +60,12 @@ timeout), the wrapper repeats the role with `fallback_model`. A failed task (red
 `task-simple`, `task-research`, `task-normal`, `task-complex` and `task-testing`. The key reaches only the worker that uses
 the gateway. If the proxy is unreachable, the key is missing or a plan limit is exhausted, the wrapper repeats the role with
 `fallback_model`, a `claude/<id>` model run through `claude -p` with your Claude subscription. No Anthropic API key is used.
+
+Outside access also needs a secret header. Set `FOREMAN_GATEWAY_HEADERS` in the work run's environment, one `Name: value`
+per line. Only the gateway worker gets these as `ANTHROPIC_CUSTOM_HEADERS`. To require the variable, set `[gateway] headers_env`
+(or `[defaults] gateway_headers_env`) to its name, never its value. An empty or missing variable then triggers the same fallback
+as a missing key. Without either setting, the default variable is optional.
+
 Setup of the proxy: `gateway/README.md` in the foreman repo.
 
 ## Dry run
@@ -107,7 +113,7 @@ An attempt that reaches a limit fails with `turn limit reached` or `budget limit
 
 Claude workers reuse the login of the running session (`claude_login = "inherit"`, the default). This is required in Claude Code cloud sessions and routines: the login belongs to the session, so a worker with a clean `HOME` and no token fails with "Not logged in". Keys of other providers, trackers and tokens (`ANTHROPIC_API_KEY`, `OLLAMA_API_KEY`, `FOREMAN_GATEWAY_KEY`, `FOREMAN_GATEWAY_URL`, `ITSAPLAN_*`, `LINEAR_*`, `GITHUB_TOKEN`, `*_FIRE_TOKEN`, Discord tokens) are stripped either way.
 
-The gateway variables never reach Claude workers.
+Gateway keys, header variables (including `ANTHROPIC_CUSTOM_HEADERS`) and `GATEWAY_*` never reach Claude-subscription workers or verify commands.
 
 `claude_login = "isolated"` gives workers a clean `HOME`; then only `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`) logs them in. `ANTHROPIC_API_KEY` is rejected: subscription only.
 

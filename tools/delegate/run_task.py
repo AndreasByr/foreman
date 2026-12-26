@@ -51,6 +51,7 @@ ENDPOINT_PROVIDERS = ("ollama", "gateway")
 DEFAULT_CLAUDE_AUTH_ENV = ["CLAUDE_CODE_OAUTH_TOKEN"]  # subscription token (`claude setup-token`); never an API key
 GATEWAY_URL_ENV = "FOREMAN_GATEWAY_URL"  # gateway base URL when [gateway] / [defaults] set none
 GATEWAY_KEY_ENV = "FOREMAN_GATEWAY_KEY"  # gateway key variable when no api_key_env is configured
+GATEWAY_HEADERS_ENV = "FOREMAN_GATEWAY_HEADERS"
 # A Claude worker that cannot log in. In a Claude Code cloud session the login belongs to the session; a worker with a
 # clean HOME and no token gets "Not logged in". Then every further Claude attempt fails the same way (exit 5).
 CLAUDE_LOGIN_ERROR = re.compile(r"not logged in|please run /login|authentication error|invalid (?:x-)?api[ _-]?key|"
@@ -58,7 +59,8 @@ CLAUDE_LOGIN_ERROR = re.compile(r"not logged in|please run /login|authentication
 # Never in any worker environment: bare mode ignores the subscription login; an inherited turn limit would override ours.
 NEVER_IN_WORKER_ENV = ("CLAUDE_CODE_SIMPLE", "CLAUDE_CODE_MAX_TURNS")
 # Keys that never reach a Claude worker, even with the inherited login.
-NEVER_TO_CLAUDE_WORKER = re.compile(r"^(?:ANTHROPIC_API_KEY|OLLAMA_API_KEY|FOREMAN_GATEWAY_\w+|LLM_GATEWAY_\w+|ITSAPLAN_\w+|LINEAR_\w+|"
+NEVER_TO_CLAUDE_WORKER = re.compile(r"^(?:ANTHROPIC_API_KEY|ANTHROPIC_CUSTOM_HEADERS|OLLAMA_API_KEY|GATEWAY_\w+|"
+                                    r"FOREMAN_GATEWAY_\w+|LLM_GATEWAY_\w+|ITSAPLAN_\w+|LINEAR_\w+|"
                                     r"GITHUB_TOKEN|GH_TOKEN|DISCORD_\w*TOKEN\w*|\w*_FIRE_TOKEN)$")
 
 # Provider outage patterns (auth, limit, server, network); only checked when an ollama or gateway instance failed.
@@ -209,7 +211,9 @@ def endpoint_cfg(cfg, provider):
     d = cfg["defaults"]
     if provider == "gateway":
         g = cfg.get("gateway", {})
-        return {"base_url": g.get("base_url") or d.get("gateway_base_url")
+        headers_env = g.get("headers_env") or d.get("gateway_headers_env")
+        return {"headers_env": headers_env or GATEWAY_HEADERS_ENV, "headers_required": bool(headers_env),
+                "base_url": g.get("base_url") or d.get("gateway_base_url")
                 or os.environ.get(g.get("base_url_env") or GATEWAY_URL_ENV) or "",
                 "api_key_env": g.get("api_key_env") or d.get("gateway_api_key_env") or GATEWAY_KEY_ENV,
                 "fallback_model": g.get("fallback_model", "")}
@@ -394,15 +398,32 @@ def extra_env(cfg):
     return out
 
 
+def gateway_header_names(cfg):
+    return {GATEWAY_HEADERS_ENV, "ANTHROPIC_CUSTOM_HEADERS", cfg.get("gateway", {}).get("headers_env", ""),
+            cfg["defaults"].get("gateway_headers_env", "")} - {""}
+
+
+def strip_gateway_env(cfg, env):
+    # Apply after [env], verify assignments and MCP settings, which can add names back.
+    blocked = gateway_header_names(cfg) | {endpoint_cfg(cfg, "gateway")["api_key_env"]}
+    for k in list(env):
+        if k in blocked or k.startswith(("GATEWAY_", "FOREMAN_GATEWAY_", "LLM_GATEWAY_")):
+            env.pop(k)
+
+
 def secret_names(cfg):
     names = {cfg["defaults"].get("api_key_env", ""), endpoint_cfg(cfg, "gateway")["api_key_env"]} | set(claude_auth_names(cfg))
+    names |= gateway_header_names(cfg)
     names.add(cfg.get("gateway", {}).get("base_url_env", ""))  # an address variable with a custom name stays out of workers too
     names |= {m.get("api_key_env", "") for m in cfg["mcp"].values()}
     return {n for n in names if n}
 
 
 def secret_values(cfg):
-    return [os.environ[n] for n in secret_names(cfg) if os.environ.get(n)]
+    values = [os.environ[n] for n in secret_names(cfg) if os.environ.get(n)]
+    for name in gateway_header_names(cfg):
+        values.extend(line.split(":", 1)[-1].strip() for line in os.environ.get(name, "").splitlines())
+    return values
 
 
 def build_mcp(cfg, readonly):
@@ -534,8 +555,10 @@ def precheck_verify(cmd, workdir, env):
 
 def verify_environment(cfg):
     """Host environment without secrets, plus [env]."""
-    env = {k: v for k, v in os.environ.items() if k not in secret_names(cfg)}
+    secrets = secret_names(cfg)
+    env = {k: v for k, v in os.environ.items() if k not in secrets}
     env.update(extra_env(cfg))
+    strip_gateway_env(cfg, env)
     return env
 
 
@@ -716,7 +739,8 @@ def run_attempt(role, cfg, body, meta, workdir, fallback=None, skip_rel=()):
     env = {k: os.environ[k] for k in PASS_ENV if k in os.environ}
     inherit = d.get("claude_login", "inherit") == "inherit" and provider == "claude"
     if inherit:  # default: reuse the session's login (subscription); strip keys that do not belong to a worker
-        env = {k: v for k, v in os.environ.items() if not NEVER_TO_CLAUDE_WORKER.match(k) and k not in secret_names(cfg)}
+        blocked = secret_names(cfg)
+        env = {k: v for k, v in os.environ.items() if not NEVER_TO_CLAUDE_WORKER.match(k) and k not in blocked}
     else:
         env.update({"HOME": state, "CLAUDE_CONFIG_DIR": state})
         trust_workspace(state, workdir)
@@ -752,6 +776,12 @@ def run_attempt(role, cfg, body, meta, workdir, fallback=None, skip_rel=()):
                 env[k] = os.environ[k]
         for k in NEVER_IN_WORKER_ENV:
             env.pop(k, None)
+    if provider == "gateway":
+        headers = os.environ.get(ep["headers_env"], "")
+        if headers.strip():
+            env["ANTHROPIC_CUSTOM_HEADERS"] = headers
+    else:
+        strip_gateway_env(cfg, env)
     lean = []
     if c.get("lean", True):  # variadic flags: each one is followed by another flag
         tools = dict.fromkeys(t.split("(", 1)[0].strip() for t in allowed if not t.startswith("mcp__"))
@@ -806,6 +836,7 @@ def run_attempt(role, cfg, body, meta, workdir, fallback=None, skip_rel=()):
     elif is_error:
         cause = f"worker instance reported an error (rc={rc}), see answer and stderr"
     if ok and meta.get("verify"):
+        strip_gateway_env(cfg, v_env)
         v = subprocess.run(meta["verify"], shell=True, cwd=workdir, env=verify_environment(cfg) | v_env,
                            capture_output=True, text=True)
         verify_log = f"$ {meta['verify']}\n{v.stdout}{v.stderr}(exit {v.returncode})"
@@ -883,12 +914,16 @@ def main(argv=None):
     if a.dry_run:
         for l in describe(cfg, chain):
             print(l)
-        print(f"verify: {meta.get('verify') or '-'}")
+        print(f"verify: {mask_secrets(meta.get('verify') or '-', secret_values(cfg))}")
         print(f"scope: {', '.join(globs) if globs else '- (no scope check)'}")
         for prov in ENDPOINT_PROVIDERS:
             if any(provider_of(cfg, r) == prov for r in chain):
-                key = endpoint_cfg(cfg, prov)["api_key_env"]
+                ep = endpoint_cfg(cfg, prov)
+                key = ep["api_key_env"]
                 print(f"api key {key} ({prov}): {'set' if os.environ.get(key) else 'missing'}")
+                if ep.get("headers_required"):
+                    name = ep["headers_env"]
+                    print(f"headers {name} ({prov}): {'set' if os.environ.get(name, '').strip() else 'missing'}")
         print("dry run: nothing started")
         return 0
 
@@ -896,7 +931,10 @@ def main(argv=None):
     if meta.get("verify"):
         ok, reason, log = precheck_verify(meta["verify"], workdir, verify_environment(cfg))
         if not ok:
-            print(f"ERROR: verify command not runnable: {reason}\n  command: {meta['verify']}\n  output end:\n{log[-800:]}\n"
+            secrets = secret_values(cfg)
+            cmd = mask_secrets(meta['verify'], secrets)
+            log = mask_secrets(log, secrets)
+            print(f"ERROR: verify command not runnable: {reason}\n  command: {cmd}\n  output end:\n{log[-800:]}\n"
                   "  No worker started. Fix the verify command in the task file.", file=sys.stderr)
             return 4
         print("pre-check: verify command is runnable.")
@@ -908,8 +946,13 @@ def main(argv=None):
     down = set()  # endpoint providers that are unusable in this run
     for prov in ENDPOINT_PROVIDERS:
         roles = [r for r in chain if provider_of(cfg, r) == prov]
-        key = endpoint_cfg(cfg, prov)["api_key_env"]
-        if roles and not os.environ.get(key, ""):
+        ep = endpoint_cfg(cfg, prov)
+        key = ep["api_key_env"]
+        missing = not os.environ.get(key, "")
+        if not missing and ep.get("headers_required"):
+            key = ep["headers_env"]
+            missing = not os.environ.get(key, "").strip()
+        if roles and missing:
             if all(fallback_of(cfg, r) for r in roles):
                 print(f"WARNING: {key} is not set -> fallback models are used.", file=sys.stderr)
                 down.add(prov)
@@ -1033,6 +1076,9 @@ def main(argv=None):
     else:
         findings += [f"changed outside scope: {p} ({k})" for p, k in scope_findings(changes, globs)]
 
+    if findings:
+        secrets = secret_values(cfg)
+        findings = [mask_secrets(f, secrets) for f in findings]
     status = "DONE" if ok else (f"FAILED - {call_limit}" if call_limit else "FAILED - the session takes over")
     lines = [f"# Result: {task_path.name}", "", f"Status: **{status}**", ""]
     if findings:
